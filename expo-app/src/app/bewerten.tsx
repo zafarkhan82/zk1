@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { StarInput } from '@/components/stars';
@@ -40,6 +40,7 @@ export default function Bewerten() {
   };
 
   return (
+    <>
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
         <H size={44}>Bewerten</H>
@@ -50,7 +51,8 @@ export default function Bewerten() {
         )}
       </Row>
       <T color="textSecondary" size={14}>
-        Bewerte nach jeder Begegnung mit 1 bis 6 Sternen. Alle sehen, wer sie wie bewertet hat – also ehrlich und fair. Für jede Bewertung bekommst du 10 Punkte.
+        {asTrainer ? 'Du bewertest als Trainer*in. ' : players.length > 1 || !state.profile?.isMe ? `Du bewertest für ${state.profile?.nickname}. ` : ''}
+        Bewerte nach jeder Begegnung mit 1 bis 6 Sternen. Alle sehen, wer sie wie bewertet hat – also ehrlich und fair. Für jede Bewertung gibt es 10 Punkte (bis zu 10 am Tag).
       </T>
 
       {canTrainer && hasPlayer && (
@@ -61,14 +63,6 @@ export default function Bewerten() {
       )}
       {asTrainer && <Button title="+ Begegnung anlegen" variant="secondary" onPress={() => router.push('/begegnung-neu')} />}
 
-      {toast && (
-        <Card style={{ borderColor: theme.gold, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Text style={{ fontSize: 24 }}>⭐</Text>
-          <T weight="700" size={14} style={{ flex: 1 }}>
-            {toast}
-          </T>
-        </Card>
-      )}
 
       {inbox.loading ? (
         <ActivityIndicator color={theme.primary} style={{ marginTop: 30 }} />
@@ -100,6 +94,22 @@ export default function Bewerten() {
         ))
       )}
     </Screen>
+      {toast && (
+        <View
+          pointerEvents="none"
+          style={[
+            { position: 'absolute', left: 12, right: 12, bottom: 110, alignItems: 'center', zIndex: 60 },
+            Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null,
+          ]}>
+          <View style={{ maxWidth: 520, width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 18, backgroundColor: theme.backgroundSelected, borderWidth: 1.5, borderColor: theme.gold }}>
+            <Text style={{ fontSize: 24 }}>⭐</Text>
+            <T weight="700" size={14} style={{ flex: 1 }}>
+              {toast}
+            </T>
+          </View>
+        </View>
+      )}
+    </>
   );
 }
 
@@ -132,7 +142,7 @@ function EncounterCard({
           <T weight="800" size={17}>
             {enc.title}
           </T>
-          {!!enc.opponent && (
+          {!!enc.opponent && !(enc.title.includes(enc.opponent.split(' ')[0]) && enc.team && enc.title.includes(enc.team.split(' ')[0])) && (
             <T size={13} color="textSecondary">
               {enc.team} – {enc.opponent}
             </T>
@@ -208,6 +218,14 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const complete = useMemo(() => target.categories.every((c) => (scores[c] ?? 0) >= 1), [scores, target]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const box = useRef<any>(null);
+  // Formular ins Bild holen (sonst liegt es unter dem Spieler-Raster außerhalb des Bildschirms)
+  useEffect(() => {
+    const el = box.current as unknown as { scrollIntoView?: (o: object) => void } | null;
+    if (Platform.OS === 'web') setTimeout(() => el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60);
+  }, [target.player_id]);
+  const missing = target.categories.filter((c) => !scores[c]).length;
 
   const save = async () => {
     setBusy(true);
@@ -223,7 +241,7 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
   };
 
   return (
-    <View style={{ gap: 14, padding: 14, borderRadius: 16, backgroundColor: theme.background }}>
+    <View ref={box} style={{ gap: 14, padding: 14, borderRadius: 16, backgroundColor: theme.background, scrollMarginTop: 12 } as object}>
       <Row style={{ gap: 12 }}>
         <Avatar uri={target.avatar} name={target.nickname} size={48} ring={theme.primary} />
         <View style={{ flex: 1 }}>
@@ -239,7 +257,10 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
         <StarInput key={c} label={CATEGORY[c].label} hint={CATEGORY[c].hint} value={scores[c] ?? 0} onChange={(v) => setScores((s) => ({ ...s, [c]: v }))} />
       ))}
       {!!err && <T size={13} style={{ color: theme.danger }}>{err}</T>}
-      <Button title={busy ? 'Speichere …' : complete ? 'Bewertung abschicken · +10 Punkte' : `Noch ${target.categories.filter((c) => !scores[c]).length} Kategorien`} disabled={!complete || busy} onPress={save} />
+      <T size={11} color="textSecondary">
+        +10 Punkte pro Bewertung, bis zu 10 Bewertungen am Tag (100 Punkte).
+      </T>
+      <Button title={busy ? 'Speichere …' : complete ? 'Bewertung abschicken' : missing === 1 ? 'Noch 1 Kategorie' : `Noch ${missing} Kategorien`} disabled={!complete || busy} onPress={save} />
     </View>
   );
 }

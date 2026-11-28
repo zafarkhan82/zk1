@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
@@ -14,7 +15,16 @@ export function RatingHero({ playerId }: { playerId: string }) {
   const theme = useTheme();
   const rec = useReceivedRatings(playerId);
   const inbox = useRatingInbox(playerId);
-  const { info } = usePoints(playerId, rec.tick + inbox.open);
+  const { info, reload: reloadPoints } = usePoints(playerId, rec.tick + inbox.open);
+  const { reload: reloadInbox } = inbox;
+  const { reload: reloadRec } = rec;
+  useFocusEffect(
+    useCallback(() => {
+      reloadInbox();
+      reloadRec();
+      reloadPoints();
+    }, [reloadInbox, reloadRec, reloadPoints]),
+  );
   const s = rec.summary;
   const latest = rec.items.slice(0, 3);
 
@@ -38,7 +48,7 @@ export function RatingHero({ playerId }: { playerId: string }) {
         <View style={{ flex: 1, gap: 4 }}>
           <Stars value={s?.avg} size={18} />
           <T size={13} color="textSecondary">
-            {s?.count ? `${s.count} Bewertungen · ${s.week} diese Woche` : 'Noch keine Bewertungen – nach dem nächsten Training geht’s los.'}
+            {s?.count ? `${s.count === 1 ? '1 Bewertung' : `${s.count} Bewertungen`} · ${s.week} diese Woche` : 'Noch keine Bewertungen – nach dem nächsten Training geht’s los.'}
           </T>
         </View>
         <Icon.Chevron color={theme.textSecondary} />
@@ -64,7 +74,7 @@ export function RatingHero({ playerId }: { playerId: string }) {
       )}
 
       {inbox.open > 0 ? (
-        <Button title={`${inbox.open} offene Bewertungen · +${Math.min(inbox.open, 30) * 10} Punkte`} onPress={() => router.push('/bewerten')} />
+        <Button title={inbox.open === 1 ? '1 offene Bewertung' : `${inbox.open} offene Bewertungen`} onPress={() => router.push('/bewerten')} />
       ) : (
         <Button title="Bewerten" variant="secondary" onPress={() => router.push('/bewerten')} />
       )}

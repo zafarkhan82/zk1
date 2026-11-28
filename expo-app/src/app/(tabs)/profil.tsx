@@ -18,7 +18,7 @@ import { errorText } from '@/lib/supabase';
 
 export default function Ich() {
   const { session, signOut } = useAuth();
-  const { state, group, players, premium, isAdmin, isStaff, teams, selectPlayer, setPublicConsent, appMode, setPlayerAvatar } = useStore();
+  const { state, group, players, premium, isAdmin, isStaff, teams, selectPlayer, setPublicConsent, appMode, setPlayerAvatar, setLandingConsent } = useStore();
   const theme = useTheme();
   const [error, setError] = useState('');
   const profile = state.profile!;
@@ -85,7 +85,7 @@ export default function Ich() {
             {profile.nickname}
           </H>
           <T size={12} color="textSecondary">
-            Profilbild antippen zum Ändern – sichtbar für Team und Bewertungen.
+            Profilbild antippen zum Ändern. Sehen können es dein Team und Trainer*innen; Gegner nur mit Zustimmung zur Veröffentlichung.
           </T>
         </View>
       </Row>
@@ -202,7 +202,24 @@ export default function Ich() {
           <Checkbox
             checked={profile.publicConsent}
             onChange={toggleConsent}
-            label="Ab der C-Jugend in Ranglisten und der Spielersuche zeigen (Spitzname, Jahrgang, Verein, freigegebene Leistungen). Nur mit Premium."
+            label="Veröffentlichung erlauben: ab der C-Jugend in Ranglisten und der Spielersuche (Spitzname, Jahrgang, Verein, freigegebene Leistungen, nur mit Premium), Profilbild für gegnerische Teams, Gesuch in der Sponsoring-Börse."
+          />
+        )}
+        {profile.isMe && profile.hasGuardian && new Date().getFullYear() - profile.birthYear < 17 ? (
+          <T size={13} color="textSecondary">
+            Ob du eine öffentliche Webseite haben darfst, entscheiden deine Eltern. Veröffentlichen tun sie sie auch.
+          </T>
+        ) : (
+          <Checkbox
+            checked={profile.landingConsent}
+            onChange={async (v) => {
+              try {
+                await setLandingConsent(profile.id, v);
+              } catch (e) {
+                setError(errorText(e));
+              }
+            }}
+            label="Öffentliche Webseite erlauben (/p/…, ohne Anmeldung abrufbar): Spitzname (unter U14 nur Anfangsbuchstabe), Profilbild, Werte, Bewertungsschnitt, eigene Texte und Video-Link. Kinder mit eigenem Zugang können sie vorbereiten, veröffentlicht wird sie von den Eltern."
           />
         )}
         {!!error && (

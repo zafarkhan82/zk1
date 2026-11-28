@@ -72,7 +72,7 @@ export default function Bewertungen() {
               emoji="⭐"
               title="Noch keine Bewertungen"
               text="Nach Training, Spiel oder Turnier bewerten dich Trainer*innen, Mitspieler*innen und Gegner. Du siehst hier sofort, wer dich wie bewertet hat."
-              action={<Button title="Selbst bewerten" onPress={() => router.push('/bewerten')} />}
+              action={<Button title="Andere bewerten" onPress={() => router.push('/bewerten')} />}
             />
           ) : (
             rec.items.map((it) => <RatingItem key={it.id} it={it} canReport={!spieler} onReported={rec.reload} />)
@@ -121,7 +121,7 @@ function SummaryCard({ s }: { s: NonNullable<ReturnType<typeof useReceivedRating
         <View style={{ flex: 1, gap: 6 }}>
           <Stars value={s.avg} size={20} />
           <T size={13} color="textSecondary">
-            {s.count} Bewertungen in 180 Tagen · {s.week} diese Woche
+            {s.count === 1 ? '1 Bewertung' : `${s.count} Bewertungen`} in 180 Tagen · {s.week} diese Woche
           </T>
           <Row style={{ gap: 6, flexWrap: 'wrap' }}>
             {(['trainer', 'mitspieler', 'gegner'] as const)
@@ -176,7 +176,7 @@ function RatingItem({ it, canReport, onReported }: { it: ReceivedItem; canReport
             {it.rater ?? ROLE[it.role]}
           </T>
           <T size={12} color="textSecondary" numberOfLines={1}>
-            {ROLE[it.role]} · {KIND[it.encounter.kind].emoji} {it.encounter.title} · {timeAgo(it.at)}
+            {ROLE[it.role]}{it.via_parent ? ' (über Elternkonto)' : ''} · {KIND[it.encounter.kind].emoji} {it.encounter.title} · {timeAgo(it.at)}
           </T>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>

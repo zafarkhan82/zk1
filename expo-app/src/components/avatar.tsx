@@ -64,7 +64,17 @@ export function AvatarPicker({ uri, name, size = 88, onSave }: { uri?: string | 
         </View>
       </Pressable>
       {!!uri && !busy && (
-        <Pressable accessibilityRole="button" onPress={() => onSave(null)} hitSlop={6}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={async () => {
+            setErr('');
+            try {
+              await onSave(null);
+            } catch (e) {
+              setErr(errorText(e));
+            }
+          }}
+          hitSlop={6}>
           <Text style={{ color: theme.textSecondary, fontFamily: Font.medium, fontSize: 12 }}>Bild entfernen</Text>
         </Pressable>
       )}

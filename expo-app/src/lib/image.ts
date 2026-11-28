@@ -9,6 +9,11 @@ export function pickSquareImage(size = 160, quality = 0.72): Promise<string | nu
     input.accept = 'image/*';
     input.style.display = 'none';
     document.body.appendChild(input); // iOS Safari öffnet die Auswahl zuverlässiger, wenn das Feld im Dokument ist
+    // Abbrechen der Auswahl: Promise nicht hängen lassen
+    input.addEventListener('cancel', () => {
+      input.remove();
+      resolve(null);
+    });
     input.onchange = () => {
       const f = input.files?.[0];
       input.remove();

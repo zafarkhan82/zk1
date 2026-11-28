@@ -50,5 +50,8 @@ export function errorText(e: unknown): string {
   if (/rate limit/i.test(msg)) return 'Zu viele Versuche. Bitte warte ein paar Minuten.';
   if (/token has expired|invalid/i.test(msg) && /otp|token/i.test(msg)) return 'Der Code ist falsch oder abgelaufen.';
   if (/Failed to fetch|Network request failed/i.test(msg)) return 'Keine Verbindung zum Server.';
+  if (/violates check constraint/i.test(msg)) return 'Eine Eingabe ist ungültig (zu kurz, zu lang oder außerhalb des erlaubten Bereichs). Bitte prüfen.';
+  if (/duplicate key|unique constraint/i.test(msg)) return 'Das gibt es schon.';
+  if (/violates foreign key|violates not-null/i.test(msg)) return 'Es fehlt eine Angabe oder ein Eintrag existiert nicht mehr.';
   return msg;
 }

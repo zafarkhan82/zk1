@@ -56,6 +56,7 @@ export interface ReceivedItem {
   scores: Partial<Record<Category, number>>;
   rater: string | null;
   rater_avatar: string | null;
+  via_parent?: boolean;
   encounter: { kind: EncounterKind; title: string; date: string };
 }
 export interface ReceivedSummary {
@@ -78,9 +79,14 @@ export function useRatingInbox(playerId: string | null, enabled = true) {
   const [items, setItems] = useState<InboxEncounter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const cur = useRef<string | null>(null);
   const load = useCallback(async () => {
     if (!enabled) return setLoading(false);
+    const key = playerId ?? 'trainer';
+    if (cur.current !== key) setItems([]);
+    cur.current = key;
     const { data, error } = await supabase.rpc('rating_inbox', { p_player: playerId });
+    if (cur.current !== key) return; // inzwischen anderes Kind gewählt
     setError(error ? error.message : '');
     setItems((data as InboxEncounter[]) ?? []);
     setLoading(false);
@@ -115,9 +121,17 @@ export function useReceivedRatings(playerId: string | undefined, onNew?: () => v
   const cb = useRef(onNew);
   cb.current = onNew;
 
+  const cur = useRef<string | undefined>(undefined);
   const load = useCallback(async () => {
     if (!playerId) return;
+    if (cur.current !== playerId) {
+      setItems([]);
+      setSummary(null);
+      setLoading(true);
+    }
+    cur.current = playerId;
     const { data } = await supabase.rpc('received_ratings', { p_player: playerId, p_limit: 60 });
+    if (cur.current !== playerId) return;
     const d = (data as any) ?? {};
     setItems(d.items ?? []);
     setSummary(d.summary ?? null);
@@ -158,7 +172,11 @@ export interface GivenItem {
 export function useGivenRatings(playerId: string | null, refreshKey?: unknown) {
   const [items, setItems] = useState<GivenItem[]>([]);
   useEffect(() => {
-    supabase.rpc('given_ratings', { p_player: playerId }).then(({ data }) => setItems((data as GivenItem[]) ?? []));
+    let alive = true;
+    supabase.rpc('given_ratings', { p_player: playerId }).then(({ data }) => alive && setItems((data as GivenItem[]) ?? []));
+    return () => {
+      alive = false;
+    };
   }, [playerId, refreshKey]);
   return items;
 }
@@ -170,8 +188,13 @@ export interface PointsInfo {
 }
 export function usePoints(playerId: string | null, refreshKey?: unknown) {
   const [info, setInfo] = useState<PointsInfo | null>(null);
+  const cur = useRef<string | null>(null);
   const load = useCallback(async () => {
+    const key = playerId ?? 'me';
+    if (cur.current !== key) setInfo(null);
+    cur.current = key;
     const { data } = await supabase.rpc('my_points', { p_player: playerId });
+    if (cur.current !== key) return;
     setInfo((data as PointsInfo) ?? { balance: 0, earned: 0, history: [] });
   }, [playerId]);
   useEffect(() => {

@@ -13,6 +13,8 @@ interface Landing {
   threshold: number;
   unlocked: boolean;
   needs_parent_consent: boolean;
+  consent_by: 'eltern' | 'selbst' | null;
+  can_publish: boolean;
 }
 
 const slugify = (s: string) =>
@@ -22,9 +24,11 @@ const slugify = (s: string) =>
     .replace(/ö/g, 'oe')
     .replace(/ü/g, 'ue')
     .replace(/ß/g, 'ss')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+/, '')
     .slice(0, 40);
+const finalSlug = (s: string) => slugify(s).replace(/-+$/g, '');
 
 export const publicUrl = (slug: string) =>
   Platform.OS === 'web' && typeof window !== 'undefined' ? `${window.location.origin}/zk1/p/${slug}` : `https://zafarkhan82.github.io/zk1/p/${slug}`;
@@ -51,7 +55,7 @@ export default function Seite() {
     const l = data as Landing;
     setD(l);
     const base = asTrainer ? (displayName ?? 'trainer') : (state.profile?.nickname ?? 'spieler');
-    setSlug(l.page?.slug ?? slugify(`${base}-${Math.random().toString(36).slice(2, 6)}`));
+    setSlug(l.page?.slug ?? finalSlug(`${base}-${Math.random().toString(36).slice(2, 6)}`));
     setHeadline(l.page?.headline ?? '');
     setBio(l.page?.bio ?? '');
     setHl(l.page?.highlights ?? '');
@@ -66,7 +70,7 @@ export default function Seite() {
     setMsg(null);
     const { error } = await supabase.rpc('save_landing', {
       p_player: pid,
-      p_slug: slug,
+      p_slug: finalSlug(slug),
       p_headline: headline,
       p_bio: bio,
       p_highlights: hl,
@@ -88,7 +92,7 @@ export default function Seite() {
         </Wrap>
       )}
       <T size={14} color="textSecondary">
-        Deine eigene Seite zum Teilen – mit Karte, Bewertungen und deiner Geschichte. Ab {d?.threshold ?? 300} gesammelten Punkten kannst du sie veröffentlichen.
+        {asTrainer ? 'Deine eigene Seite zum Teilen – mit deinen Teams und deiner Geschichte.' : 'Deine eigene Seite zum Teilen – mit Karte, Bewertungen und deiner Geschichte.'} Ab {d?.threshold ?? 300} gesammelten Punkten kannst du sie veröffentlichen.
       </T>
       {d && !d.unlocked && (
         <Card style={{ gap: 8 }}>
@@ -100,9 +104,15 @@ export default function Seite() {
           <Button title="Jetzt bewerten" onPress={() => router.push('/bewerten')} />
         </Card>
       )}
-      {d?.needs_parent_consent && (
+      {d && !asTrainer && (d.needs_parent_consent || !d.can_publish) && (
         <Card style={{ borderColor: theme.gold, borderWidth: 1 }}>
-          <T size={13}>Veröffentlichen geht erst, wenn die Eltern unter „Ich“ der öffentlichen Sichtbarkeit zugestimmt haben.</T>
+          <T size={13}>
+            {!d.can_publish
+              ? 'Du kannst deine Seite vorbereiten. Veröffentlichen tun deine Eltern – nach jeder Änderung von dir prüfen sie sie neu.'
+              : d.consent_by === 'selbst'
+                ? 'Stimme unter „Ich“ der öffentlichen Webseite zu, dann kannst du veröffentlichen.'
+                : 'Veröffentlichen geht erst, wenn du unter „Ich“ der öffentlichen Webseite für dein Kind zustimmst.'}
+          </T>
         </Card>
       )}
       {d && (
@@ -120,7 +130,7 @@ export default function Seite() {
               Bitte keine Adresse, Schule oder Telefonnummer – die Seite ist öffentlich.
             </T>
           )}
-          <Checkbox checked={pub} onChange={setPub} label="Öffentlich sichtbar" />
+          {(asTrainer || (d.can_publish && !d.needs_parent_consent)) && <Checkbox checked={pub} onChange={setPub} label="Öffentlich sichtbar" />}
           {msg && <T size={13} style={{ color: msg.ok ? theme.success : theme.danger }}>{msg.text}</T>}
           <Button title="Speichern" disabled={slug.length < 3} onPress={save} />
           {d.page?.published && (

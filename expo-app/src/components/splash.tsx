@@ -13,6 +13,8 @@ export function StartAnimation({ onDone }: { onDone: () => void }) {
   const sweep = useRef(new Animated.Value(0)).current;
   const fade = useRef(new Animated.Value(1)).current;
   const [w, setW] = useState(400);
+  const done = useRef(onDone);
+  done.current = onDone;
 
   useEffect(() => {
     Animated.sequence([
@@ -23,8 +25,9 @@ export function StartAnimation({ onDone }: { onDone: () => void }) {
       ]),
       Animated.delay(420),
       Animated.timing(fade, { toValue: 0, duration: 320, useNativeDriver: true }),
-    ]).start(() => onDone());
-  }, [logo, word, sweep, fade, onDone]);
+    ]).start(({ finished }) => finished && done.current());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const scale = logo.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] });
   const rotate = logo.interpolate({ inputRange: [0, 1], outputRange: ['-200deg', '0deg'] });
@@ -52,8 +55,8 @@ export function StartAnimation({ onDone }: { onDone: () => void }) {
           GO<Text style={{ color: theme.primary }}>4</Text>PRO
         </Text>
       </Animated.View>
-      <Animated.View style={{ marginTop: 6, opacity: word }}>
-        <Text style={{ color: theme.textSecondary, fontFamily: Font.label, fontSize: 15, letterSpacing: 3 }}>BEWERTEN · BESSER WERDEN · GESEHEN WERDEN</Text>
+      <Animated.View style={{ marginTop: 6, opacity: word, paddingHorizontal: 24 }}>
+        <Text style={{ color: theme.textSecondary, fontFamily: Font.label, fontSize: 13, letterSpacing: 2, textAlign: 'center' }}>BEWERTEN · BESSER WERDEN · GESEHEN WERDEN</Text>
       </Animated.View>
       <View style={{ position: 'absolute', bottom: 40 }} />
     </Animated.View>

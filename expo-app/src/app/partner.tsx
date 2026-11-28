@@ -33,6 +33,7 @@ interface Partner {
   logo: string | null;
   email: string;
   status: 'pending' | 'approved' | 'rejected';
+  note: string | null;
   vouchers: Voucher[];
 }
 
@@ -56,12 +57,15 @@ export default function PartnerScreen() {
         Sportgeschäfte, Camps, Vereine und Firmen stellen Gutscheine bereit, die Kinder und Trainer*innen mit Punkten fürs Bewerten einlösen. Und ihr könnt starke Teams und Talente sponsern.
       </T>
       {list === null ? null : list.length === 0 || showNew ? (
-        <RegisterForm
-          onDone={() => {
-            setShowNew(false);
-            load();
-          }}
-        />
+        <>
+          <RegisterForm
+            onDone={() => {
+              setShowNew(false);
+              load();
+            }}
+          />
+          {showNew && <Button title="Abbrechen" variant="secondary" onPress={() => setShowNew(false)} />}
+        </>
       ) : (
         <>
           {list.map((p) => (
@@ -125,15 +129,20 @@ function RegisterForm({ onDone }: { onDone: () => void }) {
 function PartnerCard({ p, onChange }: { p: Partner; onChange: () => void }) {
   const theme = useTheme();
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Voucher | null>(null);
+  const [logoErr, setLogoErr] = useState('');
   const [offers, setOffers] = useState<{ id: string; listing: string; status: string; amount: number | null; contact: string | null }[]>([]);
   useEffect(() => {
     if (p.status === 'approved') supabase.rpc('partner_offers', { p_partner: p.id }).then(({ data }) => setOffers((data as typeof offers) ?? []));
   }, [p.id, p.status]);
 
   const logo = async () => {
+    setLogoErr('');
     const d = await pickSquareImage(200, 0.8);
-    if (!d || d === 'error') return;
-    await supabase.rpc('set_partner_logo', { p_partner: p.id, p_data: d });
+    if (!d) return;
+    if (d === 'error') return setLogoErr('Das Bild konnte nicht verarbeitet werden. Bitte ein anderes (PNG/JPG) wählen.');
+    const { error } = await supabase.rpc('set_partner_logo', { p_partner: p.id, p_data: d });
+    if (error) return setLogoErr(errorText(error));
     onChange();
   };
 
@@ -162,7 +171,13 @@ function PartnerCard({ p, onChange }: { p: Partner; onChange: () => void }) {
         <StatusTag text={p.status === 'approved' ? 'freigegeben' : p.status === 'pending' ? 'wird geprüft' : 'abgelehnt'} tone={p.status === 'approved' ? 'ok' : p.status === 'pending' ? 'warn' : 'off'} />
       </Row>
 
+      {!!logoErr && <T size={12} style={{ color: theme.danger }}>{logoErr}</T>}
       {p.status === 'pending' && <T size={13}>Danke! Go4Pro prüft deine Anmeldung. Danach kannst du Gutscheine einstellen.</T>}
+      {p.status === 'rejected' && (
+        <T size={13}>
+          Dieser Partner ist nicht (mehr) freigegeben{p.note ? `: ${p.note}` : '.'} Fragen? Schreib uns über die Kontaktadresse in der App.
+        </T>
+      )}
 
       {p.status === 'approved' && (
         <>
@@ -182,10 +197,29 @@ function PartnerCard({ p, onChange }: { p: Partner; onChange: () => void }) {
                 {v.redeemed}× eingelöst · {v.uses_pool ? `${v.codes_left} Codes übrig` : `Code ${v.shared_code}${v.stock != null ? ` · max. ${v.stock}` : ''}`}
                 {v.active ? '' : ' · pausiert'}
               </T>
+              {editing?.id !== v.id && (
+                <Row style={{ gap: 8, marginTop: 6 }}>
+                  <Button title="Bearbeiten" variant="secondary" style={{ flex: 1, minHeight: 34 }} onPress={() => (setAdding(false), setEditing(v))} />
+                  <Button
+                    title={v.active ? 'Pausieren' : 'Aktivieren'}
+                    variant="secondary"
+                    style={{ flex: 1, minHeight: 34 }}
+                    onPress={async () => {
+                      const { error } = await supabase.rpc('save_voucher', {
+                        p_id: v.id, p_partner: p.id, p_title: v.title, p_description: v.description, p_points: v.points_cost,
+                        p_shared_code: v.shared_code, p_uses_pool: v.uses_pool, p_stock: v.stock, p_valid_until: v.valid_until, p_active: !v.active, p_codes: null,
+                      });
+                      if (error) setLogoErr(errorText(error));
+                      onChange();
+                    }}
+                  />
+                </Row>
+              )}
+              {editing?.id === v.id && <VoucherForm partner={p.id} voucher={v} onDone={() => (setEditing(null), onChange())} onCancel={() => setEditing(null)} />}
             </View>
           ))}
           {adding ? (
-            <VoucherForm partner={p.id} onDone={() => (setAdding(false), onChange())} />
+            <VoucherForm partner={p.id} onDone={() => (setAdding(false), onChange())} onCancel={() => setAdding(false)} />
           ) : (
             <Button title="+ Gutschein anlegen" variant="secondary" onPress={() => setAdding(true)} />
           )}
@@ -194,7 +228,7 @@ function PartnerCard({ p, onChange }: { p: Partner; onChange: () => void }) {
               <Label>Deine Sponsoring-Angebote</Label>
               {offers.map((o) => (
                 <T key={o.id} size={13}>
-                  {o.listing} · {o.status}
+                  {o.listing} · {o.status === 'offen' ? 'wartet auf Antwort' : o.status === 'angenommen' ? 'angenommen ✓' : 'abgelehnt'}
                   {o.contact ? ` · Kontakt: ${o.contact}` : ''}
                 </T>
               ))}
@@ -206,69 +240,79 @@ function PartnerCard({ p, onChange }: { p: Partner; onChange: () => void }) {
   );
 }
 
-function VoucherForm({ partner, onDone }: { partner: string; onDone: () => void }) {
+function VoucherForm({ partner, voucher, onDone, onCancel }: { partner: string; voucher?: Voucher; onDone: () => void; onCancel: () => void }) {
   const theme = useTheme();
-  const [title, setTitle] = useState('');
-  const [desc, setDesc] = useState('');
-  const [points, setPoints] = useState('300');
-  const [pool, setPool] = useState(false);
-  const [code, setCode] = useState('');
+  const [title, setTitle] = useState(voucher?.title ?? '');
+  const [desc, setDesc] = useState(voucher?.description ?? '');
+  const [points, setPoints] = useState(String(voucher?.points_cost ?? 300));
+  const [pool, setPool] = useState(voucher?.uses_pool ?? false);
+  const [code, setCode] = useState(voucher?.shared_code ?? '');
   const [codes, setCodes] = useState('');
-  const [stock, setStock] = useState('');
-  const [until, setUntil] = useState('');
+  const [stock, setStock] = useState(voucher?.stock != null ? String(voucher.stock) : '');
+  const [until, setUntil] = useState(voucher?.valid_until ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const pts = parseInt(points, 10);
-  const codeList = codes.split(/[\s,;]+/).filter((c) => c.length >= 3);
-  const valid = title.trim().length >= 2 && pts >= 50 && (pool ? codeList.length > 0 : code.trim().length >= 3) && (!until || /^\d{4}-\d{2}-\d{2}$/.test(until));
+  const pts = /^\d+$/.test(points) ? parseInt(points, 10) : NaN;
+  const codeList = [...new Set(codes.split(/[\s,;]+/).map((c) => c.trim()).filter((c) => c.length >= 3 && c.length <= 60))];
+  const stockOk = stock === '' || /^\d+$/.test(stock);
+  const today = new Date().toISOString().slice(0, 10);
+  const dateOk = !until || (/^\d{4}-\d{2}-\d{2}$/.test(until) && !Number.isNaN(Date.parse(until + 'T12:00:00')) && new Date(until + 'T12:00:00').toISOString().slice(0, 10) === until && until >= today);
+  const valid =
+    title.trim().length >= 2 && pts >= 50 && pts <= 100000 && stockOk && dateOk &&
+    (pool ? codeList.length > 0 || (!!voucher && voucher.uses_pool) : code.trim().length >= 3 && code.trim().length <= 60);
 
   const save = async () => {
     setBusy(true);
     setErr('');
-    try {
-      const { data, error } = await supabase.rpc('save_voucher', {
-        p_id: null,
-        p_partner: partner,
-        p_title: title,
-        p_description: desc,
-        p_points: pts,
-        p_shared_code: pool ? null : code,
-        p_uses_pool: pool,
-        p_stock: pool || !stock ? null : parseInt(stock, 10),
-        p_valid_until: until || null,
-        p_active: true,
-      });
-      if (error) throw error;
-      if (pool) {
-        const r = await supabase.rpc('add_voucher_codes', { p_voucher: data, p_codes: codeList });
-        if (r.error) throw r.error;
-      }
-      onDone();
-    } catch (e) {
-      setErr(errorText(e));
-    } finally {
-      setBusy(false);
-    }
+    const { error } = await supabase.rpc('save_voucher', {
+      p_id: voucher?.id ?? null,
+      p_partner: partner,
+      p_title: title,
+      p_description: desc,
+      p_points: pts,
+      p_shared_code: pool ? null : code,
+      p_uses_pool: pool,
+      p_stock: pool || !stock ? null : parseInt(stock, 10),
+      p_valid_until: until || null,
+      p_active: voucher?.active ?? true,
+      p_codes: pool && codeList.length ? codeList : null,
+    });
+    setBusy(false);
+    if (error) return setErr(errorText(error));
+    onDone();
   };
 
   return (
     <View style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: theme.background }}>
       <Field label="Titel" value={title} onChangeText={setTitle} placeholder="z. B. 10 € auf Fußballschuhe" maxLength={80} />
-      <Field label="Beschreibung / Bedingungen" value={desc} onChangeText={setDesc} multiline maxLength={400} style={{ minHeight: 70 }} />
-      <Field label="Preis in Punkten (mind. 50)" value={points} onChangeText={setPoints} keyboardType="number-pad" />
+      <Field label="Beschreibung / Bedingungen" value={desc} onChangeText={setDesc} multiline maxLength={400} />
+      <Field label="Preis in Punkten (50–100.000)" value={points} onChangeText={setPoints} keyboardType="number-pad" />
       <Checkbox checked={pool} onChange={setPool} label="Einzel-Codes (jeder Code nur einmal)" />
       {pool ? (
-        <Field label="Codes (durch Leerzeichen, Komma oder Zeile getrennt)" value={codes} onChangeText={setCodes} multiline autoCapitalize="characters" style={{ minHeight: 90 }} />
+        <>
+          <Field
+            label={voucher ? 'Weitere Codes hinzufügen (Leerzeichen, Komma oder Zeile)' : 'Codes (durch Leerzeichen, Komma oder Zeile getrennt)'}
+            value={codes}
+            onChangeText={setCodes}
+            multiline
+            autoCapitalize="characters"
+          />
+          <T size={12} color="textSecondary">
+            {codeList.length} gültige Codes (3–60 Zeichen, doppelte nur einmal)
+          </T>
+        </>
       ) : (
         <>
-          <Field label="Gutschein-Code für alle" value={code} onChangeText={setCode} autoCapitalize="characters" />
+          <Field label="Gutschein-Code für alle (3–60 Zeichen)" value={code} onChangeText={setCode} autoCapitalize="characters" maxLength={60} />
           <Field label="Maximale Anzahl (leer = unbegrenzt)" value={stock} onChangeText={setStock} keyboardType="number-pad" />
+          {!stockOk && <T size={12} style={{ color: theme.danger }}>Bitte nur eine ganze Zahl eingeben.</T>}
         </>
       )}
-      <Field label="Gültig bis (JJJJ-MM-TT, optional)" value={until} onChangeText={setUntil} placeholder="2027-06-30" />
-      {pool && <T size={12} color="textSecondary">{codeList.length} Codes erkannt</T>}
+      <Field label="Gültig bis (JJJJ-MM-TT, optional)" value={until} onChangeText={setUntil} placeholder="2027-06-30" maxLength={10} />
+      {!dateOk && <T size={12} style={{ color: theme.danger }}>Bitte ein gültiges Datum ab heute im Format JJJJ-MM-TT.</T>}
       {!!err && <T style={{ color: theme.danger }}>{err}</T>}
-      <Button title={busy ? 'Speichere …' : 'Gutschein veröffentlichen'} disabled={!valid || busy} onPress={save} />
+      <Button title={busy ? 'Speichere …' : voucher ? 'Änderungen speichern' : 'Gutschein veröffentlichen'} disabled={!valid || busy} onPress={save} />
+      <Button title="Abbrechen" variant="secondary" onPress={onCancel} />
     </View>
   );
 }

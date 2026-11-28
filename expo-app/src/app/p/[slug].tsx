@@ -19,6 +19,15 @@ export default function PublicPage() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const theme = useTheme();
   const [d, setD] = useState<any>(null);
+  // Nicht in Suchmaschinen aufnehmen (Seiten von Minderjährigen)
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const m = document.createElement('meta');
+    m.name = 'robots';
+    m.content = 'noindex, nofollow';
+    document.head.appendChild(m);
+    return () => m.remove();
+  }, []);
   useEffect(() => {
     supabase.rpc('landing_public', { p_slug: String(slug ?? '') }).then(({ data }) => setD(data ?? { found: false }));
   }, [slug]);

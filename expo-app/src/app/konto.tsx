@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import { AvatarPicker } from '@/components/avatar';
 import { Icon } from '@/components/icons';
-import { Button, Card, H, Label, Row, Screen, T } from '@/components/ui';
+import { Button, Card, Field, H, Label, Row, Screen, T } from '@/components/ui';
+import { errorText, supabase } from '@/lib/supabase';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
@@ -16,6 +18,13 @@ export default function Konto() {
   const { session, signOut } = useAuth();
   const { appMode, staff, isOrgAdmin, isAdmin, players, myAvatar, setMyAvatar, displayName } = useStore();
   const theme = useTheme();
+  const [name, setName] = useState(displayName ?? '');
+  const [nameMsg, setNameMsg] = useState('');
+  useEffect(() => setName(displayName ?? ''), [displayName]);
+  const saveName = async () => {
+    const { error } = await supabase.rpc('set_display_name', { p_name: name });
+    setNameMsg(error ? errorText(error) : 'Gespeichert.');
+  };
   const clubs = Array.from(new Map(staff.filter((s) => s.membershipStatus === 'approved').map((s) => [s.clubId, s])).values());
 
   const Link = ({ label, hint, onPress }: { label: string; hint?: string; onPress: () => void }) => (
@@ -48,6 +57,11 @@ export default function Konto() {
         <T size={13} color="textSecondary" style={{ flex: 1 }}>
           Dein Profilbild sehen Spieler*innen bei deinen Bewertungen. Es wird stark verkleinert gespeichert.
         </T>
+      </Card>
+      <Card style={{ gap: 8 }}>
+        <Field label="Dein Name (sehen Spieler*innen bei deinen Bewertungen)" value={name} onChangeText={setName} maxLength={60} placeholder="z. B. Coach Zafar" />
+        <Button title="Namen speichern" variant="secondary" disabled={name.trim().length < 2 || name.trim() === (displayName ?? '')} onPress={saveName} />
+        {!!nameMsg && <T size={12}>{nameMsg}</T>}
       </Card>
       <Card>
         <Label>Angemeldet als</Label>

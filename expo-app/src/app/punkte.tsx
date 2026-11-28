@@ -31,7 +31,7 @@ interface Redemption {
 
 /** Punkte: fürs Bewerten gesammelt, einlösbar gegen Gutscheine der Partner */
 export default function Punkte() {
-  const { state, players, isStaff } = useStore();
+  const { state, players, isStaff, appMode } = useStore();
   const theme = useTheme();
   const hasPlayer = players.length > 0 && !!state.profile;
   const [own, setOwn] = useState(!hasPlayer);
@@ -58,7 +58,7 @@ export default function Punkte() {
   const cats = [...new Set(shop.map((v) => v.category))];
 
   const redeem = (v: Voucher) =>
-    confirmAction('Gutschein einlösen?', `${v.title} von ${v.partner} für ${v.points_cost} Punkte.`, async () => {
+    confirmAction('Gutschein einlösen?', `${v.title} von ${v.partner} für ${v.points_cost} Punkte${pid ? ` – vom Punktekonto von ${state.profile?.nickname}` : ''}.`, async () => {
       setMsg(null);
       const { data, error } = await supabase.rpc('redeem_voucher', { p_voucher: v.id, p_player: pid });
       if (error) return setMsg({ text: errorText(error), ok: false });
@@ -69,6 +69,11 @@ export default function Punkte() {
   return (
     <Screen>
       <H size={44}>Punkte</H>
+      {!!pid && (players.length > 1 || !state.profile?.isMe) && (
+        <T size={14} color="textSecondary">
+          Punktekonto von {state.profile?.nickname}
+        </T>
+      )}
       {hasPlayer && isStaff && (
         <Wrap>
           <Chip label={state.profile!.nickname} selected={!own} onPress={() => setOwn(false)} />
@@ -100,9 +105,9 @@ export default function Punkte() {
             </T>
           </>
         )}
-        <T size={13}>Jede Bewertung bringt 10 Punkte (bis zu 30 pro Tag). Gutscheine kosten Punkte – gesammelte Punkte für Stufen bleiben.</T>
+        <T size={13}>Jede Bewertung bringt 10 Punkte – bis zu 10 Bewertungen am Tag, also höchstens 100 Punkte. Gutscheine kosten Punkte – gesammelte Punkte für Stufen bleiben.</T>
         <Row style={{ gap: 8 }}>
-          <Button title="Jetzt bewerten" onPress={() => router.push('/bewerten')} style={{ flex: 1 }} />
+          <Button title="Bewerten" onPress={() => router.push('/bewerten')} style={{ flex: 1 }} />
           {earned >= 300 && <Button title="Meine Seite" variant="secondary" onPress={() => router.push('/seite')} style={{ flex: 1 }} />}
         </Row>
       </Card>
@@ -204,8 +209,8 @@ export default function Punkte() {
       )}
 
       <Row style={{ gap: 8 }}>
-        <Button title="Partner werden" variant="secondary" onPress={() => router.push('/partner')} style={{ flex: 1 }} />
-        <Button title="Sponsoring-Börse" variant="secondary" onPress={() => router.push('/sponsoring')} style={{ flex: 1 }} />
+        {appMode !== 'spieler' && <Button title="Partner werden" variant="secondary" onPress={() => router.push('/partner')} style={{ flex: 1 }} />}
+ <Button title="Sponsoring" variant="secondary" onPress={() => router.push('/sponsoring')} style={{ flex: 1 }} />
       </Row>
     </Screen>
   );

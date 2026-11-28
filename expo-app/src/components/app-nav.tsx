@@ -222,9 +222,9 @@ const styles = StyleSheet.create({
 type StaffHref = '/trainer' | '/bewerten' | '/verwaltung' | '/konto';
 const STAFF_TABS: { href: StaffHref; label: string; icon: 'Whistle' | 'Shield' | 'User' | 'Star'; match: (p: string) => boolean; orgOnly?: boolean }[] = [
   { href: '/trainer', label: 'Trainer', icon: 'Whistle', match: (p) => p.startsWith('/trainer') || p.startsWith('/verein') },
-  { href: '/bewerten', label: 'Bewerten', icon: 'Star', match: (p) => ['/bewerten', '/begegnung', '/punkte', '/sponsoring', '/partner', '/seite'].some((x) => p.startsWith(x)) },
+  { href: '/bewerten', label: 'Bewerten', icon: 'Star', match: (p) => ['/bewerten', '/begegnung'].some((x) => p.startsWith(x)) },
   { href: '/verwaltung', label: 'Verwaltung', icon: 'Shield', match: (p) => p.startsWith('/verwaltung'), orgOnly: true },
-  { href: '/konto', label: 'Konto', icon: 'User', match: (p) => p.startsWith('/konto') || p.startsWith('/rolle') || p.startsWith('/admin') },
+  { href: '/konto', label: 'Konto', icon: 'User', match: (p) => ['/konto', '/rolle', '/admin', '/punkte', '/sponsoring', '/partner', '/seite'].some((x) => p.startsWith(x)) },
 ];
 
 export function StaffNav({ showVerwaltung }: { showVerwaltung: boolean }) {

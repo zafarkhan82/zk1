@@ -47,6 +47,7 @@ interface Store {
   myAvatar: string | null;
   setMyAvatar: (data: string | null) => Promise<void>;
   setPlayerAvatar: (playerId: string, data: string | null) => Promise<void>;
+  setLandingConsent: (playerId: string, on: boolean) => Promise<void>;
   /** Anzeigename des Kontos */
   displayName: string | null;
   addLog: (l: NewLog) => Promise<ExerciseLog>;
@@ -74,6 +75,7 @@ const toPlayer = (r: any, uid: string): Player => ({
   isMe: r.own_user_id === uid,
   hasGuardian: !!r.guardian_user_id,
   publicConsent: !!r.public_consent_at,
+  landingConsent: !!r.landing_consent_at,
   avatar: r.avatar ?? null,
 });
 
@@ -316,6 +318,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setPlayers((list) => list.map((p) => (p.id === playerId ? { ...p, avatar: data } : p)));
   }, []);
 
+  const setLandingConsent = useCallback(async (playerId: string, on: boolean) => {
+    const { error } = await supabase.rpc('set_landing_consent', { p_player: playerId, p_on: on });
+    if (error) throw error;
+    setPlayers((list) => list.map((p) => (p.id === playerId ? { ...p, landingConsent: on } : p)));
+  }, []);
+
   const addLog = useCallback(
     async (l: NewLog) => {
       if (!activeId || !uid) throw new Error('Kein Spieler gewählt');
@@ -440,6 +448,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       myAvatar,
       setMyAvatar,
       setPlayerAvatar,
+      setLandingConsent,
       displayName,
       addLog,
       confirmByPlayer,
@@ -449,7 +458,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       refresh,
       refreshStaff,
     }),
-    [ready, loadError, loading, players, state, group, premium, isAdmin, appMode, setAppMode, isOrgAdmin, teams, staff, isStaff, hasStaffRequests, selectPlayer, createPlayer, setPublicConsent, myAvatar, setMyAvatar, setPlayerAvatar, displayName, addLog, confirmByPlayer, addDiary, joinTeam, claim, refresh, refreshStaff],
+    [ready, loadError, loading, players, state, group, premium, isAdmin, appMode, setAppMode, isOrgAdmin, teams, staff, isStaff, hasStaffRequests, selectPlayer, createPlayer, setPublicConsent, myAvatar, setMyAvatar, setPlayerAvatar, setLandingConsent, displayName, addLog, confirmByPlayer, addDiary, joinTeam, claim, refresh, refreshStaff],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

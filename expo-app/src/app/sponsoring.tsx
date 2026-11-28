@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
-import { Button, Card, Chip, EmptyState, Field, H, Label, Row, Screen, T, Wrap } from '@/components/ui';
+import { Button, Card, Chip, EmptyState, Field, H, Label, Row, Screen, T, Wrap, confirmAction } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { timeAgo } from '@/lib/ratings';
 import { useStore } from '@/lib/store';
@@ -22,13 +22,14 @@ interface Listing {
   rating: number | null;
   offers: number;
   mine: boolean;
+  offered?: boolean;
 }
 interface MyListing {
   id: string;
   kind: string;
   title: string;
   status: string;
-  offers: { id: string; partner: string; logo: string | null; website: string | null; email: string; message: string; amount: number | null; status: string; at: string }[];
+  offers: { id: string; partner: string; logo: string | null; website: string | null; email: string | null; message: string; amount: number | null; status: string; at: string }[];
 }
 
 /** Sponsoring-Börse: überragende Teams (Ø ≥ 55 oder Platz 1–3) und Talente (ab Gold) suchen Sponsoren */
@@ -38,6 +39,16 @@ export default function Sponsoring() {
   const [board, setBoard] = useState<Listing[]>([]);
   const [mine, setMine] = useState<MyListing[]>([]);
   const [partners, setPartners] = useState<{ id: string; name: string; status: string }[]>([]);
+  const [err, setErr] = useState('');
+  const respond = (offer: string, partner: string, accept: boolean) => {
+    const run = async () => {
+      const { error } = await supabase.rpc('respond_sponsor_offer', { p_offer: offer, p_accept: accept });
+      setErr(error ? errorText(error) : '');
+      load();
+    };
+    if (accept) confirmAction('Angebot annehmen?', `${partner} bekommt dann deine E-Mail-Adresse, um Kontakt aufzunehmen. Das lässt sich nicht zurücknehmen.`, run, 'Annehmen');
+    else confirmAction('Angebot ablehnen?', `Das Angebot von ${partner} wird abgelehnt.`, run, 'Ablehnen');
+  };
   const load = useCallback(async () => {
     const [b, m, p] = await Promise.all([supabase.rpc('sponsor_board'), supabase.rpc('my_sponsor_listings'), supabase.rpc('my_partners')]);
     setBoard((b.data as Listing[]) ?? []);
@@ -52,7 +63,7 @@ export default function Sponsoring() {
     <Screen>
       <H size={40}>Sponsoring-Börse</H>
       <T size={14} color="textSecondary">
-        Hier präsentieren sich überragende Teams und Talente. Freigegebene Partner können ihnen Angebote machen – der Kontakt wird erst nach Annahme geteilt.
+        Hier präsentieren sich überragende Teams und Talente. Nur freigegebene Partner sehen die Gesuche und machen Angebote. Nimmst du ein Angebot an, bekommt der Partner deine Login-E-Mail-Adresse.
       </T>
       <Wrap>
         <Chip label={`Börse (${board.length})`} selected={tab === 'boerse'} onPress={() => setTab('boerse')} />
@@ -94,8 +105,8 @@ export default function Sponsoring() {
                   <T size={13}>{o.message}</T>
                   {o.status === 'offen' ? (
                     <Row style={{ gap: 8 }}>
-                      <Button title="Annehmen" style={{ flex: 1, minHeight: 38 }} onPress={async () => (await supabase.rpc('respond_sponsor_offer', { p_offer: o.id, p_accept: true }), load())} />
-                      <Button title="Ablehnen" variant="secondary" style={{ flex: 1, minHeight: 38 }} onPress={async () => (await supabase.rpc('respond_sponsor_offer', { p_offer: o.id, p_accept: false }), load())} />
+                      <Button title="Annehmen" style={{ flex: 1, minHeight: 38 }} onPress={() => respond(o.id, o.partner, true)} />
+                      <Button title="Ablehnen" variant="secondary" style={{ flex: 1, minHeight: 38 }} onPress={() => respond(o.id, o.partner, false)} />
                     </Row>
                   ) : (
                     <T size={12} weight="700" color={o.status === 'angenommen' ? 'success' : 'textSecondary'}>
@@ -111,6 +122,7 @@ export default function Sponsoring() {
           ))
         ))}
 
+      {!!err && <T style={{ color: theme.danger }}>{err}</T>}
       {tab === 'neu' && <NewListing onDone={() => (setTab('eigene'), load())} />}
     </Screen>
   );
@@ -123,8 +135,11 @@ function ListingCard({ l, partners, onOffer }: { l: Listing; partners: { id: str
   const [msg, setMsg] = useState('');
   const [amount, setAmount] = useState('');
   const [res, setRes] = useState('');
+  const [sent, setSent] = useState(!!l.offered);
+  const amountOk = amount === '' || /^\d+$/.test(amount);
   const send = async () => {
     const { error } = await supabase.rpc('make_sponsor_offer', { p_listing: l.id, p_partner: partner, p_message: msg, p_amount: amount ? parseInt(amount, 10) : null });
+    if (!error) setSent(true);
     setRes(error ? errorText(error) : 'Angebot verschickt!');
     if (!error) {
       setOpen(false);
@@ -161,10 +176,14 @@ function ListingCard({ l, partners, onOffer }: { l: Listing; partners: { id: str
         </T>
       )}
       <T size={11} color="textSecondary">
-        {timeAgo(l.at)} · {l.offers} Angebote
+        {timeAgo(l.at)} · {l.offers === 1 ? '1 Angebot' : `${l.offers} Angebote`}
       </T>
       {partners.length > 0 && !l.mine && (
-        open ? (
+        sent ? (
+          <T size={13} weight="700" color="success">
+            Dein Angebot ist verschickt – du siehst die Antwort im Partner-Bereich.
+          </T>
+        ) : open ? (
           <View style={{ gap: 8 }}>
             {partners.length > 1 && (
               <Wrap>
@@ -175,7 +194,8 @@ function ListingCard({ l, partners, onOffer }: { l: Listing; partners: { id: str
             )}
             <Field label="Dein Angebot" value={msg} onChangeText={setMsg} multiline maxLength={1000} placeholder="Wir statten das Team mit Trikots aus …" />
             <Field label="Betrag in € (optional)" value={amount} onChangeText={setAmount} keyboardType="number-pad" />
-            <Button title="Angebot senden" disabled={msg.trim().length < 10} onPress={send} />
+            {!amountOk && <T size={12} style={{ color: theme.danger }}>Bitte nur eine ganze Zahl ohne Vorzeichen.</T>}
+            <Button title="Angebot senden" disabled={msg.trim().length < 10 || !amountOk} onPress={send} />
           </View>
         ) : (
           <Button title="Angebot machen" variant="secondary" onPress={() => setOpen(true)} />
@@ -187,7 +207,7 @@ function ListingCard({ l, partners, onOffer }: { l: Listing; partners: { id: str
 }
 
 function NewListing({ onDone }: { onDone: () => void }) {
-  const { players, staff } = useStore();
+  const { players, staff, state } = useStore();
   const theme = useTheme();
   const targets = useMemo(
     () => [
@@ -200,7 +220,7 @@ function NewListing({ onDone }: { onDone: () => void }) {
     ],
     [players, staff],
   );
-  const [target, setTarget] = useState(targets[0] ?? null);
+  const [target, setTarget] = useState(targets.find((t) => t.id === state.profile?.id) ?? targets[0] ?? null);
   const [elig, setElig] = useState<{ ok: boolean; reason?: string; overall?: number; avg?: number } | null>(null);
   const [title, setTitle] = useState('');
   const [pitch, setPitch] = useState('');

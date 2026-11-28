@@ -9,11 +9,12 @@ import { useStore } from '@/lib/store';
 import { errorText, supabase } from '@/lib/supabase';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const DAYS = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-  const d = new Date();
-  d.setDate(d.getDate() - i);
-  return { iso: iso(d), label: i === 0 ? 'Heute' : i === 1 ? 'Gestern' : d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) };
-});
+const lastDays = () =>
+  [0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    return { iso: iso(d), label: i === 0 ? 'Heute' : i === 1 ? 'Gestern' : d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }) };
+  });
 
 /** Trainer*in legt eine Begegnung an – danach können alle Beteiligten 7 Tage lang bewerten */
 export default function BegegnungNeu() {
@@ -23,10 +24,11 @@ export default function BegegnungNeu() {
     () => staff.filter((s) => s.teamId && s.membershipStatus === 'approved').map((s) => ({ id: s.teamId!, name: `${s.clubName} ${s.teamName}` })),
     [staff],
   );
+  const DAYS = useMemo(lastDays, []);
   const [team, setTeam] = useState<string | null>(teams[0]?.id ?? null);
   const [kind, setKind] = useState<EncounterKind>('training');
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState(DAYS[0].iso);
+  const [date, setDate] = useState(() => lastDays()[0].iso);
   const [opps, setOpps] = useState<{ id: string; name: string }[]>([]);
   const [opp, setOpp] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -43,7 +45,10 @@ export default function BegegnungNeu() {
     supabase.rpc('opponent_options', { p_team: team }).then(({ data }) => setOpps((data as { id: string; name: string }[]) ?? []));
   }, [team, withOpp]);
 
-  const shown = opps.filter((o) => o.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 12);
+  const shown = [
+    ...opps.filter((o) => o.id === opp),
+    ...opps.filter((o) => o.id !== opp && o.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 12),
+  ];
   const defaultTitle = kind === 'training' ? 'Training' : kind === 'einzelaktion' ? 'Einzelaktion' : kind === 'turnier' ? 'Turnier' : opp ? `Spiel gegen ${opps.find((o) => o.id === opp)?.name}` : 'Spiel';
 
   const save = async () => {
@@ -52,7 +57,7 @@ export default function BegegnungNeu() {
     const { error } = await supabase.rpc('create_encounter', {
       p_team: team,
       p_kind: kind,
-      p_title: title.trim() || defaultTitle,
+      p_title: title.trim().length >= 2 ? title.trim() : defaultTitle,
       p_date: date,
       p_opponent_team: withOpp ? opp : null,
     });
