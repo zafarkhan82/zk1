@@ -19,12 +19,12 @@ export const ROLES: { id: string; title: string; text: string; icon: 'Ball' | 'U
   {
     id: 'kind', title: 'Spieler: Leo, 11', text: 'Bewerten, Bewertungen live, Karte, Punkte', icon: 'Ball', to: '/',
     try: ['Heute: Wer hat mich wie bewertet – live', 'Plus-Taste → Bewerten: Mitspieler*innen mit 1–6 Sternen bewerten (+10 Punkte)',
-          'Ich → Karte, Gold-Stufe und Gesamtwertung', 'Punkte → Gutschein einlösen', 'Team → Tabelle der 3. Kreisklasse, letzte und nächste Spiele'],
+          'Ich → Karte, Gold-Stufe und Gesamtwertung', 'Punkte → Gutschein bei den Eltern anfragen, Prüfcode des eingelösten Gutscheins ansehen', 'Team → Tabelle der 3. Kreisklasse, letzte und nächste Spiele'],
   },
   {
     id: 'eltern', title: 'Eltern: Sandra', text: 'Zwei Kinder, Zustimmungen, Gutscheine', icon: 'User', to: '/',
     try: ['Oben zwischen Leo und Mia wechseln', 'Ich → Profilbild hochladen, Zustimmungen setzen', 'Meine Seite → Leos öffentliche Seite',
-          'Punkte → Gutscheine für das Kind', 'Sponsoring-Börse'],
+          'Heute → Leos Gutschein-Anfrage freigeben (Punkte → Freigeben)', 'Sponsoring-Börse'],
   },
   {
     id: 'trainer', title: 'Trainer: Coach Marco', text: 'Begegnungen, Team bewerten, Sponsoring', icon: 'Whistle', to: '/',
@@ -38,7 +38,7 @@ export const ROLES: { id: string; title: string; text: string; icon: 'Ball' | 'U
   },
   {
     id: 'partner', title: 'Partner: Sporthaus Main', text: 'Gutscheine anbieten, Teams sponsern', icon: 'Star', to: '/partner',
-    try: ['Gutscheine anlegen, bearbeiten, pausieren', 'Sponsoring-Börse → Team-Gesuch ansehen und Angebot machen', 'Sehen, wie viele Gutscheine eingelöst wurden'],
+    try: ['Gutschein im Geschäft prüfen: Prüfcode G4P-LEO8KV eingeben und als benutzt markieren', 'Gutscheine anlegen, bearbeiten, pausieren', 'Sponsoring-Börse → Team-Gesuch ansehen und Angebot machen', 'Sehen, wie viele Gutscheine eingelöst wurden'],
   },
 ];
 

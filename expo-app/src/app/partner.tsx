@@ -22,6 +22,7 @@ interface Voucher {
   valid_until: string | null;
   active: boolean;
   redeemed: number;
+  used?: number;
   codes_left: number;
 }
 interface Partner {
@@ -56,6 +57,7 @@ export default function PartnerScreen() {
       <T size={14} color="textSecondary">
         Sportgeschäfte, Camps, Vereine und Firmen stellen Gutscheine bereit, die Kinder und Trainer*innen mit Punkten fürs Bewerten einlösen. Und ihr könnt starke Teams und Talente sponsern.
       </T>
+      {!!list?.some((p) => p.status === 'approved') && <RedeemCheck />}
       {list === null ? null : list.length === 0 || showNew ? (
         <>
           <RegisterForm
@@ -194,7 +196,7 @@ function PartnerCard({ p, onChange }: { p: Partner; onChange: () => void }) {
                 </T>
               </Row>
               <T size={12} color="textSecondary">
-                {v.redeemed}× eingelöst · {v.uses_pool ? `${v.codes_left} Codes übrig` : `Code ${v.shared_code}${v.stock != null ? ` · max. ${v.stock}` : ''}`}
+                {v.redeemed}× eingelöst{v.used ? ` · ${v.used}× im Geschäft benutzt` : ''} · {v.uses_pool ? `${v.codes_left} Codes übrig` : `Code ${v.shared_code}${v.stock != null ? ` · max. ${v.stock}` : ''}`}
                 {v.active ? '' : ' · pausiert'}
               </T>
               {editing?.id !== v.id && (
@@ -314,5 +316,59 @@ function VoucherForm({ partner, voucher, onDone, onCancel }: { partner: string; 
       <Button title={busy ? 'Speichere …' : voucher ? 'Änderungen speichern' : 'Gutschein veröffentlichen'} disabled={!valid || busy} onPress={save} />
       <Button title="Abbrechen" variant="secondary" onPress={onCancel} />
     </View>
+  );
+}
+
+/** Im Geschäft: Prüfcode des Kunden eingeben, Gültigkeit sehen und als benutzt markieren */
+function RedeemCheck() {
+  const theme = useTheme();
+  const [code, setCode] = useState('');
+  const [res, setRes] = useState<{ found: boolean; title?: string; code?: string; expires_on?: string; used_at?: string | null; status?: string } | null>(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const norm = code.trim().toUpperCase();
+  const check = async () => {
+    setErr('');
+    const { data, error } = await supabase.rpc('check_redemption', { p_code: norm });
+    if (error) return setErr(errorText(error));
+    setRes(data as typeof res);
+  };
+  const use = async () => {
+    setBusy(true);
+    setErr('');
+    const { data, error } = await supabase.rpc('use_redemption', { p_code: norm });
+    setBusy(false);
+    if (error) return setErr(errorText(error));
+    setRes(data as typeof res);
+  };
+  const tone = res?.status === 'gültig' ? theme.success : res?.status ? theme.danger : theme.border;
+  return (
+    <Card style={{ gap: 10, borderColor: theme.primary, borderWidth: 1 }}>
+      <Label color="primary">Gutschein im Geschäft prüfen</Label>
+      <T size={13} color="textSecondary">
+        Kund*innen zeigen in der App einen Prüfcode (z. B. G4P-ABC123). Code eingeben, prüfen und nach dem Einkauf als benutzt markieren – so kann ihn niemand zweimal verwenden.
+      </T>
+      <Field label="Prüfcode" value={code} onChangeText={(v) => (setCode(v), setRes(null))} autoCapitalize="characters" placeholder="G4P-ABC123" maxLength={12} />
+      <Button title="Prüfen" variant="secondary" disabled={norm.length < 8} onPress={check} />
+      {res && !res.found && <T size={14} style={{ color: theme.danger }}>Code nicht gefunden – es lassen sich nur Gutscheine deines Geschäfts prüfen.</T>}
+      {res?.found && (
+        <View style={{ gap: 6, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: tone }}>
+          <T weight="800" size={16} style={{ color: tone }}>
+            {res.status === 'gültig' ? '✓ GÜLTIG' : res.status === 'benutzt' ? '✕ SCHON BENUTZT' : '✕ ABGELAUFEN'}
+          </T>
+          <T weight="700">{res.title}</T>
+          <T size={13}>Gutschein-Code: {res.code}</T>
+          <T size={12} color="textSecondary">
+            {res.status === 'benutzt' && res.used_at
+              ? `Benutzt am ${new Date(res.used_at).toLocaleString('de-DE')}`
+              : res.expires_on
+                ? `Gültig bis ${new Date(res.expires_on + 'T12:00:00').toLocaleDateString('de-DE')}`
+                : ''}
+          </T>
+          {res.status === 'gültig' && <Button title={busy ? 'Markiere …' : 'Als benutzt markieren'} disabled={busy} onPress={use} />}
+        </View>
+      )}
+      {!!err && <T size={13} style={{ color: theme.danger }}>{err}</T>}
+    </Card>
   );
 }

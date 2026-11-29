@@ -258,10 +258,12 @@ begin
           'https://example.com', 'partner@demo.go4pro.invalid', 'approved', u_partner, u_admin, now() - interval '40 days');
   insert into vouchers (id, partner_id, title, description, points_cost, shared_code, uses_pool, stock, valid_until, active) values
     (v1, partner, '10 € auf Fußballschuhe', 'Ab 49 € Einkaufswert, im Laden und online.', 100, 'DEMO-SCHUH10', false, 500, today + 120, true),
-    (v2, partner, 'Probetraining Torwartschule', '90 Minuten mit unserem Torwart-Coach.', 300, 'DEMO-TW90', false, 20, today + 60, true),
+    (v2, partner, 'Probetraining Torwartschule', '90 Minuten mit unserem Torwart-Coach.', 150, 'DEMO-TW90', false, 20, today + 60, true),
     (v3, partner, 'Eis für das ganze Team', 'Nach dem nächsten Heimspiel – für bis zu 15 Kinder.', 800, 'DEMO-EIS15', false, 5, today + 30, true);
-  insert into redemptions (id, voucher_id, player_id, user_id, points, code, created_at)
-  values (demo_id('red:leo'), v1, leo, u_eltern, 100, 'DEMO-SCHUH10', now() - interval '1 day');
+  insert into redemptions (id, voucher_id, player_id, user_id, points, code, created_at, check_code, expires_on)
+  values (demo_id('red:leo'), v1, leo, u_eltern, 100, 'DEMO-SCHUH10', now() - interval '1 day', 'G4P-LEO8KV', today + 120);
+  -- Leo (eigener Zugang, unter 16) hat einen weiteren Gutschein bei den Eltern angefragt
+  insert into redemption_requests (voucher_id, player_id, requested_by, created_at) values (v2, leo, u_kind, now() - interval '3 hours');
   insert into points_ledger (player_id, amount, reason, ref_id, created_at) values (leo, -100, 'Gutschein: 10 € auf Fußballschuhe', demo_id('red:leo'), now() - interval '1 day');
 
   -- Sponsoring: Team-Gesuch (Tabellenführer) mit offenem Angebot
@@ -296,7 +298,8 @@ declare
   data_tables text[] := array['admin_invites','ads','audit_log','challenge_claims','challenge_participants','challenges','club_licenses','club_memberships',
     'clubs','confirmations','diary_entries','encounters','exercise_entries','import_fussballde','landing_pages','league_tables','match_appearances','matches',
     'news','org_admins','parent_requests','partners','payment_orders','peer_ratings','player_club_history','players','points_ledger','ratings','redemptions',
-    'sponsor_listings','sponsor_offers','subscriptions','sync_runs','team_members','team_staff','teams','trainer_ratings','voucher_codes','vouchers'];
+    'sponsor_listings','sponsor_offers','subscriptions','sync_runs','team_members','team_staff','teams','trainer_ratings','voucher_codes','vouchers',
+    'redemption_requests'];
   t text;
 begin
   -- Nur Tabellen, die es gibt
@@ -313,7 +316,7 @@ begin
   -- Betreiber-Konten: Rolle/Modus zurücksetzen bleibt aus, nur Daten waren betroffen
   foreach t in array array['players','exercise_entries','team_members','matches','match_appearances','teams','clubs','team_staff','club_memberships',
                            'encounters','ratings','points_ledger','landing_pages','partners','vouchers','redemptions','sponsor_listings','sponsor_offers','news',
-                           'org_admins','league_tables','subscriptions'] loop
+                           'org_admins','league_tables','subscriptions','redemption_requests'] loop
     if to_regclass('public.' || t) is not null then execute format('alter table %I disable trigger user', t); end if;
   end loop;
   perform demo_seed();
@@ -322,7 +325,7 @@ begin
    where role = 'platform_admin' and email in (select email from demo_keep_accounts) and coalesce(app_mode, '') <> 'admin';
   foreach t in array array['players','exercise_entries','team_members','matches','match_appearances','teams','clubs','team_staff','club_memberships',
                            'encounters','ratings','points_ledger','landing_pages','partners','vouchers','redemptions','sponsor_listings','sponsor_offers','news',
-                           'org_admins','league_tables','subscriptions'] loop
+                           'org_admins','league_tables','subscriptions','redemption_requests'] loop
     if to_regclass('public.' || t) is not null then execute format('alter table %I enable trigger user', t); end if;
   end loop;
 end $$;

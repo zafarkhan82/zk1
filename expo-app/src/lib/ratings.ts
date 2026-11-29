@@ -184,6 +184,10 @@ export function useGivenRatings(playerId: string | null, refreshKey?: unknown) {
 export interface PointsInfo {
   balance: number;
   earned: number;
+  /** Punkte, die in den nächsten 30 Tagen verfallen (12 Monate nach dem Sammeln) */
+  expiring_soon?: number;
+  /** Kind unter 16 mit eigenem Zugang: Einlösen braucht die Freigabe der Eltern */
+  needs_parent_ok?: boolean;
   history: { amount: number; reason: string; at: string }[];
 }
 export function usePoints(playerId: string | null, refreshKey?: unknown) {

@@ -22,12 +22,27 @@ interface Voucher {
 }
 interface Redemption {
   code: string;
+  check_code: string | null;
   points: number;
   at: string;
   title: string;
   partner: string;
   website: string | null;
+  expires_on: string | null;
+  used_at: string | null;
+  status: 'gültig' | 'benutzt' | 'abgelaufen';
 }
+interface RedemptionRequest {
+  id: string;
+  status: 'offen' | 'freigegeben' | 'abgelehnt' | 'zurückgezogen';
+  at: string;
+  title: string;
+  partner: string;
+  points: number;
+  description: string;
+  is_parent: boolean;
+}
+const dateDe = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('de-DE');
 
 /** Punkte: fürs Bewerten gesammelt, einlösbar gegen Gutscheine der Partner */
 export default function Punkte() {
@@ -40,13 +55,19 @@ export default function Punkte() {
   const { info } = usePoints(pid, tick);
   const [shop, setShop] = useState<Voucher[]>([]);
   const [mine, setMine] = useState<Redemption[]>([]);
+  const [requests, setRequests] = useState<RedemptionRequest[]>([]);
   const [cat, setCat] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
   const load = useCallback(async () => {
-    const [s, r] = await Promise.all([supabase.rpc('voucher_shop'), supabase.rpc('my_redemptions', { p_player: pid })]);
+    const [s, r, q] = await Promise.all([
+      supabase.rpc('voucher_shop'),
+      supabase.rpc('my_redemptions', { p_player: pid }),
+      pid ? supabase.rpc('redemption_requests_for', { p_player: pid }) : Promise.resolve({ data: [] }),
+    ]);
     setShop((s.data as Voucher[]) ?? []);
     setMine((r.data as Redemption[]) ?? []);
+    setRequests((q.data as RedemptionRequest[]) ?? []);
   }, [pid]);
   useEffect(() => {
     load();
@@ -57,14 +78,38 @@ export default function Punkte() {
   const { cur, next } = pointLevel(earned);
   const cats = [...new Set(shop.map((v) => v.category))];
 
+  const askParents = !!info?.needs_parent_ok;
   const redeem = (v: Voucher) =>
-    confirmAction('Gutschein einlösen?', `${v.title} von ${v.partner} für ${v.points_cost} Punkte${pid ? ` – vom Punktekonto von ${state.profile?.nickname}` : ''}.`, async () => {
-      setMsg(null);
-      const { data, error } = await supabase.rpc('redeem_voucher', { p_voucher: v.id, p_player: pid });
-      if (error) return setMsg({ text: errorText(error), ok: false });
-      setMsg({ text: `Eingelöst! Dein Code: ${(data as { code: string }).code}`, ok: true });
-      setTick((t) => t + 1);
-    }, 'Einlösen');
+    confirmAction(
+      askParents ? 'Bei deinen Eltern anfragen?' : 'Gutschein einlösen?',
+      askParents
+        ? `${v.title} von ${v.partner} für ${v.points_cost} Punkte. Deine Eltern bekommen die Anfrage – erst wenn sie zustimmen, werden die Punkte abgezogen.`
+        : `${v.title} von ${v.partner} für ${v.points_cost} Punkte${pid ? ` – vom Punktekonto von ${state.profile?.nickname}` : ''}.`,
+      async () => {
+        setMsg(null);
+        const { data, error } = await supabase.rpc('redeem_voucher', { p_voucher: v.id, p_player: pid });
+        if (error) return setMsg({ text: errorText(error), ok: false });
+        const d = data as { pending?: boolean; check_code?: string };
+        setMsg(d.pending ? { text: 'Anfrage geschickt! Sobald deine Eltern zustimmen, findest du den Gutschein hier.', ok: true } : { text: `Eingelöst! Zeig im Geschäft den Prüfcode ${d.check_code}.`, ok: true });
+        setTick((t) => t + 1);
+      },
+      askParents ? 'Anfragen' : 'Einlösen',
+    );
+
+  const answer = (q: RedemptionRequest, accept: boolean) =>
+    confirmAction(
+      accept ? 'Gutschein freigeben?' : 'Anfrage ablehnen?',
+      accept ? `${q.title} (${q.partner}) für ${q.points} Punkte vom Konto von ${state.profile?.nickname}.` : `${state.profile?.nickname} bekommt den Gutschein nicht.`,
+      async () => {
+        setMsg(null);
+        const { error } = await supabase.rpc('answer_redemption_request', { p_request: q.id, p_accept: accept });
+        if (error) return setMsg({ text: errorText(error), ok: false });
+        setMsg({ text: accept ? 'Freigegeben – der Gutschein steht unten bei den Gutscheinen.' : 'Anfrage abgelehnt.', ok: true });
+        setTick((t) => t + 1);
+      },
+      accept ? 'Freigeben' : 'Ablehnen',
+    );
+  const openReq = requests.filter((q) => q.status === 'offen');
 
   return (
     <Screen>
@@ -105,7 +150,16 @@ export default function Punkte() {
             </T>
           </>
         )}
-        <T size={13}>Jede Bewertung bringt 10 Punkte – bis zu 10 Bewertungen am Tag, also höchstens 100 Punkte. Gutscheine kosten Punkte – gesammelte Punkte für Stufen bleiben.</T>
+        {!!info?.expiring_soon && (
+          <T size={13} weight="700" style={{ color: theme.gold }}>
+            ⏳ {info.expiring_soon} Punkte verfallen in den nächsten 30 Tagen – jetzt einlösen!
+          </T>
+        )}
+        <T size={13}>
+          Jede Bewertung bringt 10 Punkte – bis zu 10 Bewertungen am Tag, also höchstens 100 Punkte. Punkte verfallen 12 Monate nach dem Sammeln.
+          Gutscheine kosten Punkte – gesammelte Punkte für Stufen bleiben.
+          {askParents ? ' Gutscheine fragst du bei deinen Eltern an.' : ''}
+        </T>
         <Row style={{ gap: 8 }}>
           <Button title="Bewerten" onPress={() => router.push('/bewerten')} style={{ flex: 1 }} />
           {earned >= 300 && <Button title="Meine Seite" variant="secondary" onPress={() => router.push('/seite')} style={{ flex: 1 }} />}
@@ -117,6 +171,38 @@ export default function Punkte() {
           <T weight="700" style={{ fontSize: msg.ok ? 18 : 14 }}>
             {msg.text}
           </T>
+        </Card>
+      )}
+
+      {openReq.length > 0 && (
+        <Card style={{ gap: 10, borderColor: theme.primary, borderWidth: 1.5 }}>
+          <Label color="primary">{openReq[0].is_parent ? `Anfragen von ${state.profile?.nickname}` : 'Wartet auf deine Eltern'}</Label>
+          {openReq.map((q) => (
+            <View key={q.id} style={{ gap: 6, padding: 10, borderRadius: 12, backgroundColor: theme.backgroundSelected }}>
+              <T weight="700">
+                {q.title} · {q.partner}
+              </T>
+              <T size={12} color="textSecondary">
+                {q.points} Punkte · {timeAgo(q.at)}
+              </T>
+              {q.is_parent ? (
+                <Row style={{ gap: 8 }}>
+                  <Button title="Freigeben" onPress={() => answer(q, true)} style={{ flex: 1, minHeight: 38 }} />
+                  <Button title="Ablehnen" variant="secondary" onPress={() => answer(q, false)} style={{ flex: 1, minHeight: 38 }} />
+                </Row>
+              ) : (
+                <Button
+                  title="Anfrage zurückziehen"
+                  variant="secondary"
+                  style={{ minHeight: 36 }}
+                  onPress={async () => {
+                    await supabase.rpc('withdraw_redemption_request', { p_request: q.id });
+                    setTick((t) => t + 1);
+                  }}
+                />
+              )}
+            </View>
+          ))}
         </Card>
       )}
 
@@ -160,7 +246,7 @@ export default function Punkte() {
                 </Row>
                 {!!v.description && <T size={13}>{v.description}</T>}
                 <Button
-                  title={v.left === 0 ? 'Vergriffen' : can ? `Für ${v.points_cost} Punkte einlösen` : `Noch ${v.points_cost - balance} Punkte`}
+                  title={v.left === 0 ? 'Vergriffen' : can ? (askParents ? `Bei Eltern anfragen · ${v.points_cost} Punkte` : `Für ${v.points_cost} Punkte einlösen`) : `Noch ${v.points_cost - balance} Punkte`}
                   variant={can ? 'primary' : 'secondary'}
                   disabled={!can}
                   onPress={() => redeem(v)}
@@ -173,19 +259,43 @@ export default function Punkte() {
       {mine.length > 0 && (
         <>
           <Label>Deine Gutscheine</Label>
-          {mine.map((r, i) => (
-            <Card key={i} style={{ gap: 4 }}>
-              <T weight="700">
-                {r.title} · {r.partner}
-              </T>
-              <T size={20} weight="800" color="primary" style={{ letterSpacing: 1 }}>
-                {r.code}
-              </T>
-              <T size={12} color="textSecondary">
-                {timeAgo(r.at)} · {r.points} Punkte {r.website ? `· ${r.website}` : ''}
-              </T>
-            </Card>
-          ))}
+          {mine.map((r, i) => {
+            const valid = r.status === 'gültig';
+            return (
+              <Card key={i} style={{ gap: 6, opacity: valid ? 1 : 0.6, borderColor: valid ? theme.success : 'transparent', borderWidth: valid ? 1 : 0 }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <T weight="700" style={{ flex: 1 }}>
+                    {r.title} · {r.partner}
+                  </T>
+                  <T size={12} weight="800" color={valid ? 'success' : 'textSecondary'}>
+                    {r.status === 'gültig' ? 'GÜLTIG' : r.status === 'benutzt' ? 'BENUTZT' : 'ABGELAUFEN'}
+                  </T>
+                </Row>
+                {!!r.check_code && (
+                  <View style={{ alignItems: 'center', paddingVertical: 10, borderRadius: 12, backgroundColor: theme.backgroundSelected }}>
+                    <T size={11} color="textSecondary">
+                      Prüfcode – im Geschäft zeigen
+                    </T>
+                    <T size={26} weight="800" color={valid ? 'primary' : 'textSecondary'} style={{ letterSpacing: 2 }}>
+                      {r.check_code}
+                    </T>
+                  </View>
+                )}
+                <T size={13}>
+                  Gutschein-Code: <T size={13} weight="800">{r.code}</T>
+                </T>
+                <T size={12} color="textSecondary">
+                  {r.status === 'benutzt' && r.used_at
+                    ? `Im Geschäft benutzt am ${new Date(r.used_at).toLocaleDateString('de-DE')}`
+                    : r.expires_on
+                      ? `${r.status === 'abgelaufen' ? 'Abgelaufen am' : 'Gültig bis'} ${dateDe(r.expires_on)}`
+                      : ''}
+                  {` · eingelöst ${timeAgo(r.at)} · ${r.points} Punkte`}
+                  {r.website ? ` · ${r.website}` : ''}
+                </T>
+              </Card>
+            );
+          })}
         </>
       )}
 

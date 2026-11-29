@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
@@ -9,6 +9,7 @@ import { Button, Card, Label, Row, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { ROLE, stars, timeAgo, usePoints, useRatingInbox, useReceivedRatings } from '@/lib/ratings';
+import { supabase } from '@/lib/supabase';
 
 /** Herzstück der Startseite: offene Bewertungen, wer mich zuletzt wie bewertet hat (live), Punkte */
 export function RatingHero({ playerId }: { playerId: string }) {
@@ -26,6 +27,13 @@ export function RatingHero({ playerId }: { playerId: string }) {
     }, [reloadInbox, reloadRec, reloadPoints]),
   );
   const s = rec.summary;
+  // Eltern: offene Gutschein-Anfragen des Kindes
+  const [asks, setAsks] = useState(0);
+  useEffect(() => {
+    supabase.rpc('redemption_requests_for', { p_player: playerId }).then(({ data }) =>
+      setAsks(((data as { status: string; is_parent: boolean }[]) ?? []).filter((q) => q.status === 'offen' && q.is_parent).length),
+    );
+  }, [playerId, rec.tick, info?.balance]);
   const latest = rec.items.slice(0, 3);
 
   return (
@@ -73,6 +81,9 @@ export function RatingHero({ playerId }: { playerId: string }) {
         </View>
       )}
 
+      {asks > 0 && (
+        <Button title={asks === 1 ? '1 Gutschein-Anfrage freigeben' : `${asks} Gutschein-Anfragen freigeben`} variant="secondary" onPress={() => router.push('/punkte')} />
+      )}
       {inbox.open > 0 ? (
         <Button title={inbox.open === 1 ? '1 offene Bewertung' : `${inbox.open} offene Bewertungen`} onPress={() => router.push('/bewerten')} />
       ) : (
