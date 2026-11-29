@@ -73,7 +73,7 @@ function RootStack() {
   const pathname = usePathname() || '/';
   const { sideNav } = useLayout();
   // Menü auf allen Seiten – außer Anmeldung und Spieler-Anlage (dort gibt es noch nichts zu navigieren)
-  const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/');
+  const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/') || pathname === '/demo';
   const showNav = !!auth.session && store.ready && store.players.length > 0 && !hidden;
   // Trainer*innen und Admins ohne eigenes Spielerprofil bekommen ein eigenes Menü
   const showStaffNav =
@@ -133,6 +133,7 @@ function RootStack() {
       <Stack.Screen name="sponsoring" options={{ title: 'Sponsoring', headerTitle: '' }} />
       <Stack.Screen name="seite" options={{ title: 'Meine Seite', headerTitle: '' }} />
       <Stack.Screen name="p/[slug]" options={{ title: 'Go4Pro', headerShown: false }} />
+      <Stack.Screen name="demo" options={{ title: 'Go4Pro Demo', headerShown: false }} />
     </Stack>
       </View>
       {showNav && <AppNav />}

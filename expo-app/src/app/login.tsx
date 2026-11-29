@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -69,6 +69,7 @@ export default function Login() {
       </View>
 
       <DemoLogin onTarget={setTarget} />
+      <Button title="Zur Demo-Seite mit allen Rollen" variant="secondary" onPress={() => router.push('/demo')} />
 
       <Card>
         <T weight="700">Anmelden oder registrieren</T>
