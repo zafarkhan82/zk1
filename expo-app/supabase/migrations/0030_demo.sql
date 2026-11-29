@@ -1,28 +1,35 @@
 -- Go4Pro 0030: Vorführ-Demo für Sponsoren.
 --   demo_reset() löscht alle Nutzerdaten (Struktur bleibt: Bundesländer, Verbände, Kreise, Staffeln, Übungen, Einstellungen)
---   und legt die Demo neu an: je Rolle eine Person, die D-Jugend-Staffel „Herbstrunde Kreisklasse Gr.3“ mit Dummy-Spieler*innen,
+--   und legt die Demo neu an: je Rolle eine Person, die D-Jugend-Staffel „3. Kreisklasse Offenbach (KV Mühlheim)“ mit Dummy-Spieler*innen,
 --   Begegnungen, Bewertungen, Punkte, Partner mit Gutscheinen, Sponsoring-Gesuch und öffentliche Seiten.
 --   Ein Zeitplan (pg_cron) setzt täglich um 00:01 Uhr deutscher Zeit alles zurück.
 --   Die App-Funktionen selbst bleiben unverändert.
 
 create extension if not exists pg_cron;
 
--- Teams der Staffel (Name, Tabellenstand). Eigenes Team: is_ours. Namen lassen sich hier jederzeit anpassen.
-create table if not exists demo_teams (
+-- Teams der Staffel „3. Kreisklasse Offenbach (KV Mühlheim)“, D-Junioren (Tabellenstand nach Ergebnissen bis 29.11.2026).
+-- role: ours = eigenes Team, past = letzter Gegner (3:3), next = nächster Gegner. Nur diese drei bekommen Dummy-Spieler*innen.
+drop table if exists demo_teams;
+create table demo_teams (
   pos int primary key,
   club_name text not null,
-  city text,
-  is_ours boolean not null default false,
+  team_suffix text not null default 'D1',
+  display text not null,
+  role text check (role in ('ours', 'past', 'next')),
   platz int, spiele int, gewonnen int, unentschieden int, verloren int, tore_plus int, tore_minus int, punkte int
 );
 alter table demo_teams enable row level security;
 insert into demo_teams values
-  (1, 'KV Mühlheim', 'Mühlheim am Main', true, 1, 4, 3, 1, 0, 14, 5, 10),
-  (2, 'Gegner A', null, false, 2, 4, 2, 1, 1, 11, 7, 7),
-  (3, 'Gegner B', null, false, 3, 4, 2, 0, 2, 9, 9, 6),
-  (4, 'Gegner C', null, false, 4, 4, 1, 1, 2, 6, 10, 4),
-  (5, 'Gegner D', null, false, 5, 4, 0, 1, 3, 4, 13, 1)
-on conflict (pos) do nothing;
+  (1, 'FC Germania Bieber', '2', 'FC Germ. Bieber 2', null, 1, 6, 5, 0, 1, 36, 13, 15),
+  (2, 'SVG Steinheim', 'II', 'SVG Steinheim II', null, 2, 5, 5, 0, 0, 21, 12, 15),
+  (3, 'SG Wiking 03 Offenbach', '2', 'SG Wiking 03 Offenbach 2', null, 3, 6, 4, 1, 1, 15, 3, 13),
+  (4, 'OSC Rosenhöhe', 'III', 'OSC Rosenhöhe III', null, 4, 6, 3, 0, 3, 14, 8, 9),
+  (5, 'KV Mühlheim', 'D1', 'KV Mühlheim', 'ours', 5, 5, 2, 2, 1, 20, 16, 8),
+  (6, 'Spvgg. Dietesheim', 'II', 'Spvgg. Dietesheim II', null, 6, 6, 2, 0, 4, 14, 11, 6),
+  (7, 'SSG Langen', 'D1', 'SSG Langen', null, 7, 6, 1, 1, 4, 8, 30, 4),
+  (8, 'TV Rembrücken', 'D1', 'TV Rembrücken', null, 8, 5, 1, 0, 4, 13, 28, 3),
+  (9, 'HFC Bürgel', '2', 'HFC Bürgel 2', 'next', 9, 5, 1, 0, 4, 5, 21, 3),
+  (10, 'SKG Sprendlingen', 'II', 'SKG Sprendlingen II', 'past', 10, 4, 0, 2, 2, 6, 10, 2);
 
 -- Konten, die beim Zurücksetzen erhalten bleiben (eigene Konten des Betreibers)
 create table if not exists demo_keep_accounts (email text primary key);
@@ -65,7 +72,7 @@ declare
   season text := '2026/27';
   kreis uuid := (select id from org_units where kind = 'kreis' and name = 'Offenbach' limit 1);
   st uuid := (select id from staffeln where kreis_id = (select id from org_units where kind = 'kreis' and name = 'Offenbach' limit 1)
-                and age_group = 'D' and name like 'Herbstrunde Kreisklasse Gr.3%' order by name desc limit 1);
+                and age_group = 'D' and name = '3. Kreisklasse Offenbach (KV Mühlheim)' limit 1);
   u_kind uuid := demo_id('u:kind'); u_eltern uuid := demo_id('u:eltern'); u_trainer uuid := demo_id('u:trainer');
   u_admin uuid := demo_id('u:admin'); u_partner uuid := demo_id('u:partner');
   a record; t record;
@@ -81,7 +88,7 @@ declare
   partner uuid := demo_id('partner'); v1 uuid := demo_id('v:schuhe'); v2 uuid := demo_id('v:torwart'); v3 uuid := demo_id('v:eis');
   listing uuid := demo_id('listing:team');
 begin
-  if kreis is null or st is null then raise exception 'Kreis Offenbach bzw. Staffel Gr.3 fehlt.'; end if;
+  if kreis is null or st is null then raise exception 'Kreis Offenbach bzw. Staffel 3. Kreisklasse fehlt.'; end if;
   perform setseed(0.42);
 
   -- Rollen-Konten
@@ -93,20 +100,20 @@ begin
   -- Vereine und D-Jugend-Teams der Staffel
   for t in select * from demo_teams order by pos loop
     insert into clubs (id, name, city, association, district, country, status, created_by, approved_by, kreis_id, active, is_test)
-    values (demo_id('club:' || t.pos), t.club_name, t.city, 'Hessischer Fußball-Verband', 'Offenbach', 'DE', 'approved', u_admin, u_admin, kreis, true, true);
+    values (demo_id('club:' || t.pos), t.club_name, null, 'Hessischer Fußball-Verband', 'Offenbach', 'DE', 'approved', u_admin, u_admin, kreis, true, true);
     insert into teams (id, club_id, name, age_group, season, join_code, active, created_by, league, staffel_id, is_test)
-    values (demo_id('team:' || t.pos), demo_id('club:' || t.pos), 'D1', 'D', season, upper(substr(md5('join' || t.pos), 1, 6)), true, u_admin,
-            'Herbstrunde Kreisklasse Gr.3', st, true);
+    values (demo_id('team:' || t.pos), demo_id('club:' || t.pos), t.team_suffix, 'D', season, upper(substr(md5('join' || t.pos), 1, 6)), true, u_admin,
+            '3. Kreisklasse Offenbach', st, true);
     insert into league_tables (staffel_id, team_key, team_id, team_name, platz, spiele, gewonnen, unentschieden, verloren, tore_plus, tore_minus, punkte, updated_at)
-    values (st, 'demo:' || t.pos, demo_id('team:' || t.pos), t.club_name || ' D1', t.platz, t.spiele, t.gewonnen, t.unentschieden, t.verloren,
+    values (st, 'demo:' || t.pos, demo_id('team:' || t.pos), t.display, t.platz, t.spiele, t.gewonnen, t.unentschieden, t.verloren,
             t.tore_plus, t.tore_minus, t.punkte, now());
-    if t.is_ours then our_club := demo_id('club:' || t.pos); our_team := demo_id('team:' || t.pos); end if;
+    if t.role = 'ours' then our_club := demo_id('club:' || t.pos); our_team := demo_id('team:' || t.pos); end if;
   end loop;
   -- E-Jugend für die Schwester
   insert into teams (id, club_id, name, age_group, season, join_code, active, created_by, league, is_test)
   values (demo_id('team:e'), our_club, 'E1', 'E', season, 'DEMOE1', true, u_admin, 'Kreisklasse', true);
-  opp_team := (select demo_id('team:' || pos) from demo_teams where not is_ours order by pos limit 1);
-  opp2_team := (select demo_id('team:' || pos) from demo_teams where not is_ours order by pos offset 1 limit 1);
+  opp_team := (select demo_id('team:' || pos) from demo_teams where role = 'past');
+  opp2_team := (select demo_id('team:' || pos) from demo_teams where role = 'next');
 
   -- Staff: Trainer, Vereins-Admin, Kreis-Admin
   insert into club_memberships (club_id, user_id, role, status, approved_by, valid_from) values
@@ -117,9 +124,9 @@ begin
     (demo_id('team:e'), u_trainer, 'approved', u_admin, today - 400);
   insert into org_admins (unit_id, user_id, appointed_by) values (kreis, u_admin, u_admin);
   -- Trainer*innen der Gegner (Dummy-Konten), damit dort auch bewertet wird
-  for t in select * from demo_teams where not is_ours loop
+  for t in select * from demo_teams where role in ('past', 'next') loop
     uid := demo_id('u:coach:' || t.pos);
-    perform demo_ensure_user(uid, 'coach' || t.pos || '@demo.go4pro.invalid', 'Trainer*in ' || t.club_name);
+    perform demo_ensure_user(uid, 'coach' || t.pos || '@demo.go4pro.invalid', 'Trainer*in ' || t.display);
     insert into club_memberships (club_id, user_id, role, status, approved_by, valid_from) values (demo_id('club:' || t.pos), uid, 'trainer', 'approved', u_admin, today - 300);
     insert into team_staff (team_id, user_id, status, approved_by, from_date) values (demo_id('team:' || t.pos), uid, 'approved', u_admin, today - 300);
   end loop;
@@ -134,8 +141,8 @@ begin
   values (leo, u_eltern, 'jahr', 'active', now() - interval '30 days', now() + interval '335 days', 'manual', 2000, 'EUR');
 
   -- Dummy-Spieler*innen: je Team 11, jede*r mit eigenem (Dummy-)Elternkonto
-  for t in select * from demo_teams order by pos loop
-    for i in 1 .. (case when t.is_ours then 10 else 11 end) loop
+  for t in select * from demo_teams where role is not null order by pos loop
+    for i in 1 .. (case when t.role = 'ours' then 10 else 11 end) loop
       n := n + 1;
       pid := demo_id('p:' || t.pos || ':' || i);
       uid := demo_id('u:dummy:' || t.pos || ':' || i);
@@ -144,7 +151,7 @@ begin
       values (pid, first_names[n], 2014 + (i % 2), positions[i], uid, now() - interval '100 days',
               case when i % 3 = 0 then now() - interval '50 days' end, upper(substr(md5('code' || t.pos || ':' || i), 1, 6)), true);
       insert into team_members (team_id, player_id, jersey_number, status, approved_by, from_date)
-      values (demo_id('team:' || t.pos), pid, case when t.is_ours and i >= 8 then i + 1 else i end, 'approved', u_trainer, today - 300);
+      values (demo_id('team:' || t.pos), pid, case when t.role = 'ours' and i >= 8 then i + 1 else i end, 'approved', u_trainer, today - 300);
     end loop;
   end loop;
   -- Offene Beitrittsanfrage für den Trainer
@@ -160,10 +167,10 @@ begin
   -- Spiele: eines gespielt (3:1), eines in 3 Tagen
   m_past := demo_id('m:past');
   insert into matches (id, club_id, team_name, opponent, kickoff, competition, is_home, goals_for, goals_against, created_by, team_id, season, age_group, venue, opponent_club_id)
-  values (m_past, our_club, 'D1', (select club_name || ' D1' from demo_teams where demo_id('team:' || pos) = opp_team), ((today - 3)::timestamp + time '11:00') at time zone 'Europe/Berlin',
-          'Herbstrunde Kreisklasse Gr.3', true, 3, 1, u_trainer, our_team, season, 'D', 'Sportplatz Mühlheim', (select demo_id('club:' || pos) from demo_teams where demo_id('team:' || pos) = opp_team)),
-         (demo_id('m:next'), our_club, 'D1', (select club_name || ' D1' from demo_teams where demo_id('team:' || pos) = opp2_team), ((today + 3)::timestamp + time '10:30') at time zone 'Europe/Berlin',
-          'Herbstrunde Kreisklasse Gr.3', false, null, null, u_trainer, our_team, season, 'D', null, (select demo_id('club:' || pos) from demo_teams where demo_id('team:' || pos) = opp2_team));
+  values (m_past, our_club, 'D1', (select display from demo_teams where role = 'past'), ((today - 3)::timestamp + time '11:00') at time zone 'Europe/Berlin',
+          '3. Kreisklasse Offenbach', true, 3, 3, u_trainer, our_team, season, 'D', 'Sportplatz Mühlheim', (select demo_id('club:' || pos) from demo_teams where demo_id('team:' || pos) = opp_team)),
+         (demo_id('m:next'), our_club, 'D1', (select display from demo_teams where role = 'next'), ((today + 1)::timestamp + time '18:00') at time zone 'Europe/Berlin',
+          '3. Kreisklasse Offenbach', false, null, null, u_trainer, our_team, season, 'D', null, (select demo_id('club:' || pos) from demo_teams where demo_id('team:' || pos) = opp2_team));
   insert into match_appearances (match_id, player_id, minutes, position, jersey_number, started, goals, assists, status, player_confirmed_at, trainer_confirmed_at, created_by)
   values (m_past, leo, 50, 'Mittelfeld', 8, true, 1, 1, 'confirmed', now() - interval '2 days', now() - interval '2 days', u_trainer);
 
@@ -171,7 +178,7 @@ begin
   e_tr1 := demo_id('e:tr1'); e_spiel := demo_id('e:spiel'); e_tr2 := demo_id('e:tr2'); e_today := demo_id('e:today');
   insert into encounters (id, kind, team_id, opponent_team_id, match_key, title, occurred_on, created_by, created_at) values
     (e_tr1, 'training', our_team, null, null, 'Training: Passen & Freilaufen', today - 5, u_trainer, now() - interval '5 days'),
-    (e_spiel, 'spiel', our_team, opp_team, 'm:' || m_past::text, 'KV Mühlheim D1 – ' || (select club_name from demo_teams where demo_id('team:' || pos) = opp_team) || ' D1', today - 3, u_trainer, now() - interval '3 days'),
+    (e_spiel, 'spiel', our_team, opp_team, 'm:' || m_past::text, 'KV Mühlheim – ' || (select display from demo_teams where role = 'past'), today - 3, u_trainer, now() - interval '3 days'),
     (e_tr2, 'training', our_team, null, null, 'Training: Torschuss', today - 1, u_trainer, now() - interval '1 day'),
     (e_today, 'training', our_team, null, null, 'Training heute', today, u_trainer, now() - interval '2 hours');
 
@@ -259,8 +266,8 @@ begin
 
   -- Sponsoring: Team-Gesuch (Tabellenführer) mit offenem Angebot
   insert into sponsor_listings (id, kind, team_id, title, pitch, needs, amount_wanted, status, created_by, created_at)
-  values (listing, 'team', our_team, 'Tabellenführer sucht Trikotsponsor',
-          'Unsere D1 steht nach vier Spielen ungeschlagen an der Spitze der Herbstrunde. 16 Kinder, zwei Trainings pro Woche, starker Teamgeist – wir möchten zur Rückrunde in neuen Trikots auflaufen.',
+  values (listing, 'team', our_team, 'D-Jugend mit Torhunger sucht Trikotsponsor',
+          '20 Tore in 5 Spielen, darunter ein 9:3 in Rembrücken: Unsere D-Jugend in der 3. Kreisklasse Offenbach spielt mutig nach vorn. 16 Kinder, zwei Trainings pro Woche, starker Teamgeist – zur Rückrunde möchten wir in neuen Trikots auflaufen.',
           'Trikotsatz mit Rückennummern, Aufwärmshirts', 1200, 'aktiv', u_trainer, now() - interval '6 days');
   insert into sponsor_offers (listing_id, partner_id, message, amount, status, created_at)
   values (listing, partner, 'Wir statten euch gern mit einem kompletten Trikotsatz aus – inklusive Logo-Druck. Lasst uns sprechen!', 900, 'offen', now() - interval '2 days');
@@ -269,16 +276,16 @@ begin
   insert into landing_pages (kind, player_id, slug, headline, bio, highlights, published, updated_at)
   values ('spieler', leo, 'leo-demo', 'Spielmacher mit gutem linken Fuß',
           'Ich spiele seit ich fünf bin bei KV Mühlheim. Am liebsten im zentralen Mittelfeld – Pässe in die Tiefe sind mein Ding.',
-          'Tabellenführer Herbstrunde 2026 · 1 Tor, 1 Vorlage gegen den Zweiten', true, now() - interval '3 days');
+          '3. Kreisklasse Offenbach 2026 · 1 Tor, 1 Vorlage beim 3:3 gegen Sprendlingen', true, now() - interval '3 days');
   insert into landing_pages (kind, user_id, slug, headline, bio, highlights, published, updated_at)
   values ('trainer', u_trainer, 'coach-marco-demo', 'Technik zuerst – Spaß immer',
           'DFB-C-Lizenz, seit 8 Jahren Jugendtrainer. Mein Ziel: Jedes Kind wird in jedem Training ein bisschen besser.',
-          'Kreismeister E-Jugend 2024 · Herbstrunde 2026 ungeschlagen', true, now() - interval '10 days');
+          'Kreismeister E-Jugend 2024 · 20 Tore in den ersten 5 Spielen 2026', true, now() - interval '10 days');
 
   -- Nachrichten
   insert into news (club_id, team_id, kind, title, body, author_label, pinned, published_at, created_by, is_test) values
     (our_club, our_team, 'training', 'Freitag Training schon um 17 Uhr', 'Wegen Flutlicht-Wartung beginnen wir eine halbe Stunde früher. Bitte Schienbeinschoner mitbringen!', 'Coach Marco', false, now() - interval '5 hours', u_trainer, true),
-    (our_club, our_team, 'lob', 'Starke Leistung am Samstag!', '3:1 gegen den Tabellenzweiten – ihr habt als Team gekämpft. Danke für eure fairen Bewertungen danach.', 'Coach Marco', true, now() - interval '2 days', u_trainer, true),
+    (our_club, our_team, 'lob', 'Moral bewiesen!', '3:3 gegen Sprendlingen – zweimal zurückgekommen. Danke für eure fairen Bewertungen nach dem Spiel. Morgen 18 Uhr geht es nach Bürgel!', 'Coach Marco', true, now() - interval '2 days', u_trainer, true),
     (null, null, 'info', 'Willkommen in der Go4Pro-Demo', 'Alle Personen und Daten sind erfunden. Die Demo wird jede Nacht um 00:01 Uhr zurückgesetzt.', 'Go4Pro', true, now() - interval '1 day', u_admin, true);
 end $$;
 
@@ -299,8 +306,9 @@ begin
   update org_units set created_by = null where created_by is not null;
   update staffeln set created_by = null where created_by is not null;
   alter table profiles disable trigger profiles_no_delete;
-  delete from auth.users where email not in (select email from demo_keep_accounts) and coalesce(email, '') not like '%@demo.go4pro.invalid';
-  delete from profiles where id not in (select id from auth.users);
+  delete from profiles where id not in (select id from demo_accounts())
+     and id not in (select u.id from auth.users u where u.email in (select email from demo_keep_accounts));
+  delete from auth.users where email not in (select email from demo_keep_accounts) and id not in (select id from demo_accounts());
   alter table profiles enable trigger profiles_no_delete;
   -- Betreiber-Konten: Rolle/Modus zurücksetzen bleibt aus, nur Daten waren betroffen
   foreach t in array array['players','exercise_entries','team_members','matches','match_appearances','teams','clubs','team_staff','club_memberships',
