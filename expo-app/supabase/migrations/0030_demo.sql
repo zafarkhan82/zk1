@@ -317,6 +317,9 @@ begin
     if to_regclass('public.' || t) is not null then execute format('alter table %I disable trigger user', t); end if;
   end loop;
   perform demo_seed();
+  -- Betreiber-Konten haben nach dem Reset keine Kinder mehr: Super-Admins starten in der Verwaltung
+  update profiles set app_mode = 'admin'
+   where role = 'platform_admin' and email in (select email from demo_keep_accounts) and coalesce(app_mode, '') <> 'admin';
   foreach t in array array['players','exercise_entries','team_members','matches','match_appearances','teams','clubs','team_staff','club_memberships',
                            'encounters','ratings','points_ledger','landing_pages','partners','vouchers','redemptions','sponsor_listings','sponsor_offers','news',
                            'org_admins','league_tables','subscriptions'] loop
