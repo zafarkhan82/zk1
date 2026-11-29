@@ -2,6 +2,7 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { DemoLogin } from '@/components/demo';
 import { Button, Card, Field, H, Logo, Screen, T } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,8 +17,9 @@ export default function Login() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [target, setTarget] = useState<'/' | '/partner'>('/');
 
-  if (session) return <Redirect href="/" />;
+  if (session) return <Redirect href={target} />;
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -65,6 +67,8 @@ export default function Login() {
           Dein Weg nach oben: trainieren, Entwicklung festhalten, vom Trainer bestätigen lassen.
         </T>
       </View>
+
+      <DemoLogin onTarget={setTarget} />
 
       <Card>
         <T weight="700">Anmelden oder registrieren</T>

@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AppNav, StaffNav } from '@/components/app-nav';
+import { DemoBadge } from '@/components/demo';
 import { LiveRatingToast } from '@/components/live-ratings';
 import { StartAnimation } from '@/components/splash';
 import { Colors } from '@/constants/theme';
@@ -136,6 +137,7 @@ function RootStack() {
       </View>
       {showNav && <AppNav />}
       {showStaffNav && <StaffNav showVerwaltung={store.isOrgAdmin} />}
+      <DemoBadge />
       {!!auth.session && <LiveRatingToast playerId={store.players.length ? (store.state.profile?.id ?? null) : null} />}
       {intro && !pathname.startsWith('/p/') && <StartAnimation onDone={() => setIntro(false)} />}
     </View>

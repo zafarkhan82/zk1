@@ -27,6 +27,7 @@ Deno.serve(async (req) => {
     });
     const { data: userData } = await userClient.auth.getUser();
     const kidEmail = userData.user?.email;
+    if (kidEmail?.endsWith('@demo.go4pro.invalid')) return json({ error: 'In der Demo werden keine E-Mails verschickt.' }, 403);
     if (!kidEmail) return json({ error: 'Nicht angemeldet' }, 401);
     const name = String(child_name ?? '').trim().slice(0, 40) || 'Dein Kind';
     const { error } = await userClient.rpc('log_parent_request', { p_parent_email: String(parent_email ?? ''), p_child_name: name });

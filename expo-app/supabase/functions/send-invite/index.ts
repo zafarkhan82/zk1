@@ -40,6 +40,7 @@ Deno.serve(async (req) => {
     });
     const { data: userData } = await userClient.auth.getUser();
     if (!userData.user) return json({ error: 'Nicht angemeldet' }, 401);
+    if (userData.user.email?.endsWith('@demo.go4pro.invalid')) return json({ error: 'In der Demo werden keine E-Mails verschickt.' }, 403);
 
     // Einladung anlegen – die Datenbank prüft, ob die Person einladen darf
     const { data: inv, error } = await userClient.rpc('create_invite', {
