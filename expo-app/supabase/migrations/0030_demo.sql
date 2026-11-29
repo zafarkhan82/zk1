@@ -116,9 +116,9 @@ begin
   opp2_team := (select demo_id('team:' || pos) from demo_teams where role = 'next');
 
   -- Staff: Trainer, Vereins-Admin, Kreis-Admin
+  -- Kreis-Admin ist nur Kreis-Admin (keine Vereinsrolle, also keine Trainer-Rechte)
   insert into club_memberships (club_id, user_id, role, status, approved_by, valid_from) values
-    (our_club, u_trainer, 'trainer', 'approved', u_admin, today - 400),
-    (our_club, u_admin, 'club_admin', 'approved', u_admin, today - 400);
+    (our_club, u_trainer, 'trainer', 'approved', u_admin, today - 400);
   insert into team_staff (team_id, user_id, status, approved_by, from_date) values
     (our_team, u_trainer, 'approved', u_admin, today - 400),
     (demo_id('team:e'), u_trainer, 'approved', u_admin, today - 400);

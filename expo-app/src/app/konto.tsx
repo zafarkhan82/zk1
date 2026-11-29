@@ -16,7 +16,8 @@ const ROLE_LABEL = { eltern: 'Elternteil', spieler: 'Spieler*in', trainer: 'Trai
 /** Konto für Trainer*innen und Admins ohne eigenes Spielerprofil */
 export default function Konto() {
   const { session, signOut } = useAuth();
-  const { appMode, staff, isOrgAdmin, isAdmin, players, myAvatar, setMyAvatar, displayName } = useStore();
+  const { appMode, staff, isOrgAdmin, isAdmin, players, myAvatar, setMyAvatar, displayName, isStaff, hasStaffRequests } = useStore();
+  const showTrainer = isStaff || hasStaffRequests || appMode === 'trainer' || !isOrgAdmin;
   const theme = useTheme();
   const [name, setName] = useState(displayName ?? '');
   const [nameMsg, setNameMsg] = useState('');
@@ -83,8 +84,8 @@ export default function Konto() {
         </Card>
       )}
 
-      <Link label="Trainer-Bereich" hint="Teams & Freigaben" onPress={() => router.navigate('/trainer')} />
-      <Link label="Bewerten" hint="als Trainer*in" onPress={() => router.push({ pathname: '/bewerten', params: { als: 'trainer' } })} />
+      {showTrainer && <Link label="Trainer-Bereich" hint="Teams & Freigaben" onPress={() => router.navigate('/trainer')} />}
+      {isStaff && <Link label="Bewerten" hint="als Trainer*in" onPress={() => router.push({ pathname: '/bewerten', params: { als: 'trainer' } })} />}
       <Link label="Punkte & Gutscheine" onPress={() => router.push('/punkte')} />
       <Link label="Meine Seite" hint="ab 300 Punkten" onPress={() => router.push('/seite')} />
       <Link label="Sponsoring-Börse" onPress={() => router.push('/sponsoring')} />

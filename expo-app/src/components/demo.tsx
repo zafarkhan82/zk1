@@ -32,9 +32,9 @@ export const ROLES: { id: string; title: string; text: string; icon: 'Ball' | 'U
           'Sponsoring → Angebot von Sporthaus Main annehmen', 'Konto → eigene Trainer-Seite'],
   },
   {
-    id: 'admin', title: 'Admin: Kreis Offenbach', text: 'Vereine freigeben, Staffeln, Verein', icon: 'Shield', to: '/',
-    try: ['Verwaltung → Vereinsantrag „SC Neuzugang“ freigeben', 'Staffeln des Kreises Offenbach ansehen', 'Verein KV Mühlheim verwalten',
-          'Vereine per Foto/PDF importieren'],
+    id: 'admin', title: 'Admin: Kreis Offenbach', text: 'Vereine freigeben, Staffeln, Admins', icon: 'Shield', to: '/',
+    try: ['Verwaltung → Vereinsantrag „SC Neuzugang“ freigeben', 'Staffeln und Tabellen des Kreises Offenbach ansehen', 'Vereine und ihre Admins im Kreis verwalten',
+          'Vereine per Foto/PDF importieren', 'Vereins-Admins per Einladung ernennen (in der Demo ohne E-Mail)'],
   },
   {
     id: 'partner', title: 'Partner: Sporthaus Main', text: 'Gutscheine anbieten, Teams sponsern', icon: 'Star', to: '/partner',

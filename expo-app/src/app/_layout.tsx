@@ -137,7 +137,9 @@ function RootStack() {
     </Stack>
       </View>
       {showNav && <AppNav />}
-      {showStaffNav && <StaffNav showVerwaltung={store.isOrgAdmin} />}
+      {showStaffNav && (
+        <StaffNav showVerwaltung={store.isOrgAdmin} showTrainer={store.isStaff || store.hasStaffRequests || store.appMode === 'trainer' || !store.isOrgAdmin} />
+      )}
       <DemoBadge />
       {!!auth.session && <LiveRatingToast playerId={store.players.length ? (store.state.profile?.id ?? null) : null} />}
       {intro && !pathname.startsWith('/p/') && <StartAnimation onDone={() => setIntro(false)} />}

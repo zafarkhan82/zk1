@@ -220,19 +220,20 @@ const styles = StyleSheet.create({
 // ───────────── Menü für Trainer*innen und Admins ohne eigenes Spielerprofil ─────────────
 
 type StaffHref = '/trainer' | '/bewerten' | '/verwaltung' | '/konto';
-const STAFF_TABS: { href: StaffHref; label: string; icon: 'Whistle' | 'Shield' | 'User' | 'Star'; match: (p: string) => boolean; orgOnly?: boolean }[] = [
-  { href: '/trainer', label: 'Trainer', icon: 'Whistle', match: (p) => p.startsWith('/trainer') || p.startsWith('/verein') },
-  { href: '/bewerten', label: 'Bewerten', icon: 'Star', match: (p) => ['/bewerten', '/begegnung'].some((x) => p.startsWith(x)) },
+const STAFF_TABS: { href: StaffHref; label: string; icon: 'Whistle' | 'Shield' | 'User' | 'Star'; match: (p: string) => boolean; orgOnly?: boolean; trainerOnly?: boolean }[] = [
+  { href: '/trainer', label: 'Trainer', icon: 'Whistle', match: (p) => p.startsWith('/trainer') || p.startsWith('/verein'), trainerOnly: true },
+  { href: '/bewerten', label: 'Bewerten', icon: 'Star', match: (p) => ['/bewerten', '/begegnung'].some((x) => p.startsWith(x)), trainerOnly: true },
   { href: '/verwaltung', label: 'Verwaltung', icon: 'Shield', match: (p) => p.startsWith('/verwaltung'), orgOnly: true },
   { href: '/konto', label: 'Konto', icon: 'User', match: (p) => ['/konto', '/rolle', '/admin', '/punkte', '/sponsoring', '/partner', '/seite'].some((x) => p.startsWith(x)) },
 ];
 
-export function StaffNav({ showVerwaltung }: { showVerwaltung: boolean }) {
+/** showTrainer: Trainer*in bzw. Vereins-Admin (oder Antrag läuft) – reine Kreis-/Verbands-Admins sehen keine Trainer-Funktionen */
+export function StaffNav({ showVerwaltung, showTrainer = true }: { showVerwaltung: boolean; showTrainer?: boolean }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { sideNav, device } = useLayout();
   const path = usePathname() || '/';
-  const tabs = STAFF_TABS.filter((t) => !t.orgOnly || showVerwaltung);
+  const tabs = STAFF_TABS.filter((t) => (!t.orgOnly || showVerwaltung) && (!t.trainerOnly || showTrainer));
 
   if (sideNav) {
     return (
