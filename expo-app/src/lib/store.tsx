@@ -34,6 +34,8 @@ interface Store {
   setAppMode: (m: AppMode) => Promise<void>;
   /** Admin eines Bundeslands, Verbands oder Kreises (oder Super-Admin) */
   isOrgAdmin: boolean;
+  /** Gebiete, die das Konto verwaltet (für die Rollen-Anzeige) */
+  adminUnits: { kind: string; name: string }[];
   teams: TeamInfo[];
   staff: StaffRow[];
   /** Freigeschaltete*r Trainer*in oder Vereins-Admin in mindestens einem Verein */
@@ -136,6 +138,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [appMode, setAppModeState] = useState<AppMode | null>(null);
   const [isOrgAdmin, setIsOrgAdmin] = useState(false);
+  const [adminUnits, setAdminUnits] = useState<{ kind: string; name: string }[]>([]);
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [myAvatar, setMyAvatarState] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
@@ -169,8 +172,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!s.error) setStaff(((s.data ?? []) as unknown[]).map(toStaff));
     setIsAdmin(!!a.data);
     if (!m.error) setAppModeState((m.data as AppMode | null) ?? null);
-    const scope = sc.data as { super?: boolean; units?: unknown[] } | null;
+    const scope = sc.data as { super?: boolean; units?: { kind: string; name: string }[] } | null;
     setIsOrgAdmin(!!scope && (!!scope.super || (scope.units?.length ?? 0) > 0));
+    setAdminUnits((scope?.units ?? []).map((u) => ({ kind: u.kind, name: u.name })));
   }, [uid]);
 
   const loadPlayers = useCallback(async () => {
@@ -438,6 +442,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       appMode,
       setAppMode,
       isOrgAdmin,
+      adminUnits,
       teams,
       staff,
       isStaff,
@@ -458,7 +463,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       refresh,
       refreshStaff,
     }),
-    [ready, loadError, loading, players, state, group, premium, isAdmin, appMode, setAppMode, isOrgAdmin, teams, staff, isStaff, hasStaffRequests, selectPlayer, createPlayer, setPublicConsent, myAvatar, setMyAvatar, setPlayerAvatar, setLandingConsent, displayName, addLog, confirmByPlayer, addDiary, joinTeam, claim, refresh, refreshStaff],
+    [ready, loadError, loading, players, state, group, premium, isAdmin, appMode, setAppMode, isOrgAdmin, adminUnits, teams, staff, isStaff, hasStaffRequests, selectPlayer, createPlayer, setPublicConsent, myAvatar, setMyAvatar, setPlayerAvatar, setLandingConsent, displayName, addLog, confirmByPlayer, addDiary, joinTeam, claim, refresh, refreshStaff],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

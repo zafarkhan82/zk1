@@ -10,12 +10,12 @@ import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { DarkTheme, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { usePathname } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { AppNav, StaffNav } from '@/components/app-nav';
+import { AppNav, useRoleGroups } from '@/components/app-nav';
 import { DemoBadge } from '@/components/demo';
 import { LiveRatingToast } from '@/components/live-ratings';
 import { StartAnimation } from '@/components/splash';
@@ -74,11 +74,19 @@ function RootStack() {
   const { sideNav } = useLayout();
   // Menü auf allen Seiten – außer Anmeldung und Spieler-Anlage (dort gibt es noch nichts zu navigieren)
   const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/') || pathname === '/demo';
-  const showNav = !!auth.session && store.ready && store.players.length > 0 && !hidden;
-  // Trainer*innen und Admins ohne eigenes Spielerprofil bekommen ein eigenes Menü
-  const showStaffNav =
-    !!auth.session && store.ready && store.players.length === 0 && !hidden &&
-    (store.appMode === 'trainer' || store.appMode === 'admin' || store.isOrgAdmin || store.hasStaffRequests);
+  // Ein Menü für alle Rollen (Familie, Trainer & Verein, Verwaltung) – jede zugewiesene Rolle bringt ihren Bereich mit
+  const groups = useRoleGroups();
+  const showNav = !!auth.session && store.ready && !hidden && groups.length > 0;
+  const showStaffNav = false;
+  // Start: bei mehreren Rollen mit der zuletzt gewählten beginnen (einmal beim Öffnen)
+  const startDone = useRef(false);
+  useEffect(() => {
+    if (startDone.current || !booted || !auth.session || !store.ready) return;
+    startDone.current = true;
+    if (pathname !== '/' || store.players.length === 0) return;
+    if (store.appMode === 'trainer' && groups.some((g) => g.id === 'trainer')) router.replace('/trainer');
+    else if (store.appMode === 'admin' && groups.some((g) => g.id === 'verwaltung')) router.replace('/verwaltung');
+  }, [booted, auth.session, store.ready, store.appMode, store.players.length, pathname, groups]);
   const initialReady = (fontsLoaded || !!fontError) && auth.ready && (!auth.session || store.ready);
   useEffect(() => {
     if (initialReady && !booted) {
@@ -137,9 +145,6 @@ function RootStack() {
     </Stack>
       </View>
       {showNav && <AppNav />}
-      {showStaffNav && (
-        <StaffNav showVerwaltung={store.isOrgAdmin} showTrainer={store.isStaff || store.hasStaffRequests || store.appMode === 'trainer' || !store.isOrgAdmin} />
-      )}
       <DemoBadge />
       {!!auth.session && <LiveRatingToast playerId={store.players.length ? (store.state.profile?.id ?? null) : null} />}
       {intro && !pathname.startsWith('/p/') && <StartAnimation onDone={() => setIntro(false)} />}
