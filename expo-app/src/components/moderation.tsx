@@ -140,3 +140,31 @@ export function PartnerReview() {
     </Card>
   );
 }
+
+/** Auffälligkeiten der letzten 14 Tage: Häufung schlechter Bewertungen, auffällig strenge Bewerter*innen */
+export function RatingAlerts() {
+  const theme = useTheme();
+  const [a, setA] = useState<{ low: { player: string; count: number; avg: number }[]; harsh: { rater: string | null; role: RaterRole; count: number; avg: number }[] } | null>(null);
+  useEffect(() => {
+    supabase.rpc('rating_alerts').then(({ data }) => setA((data as typeof a) ?? null));
+  }, []);
+  if (!a || (!a.low.length && !a.harsh.length)) return null;
+  return (
+    <Card style={{ gap: 8, borderColor: theme.gold, borderWidth: 1 }}>
+      <Label color="gold">Auffälligkeiten (14 Tage)</Label>
+      {a.low.map((l) => (
+        <T key={'l' + l.player} size={14}>
+          ⚠️ <T weight="800" size={14}>{l.player}</T> hat {l.count} Bewertungen mit höchstens 2 Sternen bekommen (Ø {stars(l.avg)}). Lohnt sich ein Gespräch?
+        </T>
+      ))}
+      {a.harsh.map((h) => (
+        <T key={'h' + h.rater + h.role} size={14}>
+          🔎 <T weight="800" size={14}>{h.rater ?? ROLE[h.role]}</T> ({ROLE[h.role]}) bewertet auffällig streng: {h.count} Bewertungen, Ø {stars(h.avg)}.
+        </T>
+      ))}
+      <T size={11} color="textSecondary">
+        Zum Schutz zählen Ausreißer (mehr als 2 Sterne vom Rest der Begegnung entfernt) und gegenseitiges Hochbewerten nur halb in der Gesamtwertung.
+      </T>
+    </Card>
+  );
+}

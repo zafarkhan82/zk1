@@ -1,4 +1,4 @@
-import { ReportedRatings } from '@/components/moderation';
+import { RatingAlerts, ReportedRatings } from '@/components/moderation';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -245,6 +245,7 @@ export default function TrainerHub() {
             <Button title="+ Begegnung" variant="secondary" onPress={() => router.push('/begegnung-neu')} style={{ flex: 1 }} />
           </Row>
           <ReportedRatings />
+          <RatingAlerts />
           <Button title="Nachricht an dein Team schreiben" variant="secondary" onPress={() => router.push('/nachricht-neu')} />
         </>
       )}
