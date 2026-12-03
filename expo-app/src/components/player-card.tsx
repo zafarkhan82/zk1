@@ -58,7 +58,7 @@ function CardStyleOverlay({ style }: { style?: CardStyle }) {
         </>
       )}
       {style === 'retro' &&
-        [0, 1, 2, 3, 4, 5].map((i) => <Rect key={i} x={-20 + i * 26} y="-10" width="9" height="170" fill="#FFFFFF" fillOpacity="0.07" transform="rotate(25 50 70)" />)}
+        [0, 1, 2, 3, 4, 5].map((i) => <Rect key={i} x={-20 + i * 26} y="-10" width="10" height="170" fill="#000000" fillOpacity="0.12" transform="rotate(25 50 70)" />)}
       {style === 'flamme' && <Path d="M0 140 L0 95 Q8 80 14 92 Q20 70 28 88 Q34 62 44 86 Q50 66 58 88 Q66 70 72 90 Q80 74 86 92 Q94 80 100 96 L100 140 Z" fill={`url(#f${id})`} />}
       {style === 'galaxie' &&
         Array.from({ length: 28 }, (_, i) => (

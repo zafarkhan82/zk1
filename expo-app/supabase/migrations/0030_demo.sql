@@ -289,6 +289,78 @@ begin
     (our_club, our_team, 'training', 'Freitag Training schon um 17 Uhr', 'Wegen Flutlicht-Wartung beginnen wir eine halbe Stunde früher. Bitte Schienbeinschoner mitbringen!', 'Coach Marco', false, now() - interval '5 hours', u_trainer, true),
     (our_club, our_team, 'lob', 'Moral bewiesen!', '3:3 gegen Sprendlingen – zweimal zurückgekommen. Danke für eure fairen Bewertungen nach dem Spiel. Morgen 18 Uhr geht es nach Bürgel!', 'Coach Marco', true, now() - interval '2 days', u_trainer, true),
     (null, null, 'info', 'Willkommen in der Go4Pro-Demo', 'Alle Personen und Daten sind erfunden. Die Demo wird jede Nacht um 00:01 Uhr zurückgesetzt.', 'Go4Pro', true, now() - interval '1 day', u_admin, true);
+
+  -- ───── Team-Organisation (Termine, Fahrgemeinschaften, Plan, Notizen, Kasse) ─────
+  insert into events (id, team_id, kind, title, starts_at, ends_at, meet_at, location_name, address, notes, encounter_id, created_by) values
+    (demo_id('ev:today'), our_team, 'training', 'Training', (today::timestamp + time '17:30') at time zone 'Europe/Berlin', (today::timestamp + time '19:00') at time zone 'Europe/Berlin',
+     (today::timestamp + time '17:15') at time zone 'Europe/Berlin', 'Sportplatz Mühlheim, Kunstrasen', 'Dietesheimer Straße, 63165 Mühlheim am Main', 'Schienbeinschoner und Trinkflasche mitbringen.', e_today, u_trainer),
+    (demo_id('ev:next'), our_team, 'spiel', 'Auswärts bei HFC Bürgel 2', ((today + 1)::timestamp + time '18:00') at time zone 'Europe/Berlin', null,
+     ((today + 1)::timestamp + time '17:15') at time zone 'Europe/Berlin', 'Sportplatz Bürgel', 'Offenbach-Bürgel', 'Treffpunkt am Vereinsheim, wir fahren gemeinsam.', null, u_trainer),
+    (demo_id('ev:tr2'), our_team, 'training', 'Training', ((today + 3)::timestamp + time '17:30') at time zone 'Europe/Berlin', ((today + 3)::timestamp + time '19:00') at time zone 'Europe/Berlin',
+     null, 'Sportplatz Mühlheim, Kunstrasen', 'Dietesheimer Straße, 63165 Mühlheim am Main', null, null, u_trainer),
+    (demo_id('ev:fest'), our_team, 'sonstiges', 'Weihnachtsfeier mit Eltern', ((today + 12)::timestamp + time '16:00') at time zone 'Europe/Berlin', null, null,
+     'Vereinsheim KV Mühlheim', null, 'Jede Familie bringt etwas fürs Buffet mit 🎄', null, u_trainer);
+  update matches set fussballde_id = null where id = demo_id('m:next');
+  update events set match_id = demo_id('m:next') where id = demo_id('ev:next');
+  -- Zu-/Absagen der Dummy-Familien
+  insert into event_responses (event_id, player_id, status, note, responded_by, present)
+  select ev.id, m.player_id,
+         case when (abs(hashtext(ev.id::text || m.player_id::text)) % 10) < 7 then 'zugesagt' when (abs(hashtext(ev.id::text || m.player_id::text)) % 10) < 9 then 'abgesagt' else 'vielleicht' end,
+         case when (abs(hashtext(ev.id::text || m.player_id::text)) % 10) = 7 then 'krank' when (abs(hashtext(ev.id::text || m.player_id::text)) % 10) = 8 then 'Familienfeier' end,
+         p.guardian_user_id, null
+    from events ev join team_members m on m.team_id = ev.team_id and m.status = 'approved' join players p on p.id = m.player_id
+   where ev.team_id = our_team and m.player_id <> leo and ev.id in (demo_id('ev:today'), demo_id('ev:next'), demo_id('ev:tr2'));
+  insert into event_responses (event_id, player_id, status, responded_by) values (demo_id('ev:today'), leo, 'zugesagt', u_kind);
+  -- Fahrgemeinschaften zum Auswärtsspiel
+  insert into rides (id, event_id, driver_user_id, direction, seats, from_text, departs_at, note) values
+    (demo_id('ride:1'), demo_id('ev:next'), u_eltern, 'beide', 3, 'Parkplatz Rewe Mühlheim', ((today + 1)::timestamp + time '16:55') at time zone 'Europe/Berlin', 'Kindersitze vorhanden'),
+    (demo_id('ride:2'), demo_id('ev:next'), demo_id('u:dummy:5:3'), 'hin', 4, 'Vereinsheim', ((today + 1)::timestamp + time '17:00') at time zone 'Europe/Berlin', null);
+  insert into ride_passengers (ride_id, player_id, added_by) values
+    (demo_id('ride:1'), leo, u_eltern), (demo_id('ride:1'), demo_id('p:5:2'), demo_id('u:dummy:5:2')), (demo_id('ride:2'), demo_id('p:5:3'), demo_id('u:dummy:5:3'));
+  -- Trainingsplan fürs heutige Training (für Familien sichtbar)
+  insert into training_plans (team_id, event_id, title, focus, items, shared_with_team, created_by) values
+    (our_team, demo_id('ev:today'), 'Passen in die Tiefe', 'Schneller Pass in den freien Raum',
+     '[{"title":"Aufwärmen mit Ball","minutes":10},{"exercise_id":"wandpass","title":"Wandpass","minutes":15},{"exercise_id":"rondo","title":"Rondo 4 gegen 2","minutes":15,"note":"zwei Kontakte"},{"title":"Trinkpause","minutes":3},{"title":"Abschlussspiel","minutes":25}]'::jsonb,
+     true, u_trainer);
+  insert into custom_drills (club_id, title, category, minutes, description, created_by) values
+    (our_club, 'Tor-Rondo 5 gegen 3', 'sonstiges', 15, 'Fünf Außen, drei in der Mitte. Nach 8 Pässen Abschluss aufs Minitor.', u_trainer);
+  -- Trainer-Notizen zu Leo
+  insert into player_notes (player_id, team_id, author_user_id, visibility, topic, body, created_at) values
+    (leo, our_team, u_trainer, 'eltern', 'stärke', 'Leo hat beim 3:3 richtig Verantwortung übernommen – Tor und Vorlage. Weiter so!', now() - interval '2 days'),
+    (leo, our_team, u_trainer, 'trainerteam', 'entwicklung', 'Schwacher Fuß noch zögerlich. In den nächsten Wochen gezielt Wandpass links.', now() - interval '5 days'),
+    (leo, our_team, u_trainer, 'privat', 'gespräch', 'Mit Leo über Position Zentrum vs. Flügel sprechen.', now() - interval '1 day');
+  -- Teamkasse und Beiträge
+  insert into team_fees (id, team_id, title, amount_cents, due_on, created_by) values (demo_id('fee:saison'), our_team, 'Saisonbeitrag Rückrunde', 3000, today + 14, u_trainer);
+  insert into fee_dues (fee_id, player_id, paid_at, marked_by, parent_says_paid_at)
+  select demo_id('fee:saison'), m.player_id,
+         case when m.player_id <> leo and m.jersey_number % 3 <> 0 then now() - interval '3 days' end,
+         case when m.player_id <> leo and m.jersey_number % 3 <> 0 then u_trainer end,
+         case when m.jersey_number = 3 then now() - interval '1 day' end
+    from team_members m where m.team_id = our_team and m.status = 'approved';
+  insert into team_cash (team_id, kind, title, amount_cents, booked_on, fee_due_id, created_by)
+  select our_team, 'einnahme', 'Saisonbeitrag Rückrunde – ' || p.nickname, 3000, today - 3, d.id, u_trainer
+    from fee_dues d join players p on p.id = d.player_id where d.fee_id = demo_id('fee:saison') and d.paid_at is not null;
+  insert into team_cash (team_id, kind, title, amount_cents, booked_on, created_by) values
+    (our_team, 'einnahme', 'Kuchenverkauf Heimspiel', 8650, today - 10, u_trainer),
+    (our_team, 'ausgabe', '10 Trainingsbälle', 14990, today - 8, u_trainer),
+    (our_team, 'ausgabe', 'Hallenturnier Startgebühr', 3000, today - 4, u_trainer);
+
+  -- ───── Spieler-Wünsche ─────
+  -- Lob und Tipps an Leo
+  update ratings set praise_code = (array['lob_pass','lob_kampf','lob_team','lob_dribbling'])[1 + abs(hashtext(id::text)) % 4],
+                     tip_code = case when abs(hashtext(id::text)) % 3 = 0 then (array['tipp_schwach','tipp_kopf','tipp_abspiel'])[1 + abs(hashtext(id::text)) % 3] end
+   where rated_player_id = leo and rater_role in ('mitspieler', 'trainer');
+  -- Spieler des Spiels: Leo im Spiel gegen Sprendlingen
+  insert into mvp_votes (encounter_id, team_id, voter_key, voter_user_id, candidate_player_id)
+  select e_spiel, our_team, m.player_id, p.guardian_user_id, case when m.jersey_number % 4 = 0 then demo_id('p:5:2') else leo end
+    from team_members m join players p on p.id = m.player_id where m.team_id = our_team and m.status = 'approved' and m.player_id <> leo;
+  insert into mvp_votes (encounter_id, team_id, voter_key, voter_user_id, candidate_player_id) values (e_spiel, our_team, u_trainer, u_trainer, leo);
+  -- Kartendesign und Stufe
+  update players set card_style = 'retro', last_tier = 'gold' where id = leo;
+  -- Highlight-Videos: eines freigegeben, eines wartet auf die Eltern
+  insert into player_videos (player_id, url, title, added_by, approved_at, approved_by, created_at) values
+    (leo, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'Mein Tor gegen Sprendlingen (Demo-Link)', u_kind, now() - interval '2 days', u_eltern, now() - interval '3 days'),
+    (leo, 'https://youtu.be/demo-dribbling', 'Dribbling im Training (Demo-Link)', u_kind, null, null, now() - interval '4 hours');
 end $$;
 
 -- ───────────────────────── Zurücksetzen ─────────────────────────
@@ -299,7 +371,8 @@ declare
     'clubs','confirmations','diary_entries','encounters','exercise_entries','import_fussballde','landing_pages','league_tables','match_appearances','matches',
     'news','org_admins','parent_requests','partners','payment_orders','peer_ratings','player_club_history','players','points_ledger','ratings','redemptions',
     'sponsor_listings','sponsor_offers','subscriptions','sync_runs','team_members','team_staff','teams','trainer_ratings','voucher_codes','vouchers',
-    'redemption_requests','push_subscriptions'];
+    'redemption_requests','push_subscriptions','ride_passengers','rides','event_responses','training_plans','events','custom_drills','player_notes',
+    'team_cash','fee_dues','team_fees','team_goals','mvp_votes','player_videos'];
   t text;
 begin
   -- Nur Tabellen, die es gibt
