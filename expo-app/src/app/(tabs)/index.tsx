@@ -13,6 +13,7 @@ import {
 } from '@/components/overview';
 import { TIER_STYLE } from '@/components/player-card';
 import { Avatar } from '@/components/avatar';
+import { FirstRun } from '@/components/first-run';
 import { PushCard } from '@/components/push-card';
 import { RatingHero } from '@/components/rating-hero';
 import { Card, Chip, Columns, H, Label, Logo, Num, Progress, Row, Screen, T } from '@/components/ui';
@@ -164,6 +165,17 @@ export default function Heute() {
         </Card>
       )}
 
+      <FirstRun
+        id="spieler"
+        title="So funktioniert's"
+        steps={[
+          'Nach jedem Training oder Spiel bewertest du deine Mitspieler*innen mit 1 bis 6 Sternen.',
+          'Du siehst sofort, wer dich wie bewertet hat – das zählt für deine Spielerkarte.',
+          'Für jede Bewertung gibt es 10 Punkte – die löst du bei Partnern gegen Gutscheine ein.',
+        ]}
+        action="Jetzt bewerten"
+        onAction={() => router.push('/bewerten')}
+      />
       <RatingHero playerId={profile.id} />
       <PushCard compact />
 

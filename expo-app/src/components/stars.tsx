@@ -11,7 +11,7 @@ export function Stars({ value, size = 16, color }: { value: number | null | unde
   const theme = useTheme();
   const v = value ?? 0;
   return (
-    <View style={{ flexDirection: 'row', gap: 2 }} accessibilityLabel={`${v.toFixed(1)} von 6 Sternen`}>
+    <View style={{ flexDirection: 'row', gap: 2 }} role="img" aria-label={`${v.toFixed(1).replace('.', ',')} von 6 Sternen`}>
       {[1, 2, 3, 4, 5, 6].map((i) => {
         const f = Math.max(0, Math.min(1, v - (i - 1)));
         return (

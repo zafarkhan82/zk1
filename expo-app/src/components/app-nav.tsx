@@ -144,7 +144,7 @@ function BarButton({ label, icon, focused, onPress }: { label: string; icon: Ico
   const color = focused ? theme.primary : theme.textSecondary;
   const I = icon === 'Roles' ? null : Icon[icon];
   return (
-    <Pressable onPress={onPress} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={label}>
+    <Pressable onPress={onPress} style={styles.tab} accessibilityRole="button" aria-current={focused ? 'page' : undefined} accessibilityLabel={label}>
       {I ? (
         <I size={24} color={color} strokeWidth={focused ? 2.4 : 2} />
       ) : (
@@ -170,7 +170,7 @@ function BottomBar({ groups, onPlus, onRoles }: { groups: NavGroup[]; onPlus: ()
   const konto = group.id !== 'familie';
   return (
     <View
-      accessibilityRole="tablist"
+      role="navigation" aria-label="Hauptmenü"
       style={[
         styles.bar,
         Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null,
@@ -214,8 +214,9 @@ function SideNav({ groups, onPlus }: { groups: NavGroup[]; onPlus: () => void })
     const I = Icon[icon];
     return (
       <Pressable
-        accessibilityRole="tab"
-        accessibilityState={{ selected: focused }}
+        accessibilityRole="button"
+        aria-current={focused ? 'page' : undefined}
+        accessibilityLabel={label}
         onPress={onPress}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
           flexDirection: 'row',
@@ -234,7 +235,7 @@ function SideNav({ groups, onPlus }: { groups: NavGroup[]; onPlus: () => void })
   };
   return (
     <View
-      accessibilityRole="tablist"
+      role="navigation" aria-label="Hauptmenü"
       style={[styles.side, Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null, { backgroundColor: theme.bar, borderRightColor: theme.border }]}>
       <ScrollView contentContainerStyle={{ gap: 4, paddingBottom: 20 }} showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => groups[0].home()} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 }}>

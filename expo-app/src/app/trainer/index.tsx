@@ -1,3 +1,4 @@
+import { FirstRun } from '@/components/first-run';
 import { RatingAlerts, ReportedRatings } from '@/components/moderation';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -238,6 +239,19 @@ export default function TrainerHub() {
         </Card>
       )}
 
+      {isStaff && (
+        <FirstRun
+          id="trainer"
+          title="Dein Team in 3 Schritten"
+          steps={[
+            'Nach dem Training eine Begegnung anlegen – Spiele aus dem Spielplan kommen automatisch.',
+            'Alle Spieler*innen in 6 Kategorien bewerten. Deine Bewertung zählt doppelt.',
+            'Die Kinder bewerten sich gegenseitig – auffällige oder gemeldete Bewertungen siehst du hier.',
+          ]}
+          action="Begegnung anlegen"
+          onAction={() => router.push('/begegnung-neu')}
+        />
+      )}
       {isStaff && (
         <>
           <Row style={{ gap: 8 }}>

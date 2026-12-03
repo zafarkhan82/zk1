@@ -267,6 +267,7 @@ export function Chip({
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected: !!selected, checked: !!selected }}
+      aria-checked={!!selected}
       accessibilityLabel={accessibilityLabel ?? label}
       hitSlop={4}
       onPress={onPress}
