@@ -152,6 +152,7 @@ function RootStack() {
       <Stack.Screen name="kennzahlen" options={{ title: 'Kennzahlen', headerTitle: '' }} />
       <Stack.Screen name="impressum" options={{ title: 'Impressum' }} />
       <Stack.Screen name="termine" options={{ title: 'Termine', headerTitle: '' }} />
+      <Stack.Screen name="vergleich" options={{ title: 'Vergleich', headerTitle: '' }} />
       <Stack.Screen name="termin-neu" options={{ title: 'Termin', headerTitle: '' }} />
       <Stack.Screen name="termin/[id]" options={{ title: 'Termin', headerTitle: '' }} />
       <Stack.Screen name="trainingsplan" options={{ title: 'Trainingsplan', headerTitle: '' }} />

@@ -152,14 +152,21 @@ export default function Team() {
         <Card style={{ gap: 6 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Label>Kader · {roster.length} Spieler*innen</Label>
+            <T size={11} color="textSecondary">Tipp jemanden an, um dich zu vergleichen.</T>
             <T size={12} color="textSecondary">
               Rating · Punkte
             </T>
           </Row>
           {roster.map((p, i) => (
-            <Row
+            <Pressable
               key={p.playerId}
+              accessibilityRole="button"
+              accessibilityLabel={p.isMine ? p.nickname : `Mit ${p.nickname} vergleichen`}
+              disabled={p.isMine || !state.profile}
+              onPress={() => router.push({ pathname: '/vergleich', params: { other: p.playerId } })}
               style={{
+                flexDirection: 'row',
+                alignItems: 'center',
                 gap: 12,
                 paddingVertical: 8,
                 borderTopWidth: i === 0 ? 0 : 1,
@@ -203,7 +210,7 @@ export default function Team() {
                   {p.points.toLocaleString('de-DE')} Pkt.
                 </T>
               </View>
-            </Row>
+            </Pressable>
           ))}
         </Card>
       )}

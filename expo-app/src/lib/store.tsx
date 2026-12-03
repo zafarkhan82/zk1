@@ -79,6 +79,7 @@ const toPlayer = (r: any, uid: string): Player => ({
   publicConsent: !!r.public_consent_at,
   landingConsent: !!r.landing_consent_at,
   avatar: r.avatar ?? null,
+  cardStyle: r.card_style ?? 'classic',
 });
 
 export const toLog = (r: any): ExerciseLog => ({

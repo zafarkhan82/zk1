@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Platform, Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
+import { CardStylePicker } from '@/components/card-styles';
 import { PlayerCard, TierLadder } from '@/components/player-card';
 import { Button, Card, Columns, H, Label, Progress, Row, Screen, StripeHeader, T } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
@@ -17,7 +18,7 @@ const PARTS: { key: 'skill' | 'activity' | 'volume' | 'rating' | 'match'; label:
 ];
 
 export default function Karte() {
-  const { state, teams } = useStore();
+  const { state, teams, players } = useStore();
   const theme = useTheme();
   const profile = state.profile!;
   const rating = usePlayerRating(profile.id, state.logs.length);
@@ -63,8 +64,10 @@ export default function Karte() {
                 overall: rating.overall,
                 attributes: rating.attributes,
                 go4proId: rating.go4proId,
+                cardStyle: players.find((pl) => pl.id === profile.id)?.cardStyle,
               }}
             />
+            <CardStylePicker playerId={profile.id} />
             <Card style={{ alignItems: 'center', gap: 12 }}>
               <Label>Dein QR-Code</Label>
               <View style={{ padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF' }}>

@@ -11,6 +11,7 @@ import webpush from 'npm:web-push@3.6.7';
 
 const ALLOWED_ORIGINS = ['https://zafarkhan82.github.io', 'http://localhost:8081', 'http://localhost:8766'];
 const ROLE: Record<string, string> = { trainer: 'Trainer*in', mitspieler: 'Mitspieler*in', gegner: 'Gegner*in' };
+const TIER: Record<string, string> = { weiss: 'Weiß', bronze: 'Bronze', silber: 'Silber', gold: 'Gold', platin: 'Schwarz-Platin', diamant: 'Diamant-Blau' };
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('Origin') ?? '';
@@ -33,6 +34,7 @@ Deno.serve(async (req) => {
 
     let recipients: string[] = [];
     let payload: Record<string, string> = {};
+    let extra: Record<string, string> | null = null;
 
     if (type === 'rating') {
       const { data: r } = await admin.from('ratings').select('id, rater_user_id, rated_player_id, rater_role, avg_stars, created_at, notified_at').eq('id', id).maybeSingle();
@@ -48,6 +50,9 @@ Deno.serve(async (req) => {
         tag: 'rating-' + r.rated_player_id,
       };
       await admin.from('ratings').update({ notified_at: new Date().toISOString() }).eq('id', id);
+      // Aufgestiegen? (z. B. Silber → Gold) – zusätzliche Mitteilung
+      const { data: tier } = await admin.rpc('check_tier_up', { p_player: r.rated_player_id });
+      if (tier?.up) extra = { title: '🎉 Du bist aufgestiegen!', body: `${p.nickname} ist jetzt ${TIER[tier.tier] ?? tier.tier}!`, url: '/zk1/karte', tag: 'tier-' + r.rated_player_id };
     } else if (type === 'redemption_request') {
       const { data: q } = await admin.from('redemption_requests').select('id, requested_by, player_id, voucher_id, created_at, notified_at').eq('id', id).maybeSingle();
       if (!q || q.requested_by !== u.user.id || q.notified_at || !fresh(q.created_at)) return json({ sent: 0 });
@@ -69,6 +74,7 @@ Deno.serve(async (req) => {
     for (const s of subs ?? []) {
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600 });
+        if (extra) await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(extra), { TTL: 86400 });
         sent++;
         await admin.from('push_subscriptions').update({ last_ok_at: new Date().toISOString() }).eq('id', s.id);
       } catch (e) {

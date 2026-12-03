@@ -37,7 +37,7 @@ export function Avatar({ uri, name, size = 40, ring }: { uri?: string | null; na
 }
 
 /** Profilbild antippen zum Ändern. Speichert stark verkleinert (160×160 JPEG) über onSave. */
-export function AvatarPicker({ uri, name, size = 88, onSave }: { uri?: string | null; name?: string | null; size?: number; onSave: (data: string | null) => Promise<void> }) {
+export function AvatarPicker({ uri, name, size = 88, onSave, ring }: { uri?: string | null; name?: string | null; size?: number; onSave: (data: string | null) => Promise<void>; ring?: string }) {
   const theme = useTheme();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -58,7 +58,7 @@ export function AvatarPicker({ uri, name, size = 88, onSave }: { uri?: string | 
   return (
     <View style={{ alignItems: 'center', gap: 6 }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Profilbild ändern" onPress={pick} disabled={busy} style={({ pressed }) => ({ opacity: pressed || busy ? 0.7 : 1 })}>
-        <Avatar uri={uri} name={name} size={size} ring={theme.primary} />
+        <Avatar uri={uri} name={name} size={size} ring={ring ?? theme.primary} />
         <View style={{ position: 'absolute', right: -2, bottom: -2, width: 30, height: 30, borderRadius: 15, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: theme.background }}>
           <Text style={{ color: theme.primaryText, fontFamily: Font.black, fontSize: 16, marginTop: -2 }}>{busy ? '…' : '+'}</Text>
         </View>

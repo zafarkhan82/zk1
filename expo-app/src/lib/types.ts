@@ -34,6 +34,8 @@ export interface Player {
   landingConsent: boolean;
   /** Profilbild (160 × 160 JPEG als Data-URL) */
   avatar: string | null;
+  /** freigeschaltetes Kartendesign */
+  cardStyle?: 'classic' | 'neon' | 'retro' | 'flamme' | 'galaxie';
 }
 
 export type EntryStatus = 'pending' | 'confirmed' | 'rejected';

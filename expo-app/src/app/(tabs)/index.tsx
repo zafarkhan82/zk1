@@ -14,7 +14,9 @@ import {
 import { TIER_STYLE } from '@/components/player-card';
 import { Avatar } from '@/components/avatar';
 import { FirstRun } from '@/components/first-run';
+import { TierUp } from '@/components/badges';
 import { NextEvents } from '@/components/next-event';
+import { WeakTips } from '@/components/weak-tips';
 import { PushCard } from '@/components/push-card';
 import { RatingHero } from '@/components/rating-hero';
 import { Card, Chip, Columns, H, Label, Logo, Num, Progress, Row, Screen, T } from '@/components/ui';
@@ -106,6 +108,7 @@ export default function Heute() {
         overall: rating.overall,
         attributes: rating.attributes,
         go4proId: rating.go4proId,
+        cardStyle: players.find((pl) => pl.id === profile.id)?.cardStyle,
       }
     : null;
 
@@ -177,6 +180,7 @@ export default function Heute() {
         action="Jetzt bewerten"
         onAction={() => router.push('/bewerten')}
       />
+      <TierUp playerId={profile.id} tier={tier?.id ?? null} nickname={profile.nickname} />
       <RatingHero playerId={profile.id} />
       <PushCard compact />
       {team && <NextEvents playerId={profile.id} />}
@@ -215,6 +219,7 @@ export default function Heute() {
       <Columns
         left={
           <>
+            {rating && <WeakTips attributes={rating.attributes as Record<string, number>} group={group} isGk={profile.position === 'Tor'} />}
             <TrainingStatusCard state={state} mission={{ id: mission.id, title: mission.title, level: missionLevel, target: missionTarget }} />
           </>
         }

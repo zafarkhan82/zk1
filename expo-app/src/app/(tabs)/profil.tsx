@@ -6,8 +6,9 @@ import { Icon } from '@/components/icons';
 import { InviteBox } from '@/components/invite-form';
 import { AvatarPicker } from '@/components/avatar';
 import { FamilyNotes } from '@/components/family-notes';
+import { HighlightVideos } from '@/components/videos';
 import { PushCard } from '@/components/push-card';
-import { PlayerCard, TierLadder } from '@/components/player-card';
+import { PlayerCard, TIER_STYLE, TierLadder } from '@/components/player-card';
 import { Button, Card, Checkbox, Chip, Columns, H, Row, Screen, SectionTitle, Stat, T, Wrap } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -15,6 +16,7 @@ import { useAuth } from '@/lib/auth';
 import { badges, confirmedXp, levelInfo, totalXp } from '@/lib/game';
 import { useAdminScope } from '@/lib/org';
 import { usePlayerRating } from '@/lib/rating';
+import { tierFor } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { errorText } from '@/lib/supabase';
 
@@ -81,7 +83,7 @@ export default function Ich() {
         left={
           <>
       <Row style={{ gap: 16 }}>
-        <AvatarPicker uri={players.find((p) => p.id === profile.id)?.avatar} name={profile.nickname} size={76} onSave={(d) => setPlayerAvatar(profile.id, d)} />
+        <AvatarPicker uri={players.find((p) => p.id === profile.id)?.avatar} name={profile.nickname} size={76} onSave={(d) => setPlayerAvatar(profile.id, d)} ring={rating ? TIER_STYLE[tierFor(rating.overall).id].edge : undefined} />
         <View style={{ flex: 1 }}>
           <H size={34} numberOfLines={1}>
             {profile.nickname}
@@ -113,6 +115,7 @@ export default function Ich() {
               overall: rating.overall,
               attributes: rating.attributes,
               go4proId: rating.go4proId,
+        cardStyle: players.find((pl) => pl.id === profile.id)?.cardStyle,
             }}
           />
         </Pressable>
@@ -135,6 +138,7 @@ export default function Ich() {
       </Row>
 
       <FamilyNotes playerId={profile.id} />
+      <HighlightVideos playerId={profile.id} />
       <PushCard />
       <LinkRow label="Meine Bewertungen" hint="wer mich wie bewertet hat" onPress={() => router.push('/bewertungen')} highlight />
       <LinkRow label="Punkte & Gutscheine" hint="fürs Bewerten" onPress={() => router.push('/punkte')} />

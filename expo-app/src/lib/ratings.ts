@@ -36,6 +36,8 @@ export interface InboxTarget {
   role: RaterRole;
   categories: Category[];
   done: boolean;
+  /** unter 12 Jahre: nur freundliche Bewertungen */
+  kid?: boolean;
 }
 export interface InboxEncounter {
   id: string;
@@ -46,6 +48,10 @@ export interface InboxEncounter {
   opponent: string | null;
   open_until: string;
   targets: InboxTarget[];
+  my_team?: string | null;
+  team_total?: number;
+  team_rated?: number;
+  team_goal?: boolean;
 }
 
 export interface ReceivedItem {
@@ -99,15 +105,24 @@ export function useRatingInbox(playerId: string | null, enabled = true) {
   return { items, loading, error, reload: load, open };
 }
 
-export async function submitRating(encounterId: string, ratedId: string, raterPlayerId: string | null, scores: Partial<Record<Category, number>>) {
+export async function submitRating(
+  encounterId: string,
+  ratedId: string,
+  raterPlayerId: string | null,
+  scores: Partial<Record<Category, number>>,
+  praise: string | null = null,
+  tip: string | null = null,
+) {
   const { data, error } = await supabase.rpc('submit_rating', {
     p_encounter: encounterId,
     p_rated: ratedId,
     p_rater_player: raterPlayerId,
     p_scores: scores,
+    p_praise: praise,
+    p_tip: tip,
   });
   if (error) throw error;
-  const r = data as { id: string; points: number };
+  const r = data as { id: string; points: number; team_bonus?: number };
   notify('rating', r.id);
   return r;
 }
@@ -235,3 +250,23 @@ export function timeAgo(iso: string) {
   const d = Math.floor(s / 86400);
   return d === 1 ? 'gestern' : `vor ${d} Tagen`;
 }
+
+export interface Phrase {
+  code: string;
+  text: string;
+}
+/** Lob- und Tipp-Sätze (unter 12 automatisch kindgerecht formuliert) */
+export async function feedbackOptions(ratedId: string) {
+  const { data } = await supabase.rpc('feedback_options', { p_rated: ratedId });
+  return (data as { kid: boolean; lob: Phrase[]; tipp: Phrase[] } | null) ?? { kid: false, lob: [], tipp: [] };
+}
+
+/** Schnell-Bewerten: Gesichter 1–6. Unter 12 nur die freundlichen (3–6). */
+export const FACES = [
+  { v: 1, emoji: '😞', label: 'gar nicht gut' },
+  { v: 2, emoji: '😕', label: 'nicht so gut' },
+  { v: 3, emoji: '🙂', label: 'okay' },
+  { v: 4, emoji: '😀', label: 'gut' },
+  { v: 5, emoji: '🤩', label: 'super' },
+  { v: 6, emoji: '🔥', label: 'überragend' },
+];

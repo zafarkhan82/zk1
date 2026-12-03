@@ -32,6 +32,40 @@ export interface CardData {
   attributes: Partial<Record<Category, number>>;
   go4proId: string;
   ageGroup?: string | null;
+  /** freischaltbares Kartendesign */
+  cardStyle?: CardStyle;
+}
+
+export type CardStyle = 'classic' | 'neon' | 'retro' | 'flamme' | 'galaxie';
+
+/** Überlagerung je Kartendesign (über dem Stufen-Hintergrund) */
+function CardStyleOverlay({ style }: { style?: CardStyle }) {
+  const id = useId().replace(/:/g, '');
+  if (!style || style === 'classic') return null;
+  return (
+    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 140" preserveAspectRatio="none" pointerEvents="none">
+      <Defs>
+        <LinearGradient id={`f${id}`} x1="0" y1="1" x2="0" y2="0">
+          <Stop offset="0" stopColor="#FF4D00" stopOpacity="0.75" />
+          <Stop offset="0.5" stopColor="#FFB000" stopOpacity="0.25" />
+          <Stop offset="1" stopColor="#FFB000" stopOpacity="0" />
+        </LinearGradient>
+      </Defs>
+      {style === 'neon' && (
+        <>
+          <Rect x="2" y="2" width="96" height="136" rx="8" fill="none" stroke="#19E3FF" strokeWidth="1.6" strokeOpacity="0.9" />
+          <Rect x="4" y="4" width="92" height="132" rx="7" fill="none" stroke="#FF3DF2" strokeWidth="0.8" strokeOpacity="0.7" />
+        </>
+      )}
+      {style === 'retro' &&
+        [0, 1, 2, 3, 4, 5].map((i) => <Rect key={i} x={-20 + i * 26} y="-10" width="9" height="170" fill="#FFFFFF" fillOpacity="0.07" transform="rotate(25 50 70)" />)}
+      {style === 'flamme' && <Path d="M0 140 L0 95 Q8 80 14 92 Q20 70 28 88 Q34 62 44 86 Q50 66 58 88 Q66 70 72 90 Q80 74 86 92 Q94 80 100 96 L100 140 Z" fill={`url(#f${id})`} />}
+      {style === 'galaxie' &&
+        Array.from({ length: 28 }, (_, i) => (
+          <Circle key={i} cx={(i * 37) % 100} cy={(i * 53) % 140} r={i % 5 === 0 ? 0.9 : 0.45} fill="#FFFFFF" fillOpacity={i % 3 === 0 ? 0.9 : 0.5} />
+        ))}
+    </Svg>
+  );
 }
 
 interface TierStyle {
@@ -108,6 +142,7 @@ export function PlayerCard({ data, showQr = false, compact = false }: { data: Ca
       accessibilityLabel={`Spielerkarte ${data.nickname}, ${tier.label}, Gesamtwertung ${data.overall}`}
       style={{ borderRadius: 28, padding: compact ? 18 : 22, gap: 14, borderWidth: 2, borderColor: t.edge, overflow: 'hidden' }}>
       <CardBackground tier={tier.id} />
+      <CardStyleOverlay style={data.cardStyle} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View>
           <Text style={{ fontFamily: Font.number, fontSize: compact ? 64 : 84, lineHeight: compact ? 64 : 84, color: t.text }}>{data.overall}</Text>

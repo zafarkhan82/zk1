@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { BadgeRow } from '@/components/badges';
 import { Icon } from '@/components/icons';
 import { Stars } from '@/components/stars';
 import { Button, Card, Label, Row, T } from '@/components/ui';
@@ -51,6 +52,7 @@ export function RatingHero({ playerId }: { playerId: string }) {
         </Pressable>
       </Row>
 
+      <BadgeRow playerId={playerId} refreshKey={rec.tick + inbox.open} />
       <Pressable accessibilityRole="button" onPress={() => router.push('/bewertungen')} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Text style={{ color: theme.gold, fontFamily: Font.number, fontSize: 58, lineHeight: 62 }}>{stars(s?.avg)}</Text>
         <View style={{ flex: 1, gap: 4 }}>

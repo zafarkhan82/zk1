@@ -1,13 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { MvpVote, QuickRate } from '@/components/quick-rate';
 import { StarInput } from '@/components/stars';
 import { Button, Card, Chip, EmptyState, H, Label, Row, Screen, T, Wrap } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { CATEGORY, KIND, ROLE, submitRating, useRatingInbox, type Category, type InboxEncounter, type InboxTarget } from '@/lib/ratings';
+import { CATEGORY, KIND, ROLE, feedbackOptions, submitRating, useRatingInbox, type Category, type InboxEncounter, type InboxTarget, type Phrase } from '@/lib/ratings';
+import { supabase } from '@/lib/supabase';
 import { useStore } from '@/lib/store';
 import { errorText } from '@/lib/supabase';
 
@@ -25,6 +27,15 @@ export default function Bewerten() {
   const inbox = useRatingInbox(raterPlayer, asTrainer || hasPlayer);
   const [sel, setSel] = useState<{ enc: string; target: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [quick, setQuick] = useState(true);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [votes, setVotes] = useState<Record<string, any>>({});
+  const loadVotes = useCallback(() => {
+    supabase.rpc('my_mvp_votes', { p_voter_player: raterPlayer }).then(({ data }) => setVotes((data as Record<string, unknown>) ?? {}));
+  }, [raterPlayer]);
+  useEffect(() => {
+    loadVotes();
+  }, [loadVotes]);
 
   useEffect(() => {
     if (!toast) return;
@@ -32,8 +43,14 @@ export default function Bewerten() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const onDone = (enc: InboxEncounter, t: InboxTarget, points: number) => {
-    setToast(points ? `+${points} Punkte – danke für deine Bewertung von ${t.nickname}!` : `Bewertung für ${t.nickname} gespeichert.`);
+  const onDone = (enc: InboxEncounter, t: InboxTarget, points: number, bonus = 0) => {
+    setToast(
+      bonus
+        ? `🎉 Team-Ziel geschafft! Alle haben bewertet: +${bonus} Bonuspunkte für jede*n!`
+        : points
+          ? `+${points} Punkte – danke für deine Bewertung von ${t.nickname}!`
+          : `Bewertung für ${t.nickname} gespeichert.`,
+    );
     const next = enc.targets.find((x) => !x.done && x.player_id !== t.player_id);
     setSel(next ? { enc: enc.id, target: next.player_id } : null);
     inbox.reload();
@@ -55,6 +72,10 @@ export default function Bewerten() {
         Bewerte nach jeder Begegnung mit 1 bis 6 Sternen. Alle sehen, wer sie wie bewertet hat – also ehrlich und fair. Für jede Bewertung gibt es 10 Punkte (bis zu 10 am Tag).
       </T>
 
+      <Wrap>
+        <Chip label="⚡ Schnell" selected={quick} onPress={() => setQuick(true)} />
+        <Chip label="🎯 Genau (alle Kategorien)" selected={!quick} onPress={() => setQuick(false)} />
+      </Wrap>
       {canTrainer && hasPlayer && (
         <Wrap>
           <Chip label={`Als ${state.profile?.nickname}`} selected={!asTrainer} onPress={() => (setAsTrainer(false), setSel(null))} />
@@ -89,7 +110,10 @@ export default function Bewerten() {
             raterPlayer={raterPlayer}
             selected={sel?.enc === e.id ? sel.target : null}
             onSelect={(tid) => setSel(tid ? { enc: e.id, target: tid } : null)}
-            onDone={(t, p) => onDone(e, t, p)}
+            onDone={(t, p, b) => onDone(e, t, p, b)}
+            quick={quick}
+            vote={votes[e.id] ?? null}
+            onVoted={loadVotes}
           />
         ))
       )}
@@ -119,12 +143,19 @@ function EncounterCard({
   selected,
   onSelect,
   onDone,
+  quick,
+  vote,
+  onVoted,
 }: {
   enc: InboxEncounter;
   raterPlayer: string | null;
   selected: string | null;
   onSelect: (id: string | null) => void;
-  onDone: (t: InboxTarget, points: number) => void;
+  onDone: (t: InboxTarget, points: number, bonus?: number) => void;
+  quick: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  vote: any;
+  onVoted: () => void;
 }) {
   const theme = useTheme();
   const done = enc.targets.filter((t) => t.done).length;
@@ -153,6 +184,22 @@ function EncounterCard({
         </T>
       </Row>
 
+      {!!enc.my_team && (enc.team_total ?? 0) >= 3 && (
+        <View style={{ gap: 4 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T size={12} weight="700" color={enc.team_goal ? 'success' : 'textSecondary'}>
+              {enc.team_goal ? '✅ Team-Ziel geschafft: +20 Bonuspunkte für alle' : `🎯 Team-Ziel: ${enc.team_rated ?? 0}/${enc.team_total} haben bewertet → +20 für alle`}
+            </T>
+          </Row>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: theme.backgroundSelected, overflow: 'hidden' }}>
+            <View style={{ width: `${Math.min(100, ((enc.team_rated ?? 0) / Math.max(1, enc.team_total ?? 1)) * 100)}%`, height: 6, backgroundColor: enc.team_goal ? theme.success : theme.primary }} />
+          </View>
+        </View>
+      )}
+      {quick ? (
+        <QuickRate key={enc.id + raterPlayer} enc={enc} raterPlayer={raterPlayer} onRated={(t, p, b) => onDone(t, p, b)} />
+      ) : (
+        <>
       {[
         { title: 'Dein Team', list: own },
         { title: 'Gegner', list: opp },
@@ -208,13 +255,22 @@ function EncounterCard({
         ) : (
           <RateForm key={target.player_id} enc={enc} target={target} raterPlayer={raterPlayer} onDone={(p) => onDone(target, p)} />
         ))}
+        </>
+      )}
+      {enc.kind !== 'einzelaktion' && <MvpVote enc={enc} raterPlayer={raterPlayer} myVote={vote} onVoted={onVoted} />}
     </Card>
   );
 }
 
-function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; target: InboxTarget; raterPlayer: string | null; onDone: (points: number) => void }) {
+function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; target: InboxTarget; raterPlayer: string | null; onDone: (points: number, bonus?: number) => void }) {
   const theme = useTheme();
   const [scores, setScores] = useState<Partial<Record<Category, number>>>({});
+  const [opts, setOpts] = useState<{ kid: boolean; lob: Phrase[]; tipp: Phrase[] }>({ kid: false, lob: [], tipp: [] });
+  const [praise, setPraise] = useState<string | null>(null);
+  const [tip, setTip] = useState<string | null>(null);
+  useEffect(() => {
+    feedbackOptions(target.player_id).then(setOpts);
+  }, [target.player_id]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const complete = useMemo(() => target.categories.every((c) => (scores[c] ?? 0) >= 1), [scores, target]);
@@ -231,8 +287,8 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
     setBusy(true);
     setErr('');
     try {
-      const r = await submitRating(enc.id, target.player_id, raterPlayer, scores);
-      onDone(r.points);
+      const r = await submitRating(enc.id, target.player_id, raterPlayer, scores, praise, tip);
+      onDone(r.points, r.team_bonus ?? 0);
     } catch (e) {
       setErr(errorText(e));
     } finally {
@@ -256,6 +312,22 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
       {target.categories.map((c) => (
         <StarInput key={c} label={CATEGORY[c].label} hint={CATEGORY[c].hint} value={scores[c] ?? 0} onChange={(v) => setScores((s) => ({ ...s, [c]: v }))} />
       ))}
+      {[
+        { title: 'Lob (optional)', list: opts.lob, val: praise, set: setPraise },
+        { title: opts.kid ? 'Tipp – freundlich formuliert (optional)' : 'Daran kannst du arbeiten (optional)', list: opts.tipp, val: tip, set: setTip },
+      ].map((g) => (
+        <View key={g.title} style={{ gap: 6 }}>
+          <T size={13} weight="700">
+            {g.title}
+          </T>
+          <Wrap>
+            {g.list.map((p) => (
+              <Chip key={p.code} label={p.text} selected={g.val === p.code} onPress={() => g.set(g.val === p.code ? null : p.code)} />
+            ))}
+          </Wrap>
+        </View>
+      ))}
+      {opts.kid && <T size={11} color="textSecondary">🛡️ Unter 12: Sätze sind besonders freundlich formuliert.</T>}
       {!!err && <T size={13} style={{ color: theme.danger }}>{err}</T>}
       <T size={11} color="textSecondary">
         +10 Punkte pro Bewertung, bis zu 10 Bewertungen am Tag (100 Punkte).

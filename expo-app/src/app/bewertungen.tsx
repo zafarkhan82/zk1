@@ -24,7 +24,7 @@ import { errorText, supabase } from '@/lib/supabase';
 /** Meine Bewertungen: wer mich wie bewertet hat (live) – und was ich selbst vergeben habe */
 export default function Bewertungen() {
   const { spieler } = useLocalSearchParams<{ spieler?: string }>();
-  const { state } = useStore();
+  const { state, players } = useStore();
   const theme = useTheme();
   const playerId = spieler ?? state.profile?.id;
   const [tab, setTab] = useState<'erhalten' | 'vergeben'>('erhalten');
@@ -39,6 +39,13 @@ export default function Bewertungen() {
   }, [flash]);
 
   const s = rec.summary;
+  const me = players.find((p) => p.id === playerId);
+  const kid = !!me && new Date().getFullYear() - me.birthYear < 12;
+  const [fb, setFb] = useState<Record<string, { praise: string | null; tip: string | null }>>({});
+  useEffect(() => {
+    if (!playerId) return;
+    supabase.rpc('rating_feedback', { p_player: playerId }).then(({ data }) => setFb((data as typeof fb) ?? {}));
+  }, [playerId, rec.tick]);
 
   return (
     <Screen>
@@ -67,6 +74,7 @@ export default function Bewertungen() {
       ) : tab === 'erhalten' ? (
         <>
           {s && s.count > 0 && <SummaryCard s={s} />}
+          <SafetyCard kid={kid} />
           {rec.items.length === 0 ? (
             <EmptyState
               emoji="⭐"
@@ -75,7 +83,7 @@ export default function Bewertungen() {
               action={<Button title="Andere bewerten" onPress={() => router.push('/bewerten')} />}
             />
           ) : (
-            rec.items.map((it) => <RatingItem key={it.id} it={it} canReport={!spieler} onReported={rec.reload} />)
+            rec.items.map((it) => <RatingItem key={it.id} it={it} canReport={!spieler} onReported={rec.reload} fb={fb[it.id]} kid={kid} />)
           )}
         </>
       ) : given.length === 0 ? (
@@ -158,7 +166,7 @@ function SummaryCard({ s }: { s: NonNullable<ReturnType<typeof useReceivedRating
   );
 }
 
-function RatingItem({ it, canReport, onReported }: { it: ReceivedItem; canReport: boolean; onReported: () => void }) {
+function RatingItem({ it, canReport, onReported, fb, kid }: { it: ReceivedItem; canReport: boolean; onReported: () => void; fb?: { praise: string | null; tip: string | null }; kid: boolean }) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState('');
@@ -180,10 +188,18 @@ function RatingItem({ it, canReport, onReported }: { it: ReceivedItem; canReport
           </T>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <Text style={{ color: theme.gold, fontFamily: Font.number, fontSize: 24 }}>{stars(it.avg)}</Text>
-          <Stars value={it.avg} size={10} />
+          {kid && it.avg < 3 ? (
+            <Text style={{ color: theme.text, fontFamily: Font.bold, fontSize: 13, textAlign: 'right' }}>💪 Da geht{'\n'}noch was</Text>
+          ) : (
+            <>
+              <Text style={{ color: theme.gold, fontFamily: Font.number, fontSize: 24 }}>{stars(it.avg)}</Text>
+              <Stars value={it.avg} size={10} />
+            </>
+          )}
         </View>
       </Row>
+      {!!fb?.praise && <T size={14}>👏 {fb.praise}</T>}
+      {!!fb?.tip && <T size={14}>💡 {fb.tip}</T>}
       {open && (
         <View style={{ gap: 6 }}>
           {CATEGORY_ORDER.filter((c) => it.scores[c] != null).map((c) => (
@@ -211,6 +227,33 @@ function RatingItem({ it, canReport, onReported }: { it: ReceivedItem; canReport
         <Label style={{ fontSize: 11 }}>
           Details antippen
         </Label>
+      )}
+    </Card>
+  );
+}
+
+/** Sichtbarer Schutz gegen Mobbing */
+function SafetyCard({ kid }: { kid: boolean }) {
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  return (
+    <Card style={{ gap: 6, borderColor: theme.success, borderWidth: 1 }} onPress={() => setOpen((o) => !o)}>
+      <T weight="800">🛡️ Fair-Play-Schutz ist aktiv</T>
+      {open ? (
+        <>
+          <T size={13}>• Bewerten dürfen nur Leute, die bei der Begegnung dabei waren – höchstens 7 Tage lang.</T>
+          <T size={13}>• Ausreißer (viel schlechter oder besser als alle anderen) zählen nur halb.</T>
+          <T size={13}>• Unfair? Tipp eine Bewertung an und melde sie – deine Trainerin/dein Trainer kann sie ausblenden.</T>
+          <T size={13}>• Trainer*innen sehen, wenn jemand auffällig oft schlecht bewertet wird oder bewertet.</T>
+          {kid && <T size={13}>• Unter 12 gibt es nur freundliche Sätze und keine harten Bewertungen beim Schnell-Bewerten.</T>}
+          <T size={13} weight="700">
+            Wenn dich etwas belastet: Sprich mit deinen Eltern oder deinem Trainer. Oder ruf kostenlos die Nummer gegen Kummer an: 116 111.
+          </T>
+        </>
+      ) : (
+        <T size={12} color="textSecondary">
+          Antippen: So schützen wir dich vor unfairen Bewertungen.
+        </T>
       )}
     </Card>
   );
