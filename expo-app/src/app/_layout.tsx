@@ -18,6 +18,7 @@ import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { AppNav, useRoleGroups } from '@/components/app-nav';
 import { DemoBadge } from '@/components/demo';
 import { LiveRatingToast } from '@/components/live-ratings';
+import { registerServiceWorker } from '@/lib/push';
 import { StartAnimation } from '@/components/splash';
 import { Colors } from '@/constants/theme';
 import { SIDE_NAV_WIDTH, useLayout } from '@/hooks/use-layout';
@@ -70,6 +71,7 @@ function RootStack() {
   // spätere Ladezustände (z. B. nach dem Anmelden) zeigen die Screens selbst an.
   const [booted, setBooted] = useState(false);
   const [intro, setIntro] = useState(true);
+  useEffect(() => registerServiceWorker(), []);
   const pathname = usePathname() || '/';
   const { sideNav } = useLayout();
   // Menü auf allen Seiten – außer Anmeldung und Spieler-Anlage (dort gibt es noch nichts zu navigieren)

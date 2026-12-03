@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { InviteBox } from '@/components/invite-form';
 import { AvatarPicker } from '@/components/avatar';
+import { PushCard } from '@/components/push-card';
 import { PlayerCard, TierLadder } from '@/components/player-card';
 import { Button, Card, Checkbox, Chip, Columns, H, Row, Screen, SectionTitle, Stat, T, Wrap } from '@/components/ui';
 import { Font } from '@/constants/theme';
@@ -132,6 +133,7 @@ export default function Ich() {
         <Stat label="Abzeichen" value={`${earned}/${list.length}`} />
       </Row>
 
+      <PushCard />
       <LinkRow label="Meine Bewertungen" hint="wer mich wie bewertet hat" onPress={() => router.push('/bewertungen')} highlight />
       <LinkRow label="Punkte & Gutscheine" hint="fürs Bewerten" onPress={() => router.push('/punkte')} />
       <LinkRow label="Meine Seite" hint="ab 300 Punkten" onPress={() => router.push('/seite')} />

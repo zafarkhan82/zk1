@@ -4,6 +4,7 @@ import { Image, View } from 'react-native';
 
 import { Button, Card, Chip, EmptyState, H, Label, Num, Progress, Row, Screen, T, Wrap, confirmAction } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
+import { notify } from '@/lib/push';
 import { pointLevel, timeAgo, usePoints } from '@/lib/ratings';
 import { useStore } from '@/lib/store';
 import { errorText, supabase } from '@/lib/supabase';
@@ -89,7 +90,8 @@ export default function Punkte() {
         setMsg(null);
         const { data, error } = await supabase.rpc('redeem_voucher', { p_voucher: v.id, p_player: pid });
         if (error) return setMsg({ text: errorText(error), ok: false });
-        const d = data as { pending?: boolean; check_code?: string };
+        const d = data as { pending?: boolean; check_code?: string; request_id?: string };
+        if (d.pending && d.request_id) notify('redemption_request', d.request_id);
         setMsg(d.pending ? { text: 'Anfrage geschickt! Sobald deine Eltern zustimmen, findest du den Gutschein hier.', ok: true } : { text: `Eingelöst! Zeig im Geschäft den Prüfcode ${d.check_code}.`, ok: true });
         setTick((t) => t + 1);
       },

@@ -13,6 +13,7 @@ import {
 } from '@/components/overview';
 import { TIER_STYLE } from '@/components/player-card';
 import { Avatar } from '@/components/avatar';
+import { PushCard } from '@/components/push-card';
 import { RatingHero } from '@/components/rating-hero';
 import { Card, Chip, Columns, H, Label, Logo, Num, Progress, Row, Screen, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
@@ -164,6 +165,7 @@ export default function Heute() {
       )}
 
       <RatingHero playerId={profile.id} />
+      <PushCard compact />
 
       <Columns
         left={

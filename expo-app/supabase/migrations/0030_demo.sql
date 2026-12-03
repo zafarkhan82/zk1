@@ -299,7 +299,7 @@ declare
     'clubs','confirmations','diary_entries','encounters','exercise_entries','import_fussballde','landing_pages','league_tables','match_appearances','matches',
     'news','org_admins','parent_requests','partners','payment_orders','peer_ratings','player_club_history','players','points_ledger','ratings','redemptions',
     'sponsor_listings','sponsor_offers','subscriptions','sync_runs','team_members','team_staff','teams','trainer_ratings','voucher_codes','vouchers',
-    'redemption_requests'];
+    'redemption_requests','push_subscriptions'];
   t text;
 begin
   -- Nur Tabellen, die es gibt

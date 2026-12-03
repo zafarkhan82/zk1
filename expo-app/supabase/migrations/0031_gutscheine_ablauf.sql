@@ -113,6 +113,7 @@ declare
   cid uuid;
   rid uuid := gen_random_uuid();
   chk text;
+  rq uuid;
 begin
   if auth.uid() is null then raise exception 'Bitte anmelden.'; end if;
   if p_player is not null and not is_player_owner(p_player) then raise exception 'Keine Berechtigung.'; end if;
@@ -126,11 +127,11 @@ begin
 
   if p_player is not null and needs_parent_ok(p_player) then
     begin
-      insert into redemption_requests (voucher_id, player_id, requested_by) values (v.id, p_player, auth.uid());
+      insert into redemption_requests (voucher_id, player_id, requested_by) values (v.id, p_player, auth.uid()) returning id into rq;
     exception when unique_violation then
       raise exception 'Du hast diesen Gutschein schon bei deinen Eltern angefragt.';
     end;
-    return jsonb_build_object('pending', true, 'points', v.points_cost);
+    return jsonb_build_object('pending', true, 'request_id', rq, 'points', v.points_cost);
   end if;
 
   if v.uses_pool then

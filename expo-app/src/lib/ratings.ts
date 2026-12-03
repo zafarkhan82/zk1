@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { notify } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -106,7 +107,9 @@ export async function submitRating(encounterId: string, ratedId: string, raterPl
     p_scores: scores,
   });
   if (error) throw error;
-  return data as { id: string; points: number };
+  const r = data as { id: string; points: number };
+  notify('rating', r.id);
+  return r;
 }
 
 /**

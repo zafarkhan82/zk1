@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
 import { AvatarPicker } from '@/components/avatar';
+import { PushCard } from '@/components/push-card';
 import { Icon } from '@/components/icons';
 import { Button, Card, Field, H, Label, Row, Screen, T } from '@/components/ui';
 import { errorText, supabase } from '@/lib/supabase';
@@ -64,6 +65,7 @@ export default function Konto() {
         <Button title="Namen speichern" variant="secondary" disabled={name.trim().length < 2 || name.trim() === (displayName ?? '')} onPress={saveName} />
         {!!nameMsg && <T size={12}>{nameMsg}</T>}
       </Card>
+      <PushCard />
       <Card>
         <Label>Angemeldet als</Label>
         <T weight="700">{session?.user.email}</T>
