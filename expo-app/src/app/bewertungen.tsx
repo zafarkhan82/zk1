@@ -206,8 +206,8 @@ function RatingItem({ it, canReport, onReported, fb, kid }: { it: ReceivedItem; 
   };
   const who = it.role === 'trainer' ? '🧢 Trainer*in' : it.role === 'gegner' ? '⚽ Gegner' : '👕 Aus deinem Team';
   return (
-    <Card style={{ gap: 10, paddingVertical: 14 }} onPress={() => setOpen((o) => !o)}>
-      <Row style={{ gap: 12 }}>
+    <Card style={{ gap: 10, paddingVertical: 14 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Bewertung von ${it.rater ?? ROLE[it.role]} ${open ? 'zuklappen' : 'aufklappen'}`} onPress={() => setOpen((o) => !o)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Avatar uri={it.rater_avatar} name={it.rater ?? ROLE[it.role]} size={44} ring={it.role === 'trainer' ? theme.primary : undefined} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <T weight="800" numberOfLines={1}>
@@ -228,7 +228,7 @@ function RatingItem({ it, canReport, onReported, fb, kid }: { it: ReceivedItem; 
             </>
           )}
         </View>
-      </Row>
+      </Pressable>
       {!!fb?.praise && <T size={14}>👏 {fb.praise}</T>}
       {open && (
         <View style={{ gap: 6 }}>

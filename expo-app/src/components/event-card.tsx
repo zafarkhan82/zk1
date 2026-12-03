@@ -34,8 +34,8 @@ export function EventCard({ e, playerId, onChange, showTeam }: { e: EventItem; p
     }
   };
   return (
-    <Card style={{ gap: 10, opacity: e.cancelled ? 0.55 : 1 }} onPress={() => router.push({ pathname: '/termin/[id]', params: { id: e.id } })}>
-      <Row style={{ gap: 12, alignItems: 'flex-start' }}>
+    <Card style={{ gap: 10, opacity: e.cancelled ? 0.55 : 1 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${e.title} öffnen`} onPress={() => router.push({ pathname: '/termin/[id]', params: { id: e.id } })} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
         <View style={{ width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.backgroundSelected }}>
           <Text style={{ fontSize: 22 }}>{k.emoji}</Text>
         </View>
@@ -62,7 +62,7 @@ export function EventCard({ e, playerId, onChange, showTeam }: { e: EventItem; p
             dabei
           </T>
         </View>
-      </Row>
+      </Pressable>
       {!!playerId && !e.cancelled && (
         <Row style={{ gap: 6 }}>
           {ANSWERS.map((a) => {
