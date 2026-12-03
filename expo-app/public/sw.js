@@ -1,5 +1,5 @@
 /* Go4Pro Service Worker: Push-Mitteilungen und schneller Start (Offline-Hülle). */
-const CACHE = 'go4pro-v1';
+const CACHE = 'go4pro-v2';
 const BASE = '/zk1/';
 
 self.addEventListener('install', (e) => {

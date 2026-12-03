@@ -7,7 +7,7 @@ import { Avatar } from '@/components/avatar';
 import { Font } from '@/constants/theme';
 import { CATEGORIES } from '@/data/exercises';
 import { useTheme } from '@/hooks/use-theme';
-import { nextTier, playerLink, tierFor, TIERS, type Tier } from '@/lib/rating';
+import { nextTier, playerLink, shownTier, tierFor, TIERS, type Tier } from '@/lib/rating';
 import type { Category } from '@/lib/types';
 
 export const ATTR_SHORT: Record<Category, string> = {
@@ -132,7 +132,7 @@ export function PlayerCard({
   /** Veränderung der Gesamtwertung in den letzten 7 Tagen */
   trend?: number | null;
 }) {
-  const tier = tierFor(data.overall);
+  const tier = shownTier(data.overall, data.tier);
   const t = TIER_STYLE[tier.id];
   const isGk = data.position === 'Tor';
   const attrs = (isGk ? [...CATEGORIES.filter((c) => c.id === 'torwart'), ...CATEGORIES.filter((c) => c.id !== 'torwart' && c.id !== 'kopf')] : CATEGORIES.filter((c) => c.id !== 'torwart')).slice(0, 6);
@@ -205,7 +205,7 @@ export function PlayerCard({
 
 /** Kleine Hochkant-Karte für die Startseite */
 export function MiniCard({ data, onPress, width = 132 }: { data: CardData; onPress?: () => void; width?: number }) {
-  const tier = tierFor(data.overall);
+  const tier = shownTier(data.overall, data.tier);
   const t = TIER_STYLE[tier.id];
   const isGk = data.position === 'Tor';
   const attrs = (isGk ? [...CATEGORIES.filter((c) => c.id === 'torwart'), ...CATEGORIES.filter((c) => c.id !== 'torwart' && c.id !== 'kopf')] : CATEGORIES.filter((c) => c.id !== 'torwart')).slice(0, 6);

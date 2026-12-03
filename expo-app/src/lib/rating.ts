@@ -20,11 +20,24 @@ export function tierFor(overall: number): (typeof TIERS)[number] {
   return [...TIERS].reverse().find((t) => overall >= t.min) ?? TIERS[0];
 }
 
+/**
+ * Angezeigte Stufe: Eine einmal erreichte Stufe bleibt (sie kann nicht fallen, nur steigen).
+ * best = höchste je erreichte Stufe vom Server.
+ */
+export function shownTier(overall: number, best?: Tier | null): (typeof TIERS)[number] {
+  const now = tierFor(overall);
+  const b = best ? TIERS.find((t) => t.id === best) : undefined;
+  return b && TIERS.indexOf(b) > TIERS.indexOf(now) ? b : now;
+}
+
 /** Nächste Stufe und wie viele Punkte bis dahin fehlen (null auf der höchsten Stufe) */
-export function nextTier(overall: number) {
-  const i = TIERS.findIndex((t) => t.id === tierFor(overall).id);
+export function nextTier(overall: number, best?: Tier | null) {
+  const cur = shownTier(overall, best);
+  const i = TIERS.findIndex((t) => t.id === cur.id);
   const next = TIERS[i + 1];
-  return next ? { tier: next, missing: next.min - overall, progress: (overall - TIERS[i].min) / (next.min - TIERS[i].min) } : null;
+  if (!next) return null;
+  const progress = Math.max(0, Math.min(1, (overall - TIERS[i].min) / (next.min - TIERS[i].min)));
+  return { tier: next, missing: Math.max(1, next.min - overall), progress };
 }
 
 export interface Rating {
@@ -35,6 +48,10 @@ export interface Rating {
   components: { skill: number; activity: number; volume: number; rating: number | null; match: number | null };
   go4proId: string;
   ageGroup: string;
+  /** höchste je erreichte Stufe (die angezeigte Stufe fällt nie) */
+  bestTier: Tier | null;
+  /** Werte vor 30 Tagen – „Nur du gegen dich“ */
+  attributesMonthAgo: Partial<Record<Category, number>> | null;
 }
 
 /** Gesamtwertung 35–79 vom Server (gleiche Berechnung für alle, auch in Kader und QR-Karte) */
@@ -55,6 +72,8 @@ export function usePlayerRating(playerId: string | undefined, refreshKey?: unkno
         components: d.components,
         go4proId: d.go4pro_id,
         ageGroup: d.age_group,
+        bestTier: d.best_tier ?? null,
+        attributesMonthAgo: d.attributes_month_ago ?? null,
       });
     });
     return () => {

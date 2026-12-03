@@ -77,4 +77,47 @@ export const Icon = {
       <Path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
     </Svg>
   ),
+  Timer: ({ size = 24, color, strokeWidth = 2 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Circle cx={12} cy={13.5} r={7.5} />
+      <Path d="M12 13.5V10M10 2.5h4M12 2.5V6" />
+    </Svg>
+  ),
+  Card: ({ size = 24, color, strokeWidth = 2 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Rect x={5} y={3} width={14} height={18} rx={2.5} />
+      <Path d="M9 8h6M9 12h6M9 16h3" />
+    </Svg>
+  ),
+  People: ({ size = 24, color, strokeWidth = 2 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Circle cx={9} cy={8} r={3.5} />
+      <Path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5" />
+      <Path d="M15.5 4.8a3.5 3.5 0 010 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2" />
+    </Svg>
+  ),
+  Check: ({ size = 24, color, strokeWidth = 2.6 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Svg>
+  ),
+  Play: ({ size = 24, color }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Path d="M8 5.5v13l10.5-6.5z" />
+    </Svg>
+  ),
+  Qr: ({ size = 24, color, strokeWidth = 2 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round">
+      <Rect x={3.5} y={3.5} width={6.5} height={6.5} rx={1} />
+      <Rect x={14} y={3.5} width={6.5} height={6.5} rx={1} />
+      <Rect x={3.5} y={14} width={6.5} height={6.5} rx={1} />
+      <Path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM18 14h2.5M14 18v2.5" />
+    </Svg>
+  ),
+  Lock: ({ size = 24, color, strokeWidth = 2 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Rect x={5} y={10.5} width={14} height={10} rx={2} />
+      <Path d="M8 10.5V8a4 4 0 018 0v2.5" />
+    </Svg>
+  ),
 };
