@@ -19,10 +19,10 @@ import { PushCard } from '@/components/push-card';
 import { RatingHero } from '@/components/rating-hero';
 import { Card, Chip, Columns, H, Label, Num, Progress, Row, Screen, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
-import { DAILY_TIPS, exercisesFor, targetFor } from '@/data/exercises';
+import { DAILY_TIPS } from '@/data/exercises';
 import { useTheme } from '@/hooks/use-theme';
 import { groupIndex } from '@/lib/age';
-import { bestLevel, challengeProgress, dayKey, weeklyChallenges } from '@/lib/game';
+import { challengeProgress, dayKey, weeklyChallenges } from '@/lib/game';
 import {
   useHomeAd,
   useMatchCenter,
@@ -32,10 +32,9 @@ import {
   useTeamWeek,
 } from '@/lib/home';
 import { tierFor, usePlayerRating } from '@/lib/rating';
+import { todayMission } from '@/lib/mission';
 import { useStore } from '@/lib/store';
-import type { Level } from '@/lib/types';
 
-const NEXT: Record<string, Level> = { none: 'bronze', bronze: 'silber', silber: 'gold', gold: 'gold' };
 const WELLBEING = [
   { emoji: '💧', text: 'Genug trinken – vor, während und nach dem Training.' },
   { emoji: '😴', text: '9 bis 10 Stunden Schlaf machen dich schneller und konzentrierter.' },
@@ -58,14 +57,7 @@ export default function Heute() {
   const freshNews = news.filter((n) => Date.now() - new Date(n.publishedAt).getTime() < 3 * 86400000).length;
 
   const todayKey = dayKey(new Date());
-  // Vorschlag: wechselt täglich, ohne bereits Gemeistertes
-  const all = exercisesFor(group);
-  const seed = Number(todayKey.replace(/-/g, '')) % all.length;
-  const rotated = [...all.slice(seed), ...all.slice(0, seed)];
-  const mission = rotated.find((e) => (premium ? bestLevel(state.logs, e.id) !== 'gold' : !bestLevel(state.logs, e.id))) ?? rotated[0];
-  const missionLevel: Level = premium ? NEXT[bestLevel(state.logs, mission.id) ?? 'none'] : 'bronze';
-  const missionTarget =
-    mission.measure === 'check' ? `ca. ${mission.minutes} Min.` : `Ziel: ${String(targetFor(mission, missionLevel, group)).replace('.', ',')} ${mission.unit}`;
+  const { mission, level: missionLevel, target: missionTarget } = todayMission(state, group, premium);
 
   const toConfirm = state.logs.filter((l) => !l.playerConfirmed && l.status === 'pending');
   const challenges = weeklyChallenges();
