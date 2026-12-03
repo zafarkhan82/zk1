@@ -14,6 +14,7 @@ import {
 import { TIER_STYLE } from '@/components/player-card';
 import { Avatar } from '@/components/avatar';
 import { FirstRun } from '@/components/first-run';
+import { NextEvents } from '@/components/next-event';
 import { PushCard } from '@/components/push-card';
 import { RatingHero } from '@/components/rating-hero';
 import { Card, Chip, Columns, H, Label, Logo, Num, Progress, Row, Screen, T } from '@/components/ui';
@@ -178,6 +179,7 @@ export default function Heute() {
       />
       <RatingHero playerId={profile.id} />
       <PushCard compact />
+      {team && <NextEvents playerId={profile.id} />}
 
       <Columns
         left={

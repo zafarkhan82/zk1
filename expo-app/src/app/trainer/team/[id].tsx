@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Share, View } from 'react-native';
@@ -158,6 +158,10 @@ export default function TeamDetail() {
         </Card>
       ))}
 
+      <Row style={{ gap: 8 }}>
+        <Button title="📅 Termine" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/termine')} />
+        <Button title="💶 Teamkasse" variant="secondary" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/kasse/[team]', params: { team: String(id), name: team?.teamName ?? '' } })} />
+      </Row>
       <SectionTitle>Kader ({approved.length})</SectionTitle>
       <Card>
         {approved.length === 0 ? (
@@ -166,10 +170,19 @@ export default function TeamDetail() {
           </T>
         ) : (
           approved.map((m) => (
-            <T key={m.member_id}>
-              {m.jersey_number ? `#${m.jersey_number} ` : ''}
-              {m.nickname} · {m.birth_year}
-            </T>
+            <Row key={m.member_id} style={{ justifyContent: 'space-between' }}>
+              <T>
+                {m.jersey_number ? `#${m.jersey_number} ` : ''}
+                {m.nickname} · {m.birth_year}
+              </T>
+              <T
+                size={13}
+                weight="700"
+                color="primary"
+                onPress={() => router.push({ pathname: '/notizen/[player]', params: { player: m.player_id, team: String(id), name: m.nickname } })}>
+                Notizen ›
+              </T>
+            </Row>
           ))
         )}
       </Card>

@@ -151,6 +151,12 @@ function RootStack() {
       <Stack.Screen name="demo" options={{ title: 'Go4Pro Demo', headerShown: false }} />
       <Stack.Screen name="kennzahlen" options={{ title: 'Kennzahlen', headerTitle: '' }} />
       <Stack.Screen name="impressum" options={{ title: 'Impressum' }} />
+      <Stack.Screen name="termine" options={{ title: 'Termine', headerTitle: '' }} />
+      <Stack.Screen name="termin-neu" options={{ title: 'Termin', headerTitle: '' }} />
+      <Stack.Screen name="termin/[id]" options={{ title: 'Termin', headerTitle: '' }} />
+      <Stack.Screen name="trainingsplan" options={{ title: 'Trainingsplan', headerTitle: '' }} />
+      <Stack.Screen name="notizen/[player]" options={{ title: 'Notizen', headerTitle: '' }} />
+      <Stack.Screen name="kasse/[team]" options={{ title: 'Teamkasse', headerTitle: '' }} />
       <Stack.Screen name="datenschutz" options={{ title: 'Datenschutz' }} />
       <Stack.Screen name="nutzungsbedingungen" options={{ title: 'Nutzungsbedingungen' }} />
     </Stack>

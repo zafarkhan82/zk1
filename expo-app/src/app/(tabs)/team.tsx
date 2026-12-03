@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { TeamSchedule } from '@/components/fussballde-panel';
 import { Icon } from '@/components/icons';
 import { LeagueTable } from '@/components/league-table';
+import { NextEvents } from '@/components/next-event';
 import { TIER_STYLE } from '@/components/player-card';
 import { Button, Card, Field, H, Label, Num, Pill, Row, Screen, StripeHeader, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
@@ -93,6 +94,8 @@ export default function Team() {
           {!!msg && <T size={14}>{msg}</T>}
         </Card>
       )}
+
+      {team && state.profile && <NextEvents playerId={state.profile.id} count={3} title="Termine" />}
 
       {pending.map((t) => (
         <Card key={t.memberId}>

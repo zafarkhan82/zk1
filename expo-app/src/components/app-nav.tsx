@@ -35,7 +35,7 @@ export interface NavGroup {
 
 const starts = (p: string, list: string[]) => list.some((x) => (x === '/' ? p === '/' : p.startsWith(x)));
 const FAMILY_PATHS = ['/', '/training', '/team', '/profil', '/verlauf', '/tagebuch', '/karte', '/challenges', '/nachrichten', '/uebung', '/eintrag', '/spieler', '/rangliste', '/premium'];
-const TRAINER_PATHS = ['/trainer', '/verein', '/begegnung'];
+const TRAINER_PATHS = ['/trainer', '/verein', '/begegnung', '/trainingsplan', '/kasse', '/notizen'];
 const ADMIN_PATHS = ['/verwaltung', '/admin', '/werbung', '/kennzahlen'];
 const UNIT_LABEL: Record<string, string> = { bundesland: 'Landes-Admin', verband: 'Verbands-Admin', kreis: 'Kreis-Admin' };
 
@@ -60,7 +60,7 @@ export function useRoleGroups(): NavGroup[] {
         items: [
           { key: 'heute', label: 'Heute', icon: 'Home', go: () => router.navigate('/'), match: (p) => starts(p, ['/', '/nachrichten', '/challenges']) },
           { key: 'training', label: 'Training', icon: 'Ball', go: () => router.navigate('/training'), match: (p) => starts(p, ['/training', '/uebung']) },
-          { key: 'team', label: 'Team', icon: 'Shield', go: () => router.navigate('/team'), match: (p) => starts(p, ['/team', '/rangliste']) },
+          { key: 'team', label: 'Team', icon: 'Shield', go: () => router.navigate('/team'), match: (p) => starts(p, ['/team', '/rangliste', '/termin']) },
           { key: 'ich', label: 'Ich', icon: 'User', go: () => router.navigate('/profil'), match: (p) => starts(p, ['/profil', '/verlauf', '/tagebuch', '/premium', '/karte', '/spieler']) },
         ],
       });
@@ -82,6 +82,7 @@ export function useRoleGroups(): NavGroup[] {
         home: () => router.navigate('/trainer'),
         items: [
           { key: 'trainer', label: 'Trainer', icon: 'Whistle', go: () => router.navigate('/trainer'), match: (p) => starts(p, TRAINER_PATHS) },
+          ...(isStaff ? [{ key: 'termine', label: 'Termine', icon: 'Home' as IconName, go: () => router.navigate('/termine'), match: (p: string) => starts(p, ['/termin', '/trainingsplan', '/kasse', '/notizen']) }] : []),
           ...(isStaff
             ? [{ key: 'bewerten', label: 'Bewerten', icon: 'Star' as IconName, go: () => router.navigate({ pathname: '/bewerten', params: { als: 'trainer' } }), match: (p: string) => p.startsWith('/bewerten') }]
             : []),
