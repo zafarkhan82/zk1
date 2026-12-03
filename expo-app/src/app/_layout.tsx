@@ -80,7 +80,7 @@ function RootStack() {
   const pathname = usePathname() || '/';
   const { sideNav } = useLayout();
   // Menü auf allen Seiten – außer Anmeldung und Spieler-Anlage (dort gibt es noch nichts zu navigieren)
-  const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/') || pathname === '/demo';
+  const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/') || ['/demo', '/impressum', '/datenschutz', '/nutzungsbedingungen'].includes(pathname);
   // Ein Menü für alle Rollen (Familie, Trainer & Verein, Verwaltung) – jede zugewiesene Rolle bringt ihren Bereich mit
   const groups = useRoleGroups();
   const showNav = !!auth.session && store.ready && !hidden && groups.length > 0;
@@ -150,6 +150,9 @@ function RootStack() {
       <Stack.Screen name="p/[slug]" options={{ title: 'Go4Pro', headerShown: false }} />
       <Stack.Screen name="demo" options={{ title: 'Go4Pro Demo', headerShown: false }} />
       <Stack.Screen name="kennzahlen" options={{ title: 'Kennzahlen', headerTitle: '' }} />
+      <Stack.Screen name="impressum" options={{ title: 'Impressum' }} />
+      <Stack.Screen name="datenschutz" options={{ title: 'Datenschutz' }} />
+      <Stack.Screen name="nutzungsbedingungen" options={{ title: 'Nutzungsbedingungen' }} />
     </Stack>
       </View>
       {showNav && <AppNav />}

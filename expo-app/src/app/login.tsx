@@ -130,7 +130,18 @@ export default function Login() {
       )}
 
       <T size={12} color="textSecondary" style={{ textAlign: 'center' }}>
-        Mit der Anmeldung akzeptierst du die Nutzungsbedingungen und die Datenschutzerklärung.
+        Mit der Anmeldung akzeptierst du die{' '}
+        <T size={12} color="primary" style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/nutzungsbedingungen')}>
+          Nutzungsbedingungen
+        </T>{' '}
+        und die{' '}
+        <T size={12} color="primary" style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/datenschutz')}>
+          Datenschutzerklärung
+        </T>
+        .{' '}
+        <T size={12} color="primary" style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/impressum')}>
+          Impressum
+        </T>
       </T>
     </Screen>
   );

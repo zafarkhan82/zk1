@@ -106,6 +106,7 @@ export function T({
   color = 'text',
   style,
   numberOfLines,
+  onPress,
 }: {
   children: ReactNode;
   size?: number;
@@ -113,11 +114,15 @@ export function T({
   color?: ThemeColor;
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
+  /** macht den Text zu einem Link */
+  onPress?: () => void;
 }) {
   const theme = useTheme();
   return (
     <Text
       numberOfLines={numberOfLines}
+      onPress={onPress}
+      accessibilityRole={onPress ? 'link' : undefined}
       style={[{ color: theme[color], fontSize: size, fontFamily: INTER[weight], lineHeight: Math.round(size * 1.4) }, style]}>
       {children}
     </Text>

@@ -104,3 +104,7 @@ begin
 end $$;
 revoke execute on function admin_kpis() from public, anon;
 grant execute on function admin_kpis() to authenticated;
+
+-- Fehlermeldungen nach 90 Tagen löschen
+select cron.unschedule(jobid) from cron.job where jobname = 'go4pro-clean-errors';
+select cron.schedule('go4pro-clean-errors', '43 3 * * *', $$delete from public.client_errors where created_at < now() - interval '90 days'$$);

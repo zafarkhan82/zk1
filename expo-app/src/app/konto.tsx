@@ -97,6 +97,15 @@ export default function Konto() {
       <Link label="Rolle ändern" onPress={() => router.push('/rolle')} />
       {players.length === 0 && <Link label="Kind anlegen" hint="als Elternteil" onPress={() => router.push({ pathname: '/onboarding', params: { rolle: 'eltern' } })} />}
 
+      <Row style={{ gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+        {(['impressum', 'datenschutz', 'nutzungsbedingungen'] as const).map((p) => (
+          <Pressable key={p} accessibilityRole="link" onPress={() => router.push(`/${p}`)}>
+            <Text style={{ color: theme.textSecondary, fontFamily: Font.medium, fontSize: 13, textDecorationLine: 'underline' }}>
+              {p === 'impressum' ? 'Impressum' : p === 'datenschutz' ? 'Datenschutz' : 'Nutzungsbedingungen'}
+            </Text>
+          </Pressable>
+        ))}
+      </Row>
       <Card>
         <Button title="Abmelden" variant="danger" onPress={() => signOut()} />
       </Card>
