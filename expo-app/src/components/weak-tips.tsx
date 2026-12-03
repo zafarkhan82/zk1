@@ -10,10 +10,11 @@ import type { AgeGroup } from '@/lib/types';
 /** Übungstipps passend zu den zwei schwächsten Werten der Spielerkarte */
 export function WeakTips({ attributes, group, isGk, goldIds = [] }: { attributes: Record<string, number>; group: AgeGroup; isGk: boolean; goldIds?: string[] }) {
   const theme = useTheme();
-  const cats = CATEGORIES.filter((c) => (isGk ? true : c.id !== 'torwart'))
+  const ranked = CATEGORIES.filter((c) => (isGk ? c.id !== 'kopf' : c.id !== 'torwart'))
     .map((c) => ({ ...c, v: attributes[c.id] ?? 35 }))
-    .sort((a, b) => a.v - b.v)
-    .slice(0, 2);
+    .sort((a, b) => a.v - b.v);
+  // Torhüter*innen: immer ein Torwart-Tipp dabei
+  const cats = isGk ? [ranked.find((c) => c.id === 'torwart')!, ...ranked.filter((c) => c.id !== 'torwart')].filter(Boolean).slice(0, 2) : ranked.slice(0, 2);
   const all = exercisesFor(group);
   const tips = cats.map((c) => ({ cat: c, ex: all.filter((e) => e.category === c.id && !goldIds.includes(e.id)).slice(0, 2) })).filter((x) => x.ex.length);
   if (!tips.length) return null;

@@ -11,6 +11,7 @@ interface Video {
   title: string;
   approved: boolean;
   can_approve: boolean;
+  can_remove?: boolean;
 }
 
 /** Highlight-Videos: nur Links (YouTube, Vimeo, Instagram, TikTok), bei Kindern erst nach Freigabe der Eltern sichtbar */
@@ -64,6 +65,13 @@ export function HighlightVideos({ playerId }: { playerId: string }) {
               <Button title="Ablehnen" variant="secondary" style={{ flex: 1, minHeight: 34 }} onPress={() => review(v.id, false)} />
             </Row>
           )}
+          {!v.can_approve && v.can_remove && (
+            <Pressable accessibilityRole="button" onPress={async () => (await supabase.rpc('remove_video', { p_video: v.id }), load())} style={{ minHeight: 36, justifyContent: 'center' }}>
+              <T size={12} color="textSecondary">
+                Entfernen
+              </T>
+            </Pressable>
+          )}
           {v.approved && v.can_approve && (
             <Pressable accessibilityRole="button" onPress={() => review(v.id, false)}>
               <T size={12} color="textSecondary">
@@ -77,8 +85,15 @@ export function HighlightVideos({ playerId }: { playerId: string }) {
         <>
           <Field label="Link (YouTube, Vimeo, Instagram, TikTok)" value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder="https://youtu.be/…" />
           <Field label="Titel" value={title} onChangeText={setTitle} maxLength={80} placeholder="Mein Tor gegen Bürgel" />
-          <T size={11} color="textSecondary">Bitte keine Videos, auf denen andere Kinder ohne deren Erlaubnis gut zu erkennen sind.</T>
-          <Button title="Speichern" disabled={!/^https:\/\//.test(url.trim()) || title.trim().length < 2} onPress={add} />
+          <T size={11} color="textSecondary">Bitte keine Videos, auf denen andere Kinder ohne deren Erlaubnis gut zu erkennen sind. Bei Kindern werden Videos erst sichtbar, wenn die Eltern zustimmen.</T>
+          {!!url.trim() && !/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com|instagram\.com|tiktok\.com)\//.test(url.trim()) && (
+            <T size={12} style={{ color: theme.danger }}>Bitte einen Link von YouTube, Vimeo, Instagram oder TikTok einfügen (beginnt mit https://).</T>
+          )}
+          {!!url.trim() && title.trim().length < 2 && <T size={12} style={{ color: theme.gold }}>Gib dem Video noch einen Titel.</T>}
+          <Row style={{ gap: 8 }}>
+            <Button title="Speichern" disabled={!/^https:\/\//.test(url.trim()) || title.trim().length < 2} onPress={add} style={{ flex: 1 }} />
+            <Button title="Abbrechen" variant="secondary" onPress={() => setAdding(false)} />
+          </Row>
         </>
       ) : (
         <Button title="+ Video-Link" variant="secondary" onPress={() => setAdding(true)} />

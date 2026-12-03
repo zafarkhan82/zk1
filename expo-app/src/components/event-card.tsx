@@ -20,6 +20,7 @@ export function EventCard({ e, playerId, onChange, showTeam }: { e: EventItem; p
   const [status, setStatus] = useState(e.my_status);
   const [err, setErr] = useState('');
   const k = EVENT_KIND[e.kind];
+  const past = new Date(e.ends_at ?? new Date(new Date(e.starts_at).getTime() + 90 * 60 * 1000).toISOString()).getTime() < Date.now();
   const answer = async (a: Answer) => {
     if (!playerId) return;
     setErr('');
@@ -41,7 +42,7 @@ export function EventCard({ e, playerId, onChange, showTeam }: { e: EventItem; p
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <T weight="800" numberOfLines={1}>
-            {e.cancelled ? 'ABGESAGT · ' : ''}
+            {e.cancelled ? 'ABGESAGT · ' : past ? 'VORBEI · ' : ''}
             {e.title}
           </T>
           <T size={13} color="textSecondary">
@@ -63,7 +64,7 @@ export function EventCard({ e, playerId, onChange, showTeam }: { e: EventItem; p
           </T>
         </View>
       </Pressable>
-      {!!playerId && !e.cancelled && (
+      {!!playerId && !e.cancelled && !past && (
         <Row style={{ gap: 6 }}>
           {ANSWERS.map((a) => {
             const on = status === a.id;
@@ -96,10 +97,10 @@ export function EventCard({ e, playerId, onChange, showTeam }: { e: EventItem; p
         </Row>
       )}
       {(e.rides > 0 || e.has_plan) && (
-        <T size={12} color="textSecondary">
+        <T size={12} color="textSecondary" onPress={() => router.push({ pathname: '/termin/[id]', params: { id: e.id } })}>
           {e.rides > 0 ? `🚗 ${e.rides} Fahrgemeinschaft${e.rides > 1 ? 'en' : ''}` : ''}
           {e.rides > 0 && e.has_plan ? ' · ' : ''}
-          {e.has_plan ? '📋 Trainingsplan' : ''}
+          {e.has_plan ? '📋 Trainingsplan ›' : ''}
         </T>
       )}
       {!!err && <T size={12} style={{ color: theme.danger }}>{err}</T>}

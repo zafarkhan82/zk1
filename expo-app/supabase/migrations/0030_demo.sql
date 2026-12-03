@@ -286,7 +286,7 @@ begin
 
   -- Nachrichten
   insert into news (club_id, team_id, kind, title, body, author_label, pinned, published_at, created_by, is_test) values
-    (our_club, our_team, 'training', 'Freitag Training schon um 17 Uhr', 'Wegen Flutlicht-Wartung beginnen wir eine halbe Stunde früher. Bitte Schienbeinschoner mitbringen!', 'Coach Marco', false, now() - interval '5 hours', u_trainer, true),
+    (our_club, our_team, 'training', 'Treffpunkt zum Auswärtsspiel', 'Wir treffen uns morgen um 17:15 Uhr am Sportplatz Bürgel. Wer mitfahren möchte: Fahrgemeinschaften stehen im Termin.', 'Coach Marco', false, now() - interval '5 hours', u_trainer, true),
     (our_club, our_team, 'lob', 'Moral bewiesen!', '3:3 gegen Sprendlingen – zweimal zurückgekommen. Danke für eure fairen Bewertungen nach dem Spiel. Morgen 18 Uhr geht es nach Bürgel!', 'Coach Marco', true, now() - interval '2 days', u_trainer, true),
     (null, null, 'info', 'Willkommen in der Go4Pro-Demo', 'Alle Personen und Daten sind erfunden. Die Demo wird jede Nacht um 00:01 Uhr zurückgesetzt.', 'Go4Pro', true, now() - interval '1 day', u_admin, true);
 
@@ -295,7 +295,7 @@ begin
     (demo_id('ev:today'), our_team, 'training', 'Training', (today::timestamp + time '17:30') at time zone 'Europe/Berlin', (today::timestamp + time '19:00') at time zone 'Europe/Berlin',
      (today::timestamp + time '17:15') at time zone 'Europe/Berlin', 'Sportplatz Mühlheim, Kunstrasen', 'Dietesheimer Straße, 63165 Mühlheim am Main', 'Schienbeinschoner und Trinkflasche mitbringen.', e_today, u_trainer),
     (demo_id('ev:next'), our_team, 'spiel', 'Auswärts bei HFC Bürgel 2', ((today + 1)::timestamp + time '18:00') at time zone 'Europe/Berlin', null,
-     ((today + 1)::timestamp + time '17:15') at time zone 'Europe/Berlin', 'Sportplatz Bürgel', 'Offenbach-Bürgel', 'Treffpunkt am Vereinsheim, wir fahren gemeinsam.', null, u_trainer),
+     ((today + 1)::timestamp + time '17:15') at time zone 'Europe/Berlin', 'Sportplatz Bürgel', 'Offenbach-Bürgel', 'Treffpunkt 17:15 Uhr am Sportplatz Bürgel. Wer mitfährt, startet bei der jeweiligen Fahrgemeinschaft.', null, u_trainer),
     (demo_id('ev:tr2'), our_team, 'training', 'Training', ((today + 3)::timestamp + time '17:30') at time zone 'Europe/Berlin', ((today + 3)::timestamp + time '19:00') at time zone 'Europe/Berlin',
      null, 'Sportplatz Mühlheim, Kunstrasen', 'Dietesheimer Straße, 63165 Mühlheim am Main', null, null, u_trainer),
     (demo_id('ev:fest'), our_team, 'sonstiges', 'Weihnachtsfeier mit Eltern', ((today + 12)::timestamp + time '16:00') at time zone 'Europe/Berlin', null, null,
@@ -320,7 +320,7 @@ begin
   -- Trainingsplan fürs heutige Training (für Familien sichtbar)
   insert into training_plans (team_id, event_id, title, focus, items, shared_with_team, created_by) values
     (our_team, demo_id('ev:today'), 'Passen in die Tiefe', 'Schneller Pass in den freien Raum',
-     '[{"title":"Aufwärmen mit Ball","minutes":10},{"exercise_id":"wandpass","title":"Wandpass","minutes":15},{"exercise_id":"rondo","title":"Rondo 4 gegen 2","minutes":15,"note":"zwei Kontakte"},{"title":"Trinkpause","minutes":3},{"title":"Abschlussspiel","minutes":25}]'::jsonb,
+     '[{"title":"Aufwärmen mit Ball","minutes":12},{"exercise_id":"wandpass","title":"Wandpass","minutes":15},{"exercise_id":"torwart-fangen","title":"Torwart-Block: Bälle fangen","minutes":15,"note":"parallel für die Torhüter"},{"exercise_id":"rondo","title":"Rondo 4 gegen 2","minutes":15,"note":"zwei Kontakte"},{"title":"Trinkpause","minutes":3},{"title":"Abschlussspiel","minutes":30}]'::jsonb,
      true, u_trainer);
   insert into custom_drills (club_id, title, category, minutes, description, created_by) values
     (our_club, 'Tor-Rondo 5 gegen 3', 'sonstiges', 15, 'Fünf Außen, drei in der Mitte. Nach 8 Pässen Abschluss aufs Minitor.', u_trainer);
@@ -372,7 +372,7 @@ declare
     'news','org_admins','parent_requests','partners','payment_orders','peer_ratings','player_club_history','players','points_ledger','ratings','redemptions',
     'sponsor_listings','sponsor_offers','subscriptions','sync_runs','team_members','team_staff','teams','trainer_ratings','voucher_codes','vouchers',
     'redemption_requests','push_subscriptions','ride_passengers','rides','event_responses','training_plans','events','custom_drills','player_notes',
-    'team_cash','fee_dues','team_fees','team_goals','mvp_votes','player_videos'];
+    'team_cash','fee_dues','team_fees','team_goals','mvp_votes','player_videos','nudges'];
   t text;
 begin
   -- Nur Tabellen, die es gibt

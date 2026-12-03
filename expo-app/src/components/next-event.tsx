@@ -14,7 +14,7 @@ export function NextEvents({ playerId, count = 1, title = 'Nächster Termin' }: 
   useEffect(() => {
     supabase.rpc('next_training_plan', { p_player: playerId }).then(({ data }) => setPlan((data as typeof plan) ?? null));
   }, [playerId]);
-  const next = ev.items.filter((e) => !e.cancelled && new Date(e.starts_at).getTime() > Date.now() - 2 * 3600 * 1000).slice(0, count);
+  const next = ev.items.filter((e) => !e.cancelled && new Date(e.ends_at ?? e.starts_at).getTime() > Date.now()).slice(0, count);
   if (!next.length && !plan) return null;
   return (
     <View style={{ gap: 10 }}>

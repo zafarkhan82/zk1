@@ -79,6 +79,8 @@ export default function Termin() {
     return data;
   };
   const isAdult = !players.some((p) => p.isMe && new Date().getFullYear() - p.birthYear < 18);
+  const kidSelf = players.some((p) => p.isMe && p.hasGuardian);
+  const myRide = d.rides.find((r) => r.passengers.some((x) => x.mine));
 
   return (
     <Screen>
@@ -99,6 +101,18 @@ export default function Termin() {
         {!!e.notes && <T size={14}>{e.notes}</T>}
       </Card>
 
+      {!!myRide && (
+        <Card style={{ gap: 4, borderColor: theme.primary, borderWidth: 1.5 }}>
+          <Label color="primary">🚗 Dein Treffpunkt</Label>
+          <T weight="800">
+            {myRide.from ?? 'Bei der Fahrgemeinschaft'}
+            {myRide.departs_at ? ` · ${timeDe(myRide.departs_at)} Uhr` : ''}
+          </T>
+          <T size={13} color="textSecondary">
+            Du fährst mit {myRide.driver}.
+          </T>
+        </Card>
+      )}
       {d.staff && (
         <Row style={{ gap: 8 }}>
           <Button title="Bearbeiten" variant="secondary" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/termin-neu', params: { id: e.id } })} />
@@ -172,6 +186,9 @@ export default function Termin() {
                   {[r.from ? `ab ${r.from}` : null, r.departs_at ? `${timeDe(r.departs_at)} Uhr` : null, r.note].filter(Boolean).join(' · ')}
                 </T>
                 {r.passengers.length > 0 && <T size={13}>Mit: {r.passengers.map((p) => p.nickname).join(', ')}</T>}
+                {kidSelf ? (
+                  <T size={12} color="textSecondary">Mitfahren regeln deine Eltern.</T>
+                ) : (
                 <Wrap>
                   {mine.map((p) => {
                     const inRide = r.passengers.some((x) => x.player_id === p.player_id);
@@ -181,16 +198,52 @@ export default function Termin() {
                         key={p.player_id}
                         label={inRide ? `${p.nickname} aussteigen` : `${p.nickname} fährt mit`}
                         selected={inRide}
-                        onPress={() => run(() => rpc('join_ride', { p_ride: r.id, p_player: p.player_id, p_join: !inRide }))}
+                        onPress={() =>
+                          inRide
+                            ? confirmAction('Aussteigen?', `${p.nickname} fährt dann nicht mehr mit ${r.driver}.`, () => run(() => rpc('join_ride', { p_ride: r.id, p_player: p.player_id, p_join: false })), 'Aussteigen')
+                            : run(() => rpc('join_ride', { p_ride: r.id, p_player: p.player_id, p_join: true }))
+                        }
                       />
                     );
                   })}
                   {r.mine && <Chip label="Fahrt absagen" onPress={() => run(() => rpc('cancel_ride', { p_ride: r.id }))} />}
                 </Wrap>
+                )}
               </View>
             );
           })}
           {isAdult && !e.cancelled_at && (offer ? <OfferRide eventId={e.id} startsAt={e.starts_at} onDone={() => (setOffer(false), load())} /> : <Button title="Ich kann fahren" variant="secondary" onPress={() => setOffer(true)} />)}
+        </Card>
+      )}
+      {(d.plan || (d.staff && e.kind === 'training')) && (
+        <Card style={{ gap: 8 }}>
+          <Label>📋 Trainingsplan</Label>
+          {d.plan ? (
+            <>
+              <T weight="700">{d.plan.title}</T>
+              {!!d.plan.focus && <T size={13} color="textSecondary">Schwerpunkt: {d.plan.focus}</T>}
+              {d.plan.items.map((it, i) => (
+                <Row key={i} style={{ gap: 8 }}>
+                  <T size={13} weight="800" color="primary">
+                    {i + 1}.
+                  </T>
+                  <T size={14} style={{ flex: 1 }}>
+                    {it.title}
+                    {it.note ? ` – ${it.note}` : ''}
+                  </T>
+                  {!!it.minutes && <T size={12} color="textSecondary">{it.minutes} Min.</T>}
+                </Row>
+              ))}
+              <T size={12} color="textSecondary">
+                Gesamt {d.plan.items.reduce((s, x) => s + (x.minutes ?? 0), 0)} Min.
+              </T>
+            </>
+          ) : (
+            <T size={13} color="textSecondary">Noch kein Plan.</T>
+          )}
+          {d.staff && (
+            <Button title={d.plan ? 'Plan bearbeiten' : 'Plan erstellen'} variant="secondary" onPress={() => router.push({ pathname: '/trainingsplan', params: { event: e.id, team: e.team_id } })} />
+          )}
         </Card>
       )}
       <Card style={{ gap: 10 }}>
@@ -239,37 +292,6 @@ export default function Termin() {
         {d.staff && isPast && <T size={11} color="textSecondary">✓/✕ = Anwesenheit eintragen.</T>}
       </Card>
 
-      {(d.plan || (d.staff && e.kind === 'training')) && (
-        <Card style={{ gap: 8 }}>
-          <Label>📋 Trainingsplan</Label>
-          {d.plan ? (
-            <>
-              <T weight="700">{d.plan.title}</T>
-              {!!d.plan.focus && <T size={13} color="textSecondary">Schwerpunkt: {d.plan.focus}</T>}
-              {d.plan.items.map((it, i) => (
-                <Row key={i} style={{ gap: 8 }}>
-                  <T size={13} weight="800" color="primary">
-                    {i + 1}.
-                  </T>
-                  <T size={14} style={{ flex: 1 }}>
-                    {it.title}
-                    {it.note ? ` – ${it.note}` : ''}
-                  </T>
-                  {!!it.minutes && <T size={12} color="textSecondary">{it.minutes} Min.</T>}
-                </Row>
-              ))}
-              <T size={12} color="textSecondary">
-                Gesamt {d.plan.items.reduce((s, x) => s + (x.minutes ?? 0), 0)} Min.
-              </T>
-            </>
-          ) : (
-            <T size={13} color="textSecondary">Noch kein Plan.</T>
-          )}
-          {d.staff && (
-            <Button title={d.plan ? 'Plan bearbeiten' : 'Plan erstellen'} variant="secondary" onPress={() => router.push({ pathname: '/trainingsplan', params: { event: e.id, team: e.team_id } })} />
-          )}
-        </Card>
-      )}
       {!!err && <T style={{ color: theme.danger }}>{err}</T>}
     </Screen>
   );

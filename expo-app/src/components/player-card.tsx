@@ -135,7 +135,7 @@ export function PlayerCard({ data, showQr = false, compact = false }: { data: Ca
   const tier = tierFor(data.overall);
   const t = TIER_STYLE[tier.id];
   const isGk = data.position === 'Tor';
-  const attrs = CATEGORIES.filter((c) => (isGk ? c.id !== 'kopf' : c.id !== 'torwart')).slice(0, 6);
+  const attrs = (isGk ? [...CATEGORIES.filter((c) => c.id === 'torwart'), ...CATEGORIES.filter((c) => c.id !== 'torwart' && c.id !== 'kopf')] : CATEGORIES.filter((c) => c.id !== 'torwart')).slice(0, 6);
 
   return (
     <View
@@ -198,7 +198,7 @@ export function MiniCard({ data, onPress, width = 132 }: { data: CardData; onPre
   const tier = tierFor(data.overall);
   const t = TIER_STYLE[tier.id];
   const isGk = data.position === 'Tor';
-  const attrs = CATEGORIES.filter((c) => (isGk ? c.id !== 'kopf' : c.id !== 'torwart')).slice(0, 6);
+  const attrs = (isGk ? [...CATEGORIES.filter((c) => c.id === 'torwart'), ...CATEGORIES.filter((c) => c.id !== 'torwart' && c.id !== 'kopf')] : CATEGORIES.filter((c) => c.id !== 'torwart')).slice(0, 6);
   return (
     <Pressable
       accessibilityRole="button"

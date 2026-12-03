@@ -22,7 +22,9 @@ export default function Training() {
   const [cat, setCat] = useState<Category | 'alle'>('alle');
   const all = exercisesFor(group);
   const list = all.filter((e) => cat === 'alle' || e.category === cat);
-  const cats = CATEGORIES.filter((c) => all.some((e) => e.category === c.id) && (c.id !== 'torwart' || state.profile?.position === 'Tor'));
+  const isGk = state.profile?.position === 'Tor';
+  // Torwart immer anbieten (auch Ersatztorhüter*innen) – für Torhüter*innen an erster Stelle
+  const cats = [...CATEGORIES].sort((a, b) => (isGk ? Number(b.id === 'torwart') - Number(a.id === 'torwart') : 0)).filter((c) => all.some((e) => e.category === c.id));
 
   return (
     <Screen

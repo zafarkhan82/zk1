@@ -58,7 +58,7 @@ export default function Punkte() {
   const [mine, setMine] = useState<Redemption[]>([]);
   const [requests, setRequests] = useState<RedemptionRequest[]>([]);
   const [cat, setCat] = useState<string | null>(null);
-  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [msg, setMsg] = useState<{ text: string; ok: boolean; voucher?: string } | null>(null);
 
   const load = useCallback(async () => {
     const [s, r, q] = await Promise.all([
@@ -89,10 +89,10 @@ export default function Punkte() {
       async () => {
         setMsg(null);
         const { data, error } = await supabase.rpc('redeem_voucher', { p_voucher: v.id, p_player: pid });
-        if (error) return setMsg({ text: errorText(error), ok: false });
+        if (error) return setMsg({ text: errorText(error), ok: false, voucher: v.id });
         const d = data as { pending?: boolean; check_code?: string; request_id?: string };
         if (d.pending && d.request_id) notify('redemption_request', d.request_id);
-        setMsg(d.pending ? { text: 'Anfrage geschickt! Sobald deine Eltern zustimmen, findest du den Gutschein hier.', ok: true } : { text: `Eingelöst! Zeig im Geschäft den Prüfcode ${d.check_code}.`, ok: true });
+        setMsg(d.pending ? { text: '✓ Anfrage geschickt! Sobald deine Eltern zustimmen, findest du den Gutschein unten.', ok: true, voucher: v.id } : { text: `✓ Eingelöst! Zeig im Geschäft den Prüfcode ${d.check_code}.`, ok: true, voucher: v.id });
         setTick((t) => t + 1);
       },
       askParents ? 'Anfragen' : 'Einlösen',
@@ -168,7 +168,7 @@ export default function Punkte() {
         </Row>
       </Card>
 
-      {msg && (
+      {msg && !msg.voucher && (
         <Card style={{ borderColor: msg.ok ? theme.success : theme.danger, borderWidth: 1.5 }}>
           <T weight="700" style={{ fontSize: msg.ok ? 18 : 14 }}>
             {msg.text}
@@ -247,12 +247,21 @@ export default function Punkte() {
                   </Num>
                 </Row>
                 {!!v.description && <T size={13}>{v.description}</T>}
+                {msg?.voucher === v.id && (
+                  <T size={14} weight="700" style={{ color: msg.ok ? theme.success : theme.danger }}>
+                    {msg.text}
+                  </T>
+                )}
+                {openReq.some((q) => q.title === v.title) ? (
+                  <Button title="⏳ Wartet auf deine Eltern" variant="secondary" disabled onPress={() => {}} />
+                ) : (
                 <Button
                   title={v.left === 0 ? 'Vergriffen' : can ? (askParents ? `Bei Eltern anfragen · ${v.points_cost} Punkte` : `Für ${v.points_cost} Punkte einlösen`) : `Noch ${v.points_cost - balance} Punkte`}
                   variant={can ? 'primary' : 'secondary'}
                   disabled={!can}
                   onPress={() => redeem(v)}
                 />
+                )}
               </Card>
             );
           })

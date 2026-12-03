@@ -80,7 +80,7 @@ export default function Termine() {
       )}
       {!!msg && <T size={13}>{msg}</T>}
 
-      {fees.length > 0 && (
+      {fees.length > 0 && !(state.profile?.isMe && state.profile.hasGuardian) && (
         <Card style={{ gap: 8, borderColor: theme.gold, borderWidth: 1 }}>
           <Label color="gold">Offene Beiträge</Label>
           {fees.map((f) => (

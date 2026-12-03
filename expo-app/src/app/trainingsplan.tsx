@@ -26,6 +26,7 @@ const TEMPLATES: { title: string; items: Item[] }[] = [
   { title: 'Aufwärmen', items: [{ title: 'Aufwärmen mit Ball', minutes: 10 }] },
   { title: 'Abschlussspiel', items: [{ title: 'Abschlussspiel', minutes: 20 }] },
   { title: 'Trinkpause', items: [{ title: 'Trinkpause', minutes: 3 }] },
+  { title: 'Torwart-Block', items: [{ exercise_id: 'torwart-fangen', title: 'Torwart-Block: Bälle fangen', minutes: 15, note: 'parallel für die Torhüter' }] },
 ];
 
 /** Trainingsplan mit Übungsbibliothek (Go4Pro-Übungen + eigene Übungen des Vereins) */

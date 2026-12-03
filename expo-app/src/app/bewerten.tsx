@@ -197,7 +197,7 @@ function EncounterCard({
           {!enc.team_goal && (enc.team_missing?.length ?? 0) > 0 && (
             <Row style={{ gap: 8, flexWrap: 'wrap' }}>
               <T size={12} color="textSecondary" style={{ flex: 1 }}>
-                Es fehlen noch: {enc.team_missing!.join(', ')}
+                {raterPlayer ? `Es fehlen noch ${enc.team_missing!.length} aus deinem Team.` : `Es fehlen noch: ${enc.team_missing!.join(', ')}`}
               </T>
               {!!raterPlayer && <NudgeButton enc={enc} playerId={raterPlayer} />}
             </Row>
