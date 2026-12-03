@@ -52,6 +52,8 @@ export default function Vergleich() {
     );
   };
   const cats = CATEGORIES.filter((c) => d.me.attributes[c.id] != null || d.other.attributes[c.id] != null);
+  const lead = cats.filter((c) => (d.me.attributes[c.id] ?? 35) > (d.other.attributes[c.id] ?? 35)).length;
+  const behind = cats.filter((c) => (d.other.attributes[c.id] ?? 35) > (d.me.attributes[c.id] ?? 35));
   return (
     <Screen>
       <H size={36}>Vergleich</H>
@@ -59,6 +61,14 @@ export default function Vergleich() {
         <Head s={d.me} />
         <Text style={{ alignSelf: 'center', color: theme.textSecondary, fontFamily: Font.display, fontSize: 22 }}>VS</Text>
         <Head s={d.other} />
+      </Card>
+      <Card style={{ gap: 4 }}>
+        <T weight="800">Du führst in {lead} von {cats.length} Werten.</T>
+        {behind.length > 0 && (
+          <T size={13} color="textSecondary">
+            {d.other.nickname} ist dir voraus bei {behind.map((c) => c.label).join(', ')} – da kannst du aufholen! 💪
+          </T>
+        )}
       </Card>
       <Card style={{ gap: 12 }}>
         <Label>Werte</Label>

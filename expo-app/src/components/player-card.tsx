@@ -269,7 +269,7 @@ export function TierLadder({ overall }: { overall: number }) {
                 <CardBackground tier={tr.id} />
               </View>
               <Text numberOfLines={1} style={{ fontFamily: active ? Font.black : Font.semibold, fontSize: 10, color: active ? theme.text : theme.textSecondary }}>
-                {tr.id === 'platin' ? 'Platin' : tr.id === 'diamant' ? 'Diamond' : tr.label}
+                {tr.label}
               </Text>
               <Text style={{ fontFamily: Font.medium, fontSize: 9, color: theme.textSecondary }}>
                 {tr.min}–{tr.max}

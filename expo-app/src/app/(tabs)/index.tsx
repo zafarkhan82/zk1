@@ -219,7 +219,7 @@ export default function Heute() {
       <Columns
         left={
           <>
-            {rating && <WeakTips attributes={rating.attributes as Record<string, number>} group={group} isGk={profile.position === 'Tor'} />}
+            {rating && <WeakTips attributes={rating.attributes as Record<string, number>} group={group} isGk={profile.position === 'Tor'} goldIds={state.logs.filter((l) => l.level === 'gold' && l.achieved).map((l) => l.exerciseId)} />}
             <TrainingStatusCard state={state} mission={{ id: mission.id, title: mission.title, level: missionLevel, target: missionTarget }} />
           </>
         }

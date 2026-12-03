@@ -97,7 +97,7 @@ export default function Challenges() {
                 ✔ Eingelöst
               </T>
             ) : done ? (
-              <Button title={`🎁 ${c.xp} Punkte einlösen`} onPress={() => collect(c.id, c.xp)} />
+              <Button title={`🎁 ${c.xp} XP abholen`} onPress={() => collect(c.id, c.xp)} />
             ) : (
               <T size={14} color="textSecondary">
                 {p} / {c.target} · noch {rest} {c.id === 'minuten' ? 'Minuten' : rest === 1 ? 'Schritt' : 'Schritte'}
@@ -123,16 +123,15 @@ export default function Challenges() {
       <SectionTitle>Ranglisten</SectionTitle>
       {!rankingAge ? (
         <Card style={{ backgroundColor: theme.primarySoft, borderColor: theme.primarySoft }}>
-          <T weight="700">Ranglisten gibt es ab der C-Jugend</T>
+          <T weight="700">Wichtiger als jeder Platz: dein eigener Fortschritt</T>
           <T size={14}>
-            Bis dahin zählt dein eigener Fortschritt: Schlag deine Bestwerte und sammle Abzeichen. So macht es auch der DFB im
-            Kinderfußball – ohne Tabellen.
+            Schlag deine Bestwerte und sammle Abzeichen. Außerhalb deines Teams zeigen wir bis zur C-Jugend nur Anfangsbuchstaben.
           </T>
         </Card>
       ) : (
         <>
           <Card style={{ backgroundColor: theme.primarySoft, borderColor: theme.primarySoft }}>
-            <T weight="700">Deine Ranglisten-Punkte: {ranked}</T>
+            <T weight="700">Deine Ranglisten-XP: {ranked}</T>
             <T size={14}>Es zählen nur Leistungen, die dein Trainer freigegeben hat. So ist es fair für alle.</T>
           </Card>
           {TIERS.map((t) => (

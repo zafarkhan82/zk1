@@ -10,7 +10,7 @@ export function RankLine({ row, showClub }: { row: RankRow; showClub: boolean })
   const medal = row.rank === 1 ? theme.gold : row.rank === 2 ? theme.silber : row.rank === 3 ? theme.bronze : null;
   return (
     <View
-      accessibilityLabel={`Platz ${row.rank}: ${row.nickname}, ${row.points} Punkte`}
+      accessibilityLabel={`Platz ${row.rank}: ${row.nickname}, ${row.points} XP`}
       style={{
         flexDirection: 'row',
         alignItems: 'center',

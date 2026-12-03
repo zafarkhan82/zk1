@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { InviteBox } from '@/components/invite-form';
 import { AvatarPicker } from '@/components/avatar';
+import { SafetyCard } from '@/components/safety-card';
 import { FamilyNotes } from '@/components/family-notes';
 import { HighlightVideos } from '@/components/videos';
 import { PushCard } from '@/components/push-card';
@@ -26,6 +27,7 @@ export default function Ich() {
   const theme = useTheme();
   const [error, setError] = useState('');
   const profile = state.profile!;
+  const kidAccount = profile.isMe && new Date().getFullYear() - profile.birthYear < 18;
   const rating = usePlayerRating(profile.id, state.logs.length);
   const { scope, hasAny } = useAdminScope();
   const xp = totalXp(state);
@@ -138,12 +140,13 @@ export default function Ich() {
       </Row>
 
       <FamilyNotes playerId={profile.id} />
+      {kidAccount && <SafetyCard kid={new Date().getFullYear() - profile.birthYear < 12} />}
       <HighlightVideos playerId={profile.id} />
       <PushCard />
       <LinkRow label="Meine Bewertungen" hint="wer mich wie bewertet hat" onPress={() => router.push('/bewertungen')} highlight />
       <LinkRow label="Punkte & Gutscheine" hint="fürs Bewerten" onPress={() => router.push('/punkte')} />
       <LinkRow label="Meine Seite" hint="ab 300 Punkten" onPress={() => router.push('/seite')} />
-      <LinkRow label="Sponsoring-Börse" onPress={() => router.push('/sponsoring')} />
+      {!kidAccount && <LinkRow label="Sponsoring-Börse" onPress={() => router.push('/sponsoring')} />}
       <LinkRow label="Verlauf" hint={`${state.logs.length + state.diary.length} Einträge`} onPress={() => router.push('/verlauf')} />
       <LinkRow label="Rangliste" hint="Team bis Deutschland" onPress={() => router.push('/rangliste')} />
       <LinkRow label="Tagebuch" hint={`${state.diary.length} Einträge`} onPress={() => router.push('/tagebuch')} />
@@ -236,14 +239,14 @@ export default function Ich() {
           </T>
         )}
         <T size={12} color="textSecondary">
-          {confirmedXp(state)} Ranglisten-Punkte · Spieler-Code {profile.code}
+          {confirmedXp(state)} Ranglisten-XP · Spieler-Code {profile.code}
         </T>
       </Card>
       {appMode !== 'spieler' && !profile.isMe && (
         <LinkRow label={players.length > 1 ? `Kinder (${players.length}) · weiteres anlegen` : 'Weiteres Kind anlegen'} onPress={() => router.push({ pathname: '/onboarding', params: { rolle: 'eltern' } })} />
       )}
       <LinkRow label="Rolle ändern" hint={appMode === 'spieler' ? 'Spieler*in' : appMode === 'trainer' ? 'Trainer*in' : appMode === 'admin' ? 'Admin' : 'Elternteil'} onPress={() => router.push('/rolle')} />
-      <LinkRow label="Trainer-Bereich" hint={isStaff ? 'Freigaben & Teams' : undefined} onPress={() => router.push('/trainer')} />
+      {!kidAccount && <LinkRow label="Trainer-Bereich" hint={isStaff ? 'Freigaben & Teams' : undefined} onPress={() => router.push('/trainer')} />}
       {hasAny && (
         <LinkRow
           label="Verwaltung"
@@ -255,7 +258,7 @@ export default function Ich() {
       {isAdmin && <LinkRow label="Admin-Bereich" hint="Zahlungen, Lizenzen, Werbung" onPress={() => router.push('/admin')} />}
       <Card>
         <T size={13} color="textSecondary">
-          Angemeldet als {session?.user.email}. Einträge werden nie gelöscht. Auf Wunsch anonymisieren wir ein Profil vollständig (DSGVO).
+          Angemeldet als {session?.user.email}.{kidAccount ? '' : ' Einträge werden nie gelöscht. Auf Wunsch anonymisieren wir ein Profil vollständig (DSGVO).'}
         </T>
         <Button title="Abmelden" variant="danger" onPress={() => signOut()} />
       </Card>

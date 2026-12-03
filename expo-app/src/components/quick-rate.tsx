@@ -22,11 +22,14 @@ export function QuickRate({ enc, raterPlayer, onRated }: { enc: InboxEncounter; 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const x = useRef(new Animated.Value(0)).current;
+  // Taps direkt nach dem Kartenwechsel ignorieren (sonst landet ein Doppeltipp bei der nächsten Person)
+  const shownAt = useRef(0);
 
   useEffect(() => {
     setPraise(null);
     setErr('');
     if (!t) return;
+    shownAt.current = Date.now();
     x.setValue(40);
     Animated.spring(x, { toValue: 0, useNativeDriver: true, friction: 8 }).start();
     feedbackOptions(t.player_id).then((o) => setPhrases(o.lob.slice(0, 4)));
@@ -43,8 +46,10 @@ export function QuickRate({ enc, raterPlayer, onRated }: { enc: InboxEncounter; 
     );
   }
 
-  const faces = t.kid ? FACES.filter((f) => f.v >= 3) : FACES;
+  const faces = FACES;
   const rate = async (v: number) => {
+    if (Date.now() - shownAt.current < 450 || busy) return;
+    if (t.kid && v < 3) return;
     setBusy(true);
     setErr('');
     try {
@@ -74,7 +79,7 @@ export function QuickRate({ enc, raterPlayer, onRated }: { enc: InboxEncounter; 
       <View style={{ alignItems: 'center', gap: 6 }}>
         <Avatar uri={t.avatar} name={t.nickname} size={88} ring={theme.primary} />
         <Text style={{ color: theme.text, fontFamily: Font.display, fontSize: 32 }}>
-          {t.jersey ? `${t.jersey} · ` : ''}
+          {t.jersey ? `#${t.jersey} ` : ''}
           {t.nickname}
         </Text>
         <T size={12} color="textSecondary">
@@ -102,27 +107,28 @@ export function QuickRate({ enc, raterPlayer, onRated }: { enc: InboxEncounter; 
             key={f.v}
             accessibilityRole="button"
             accessibilityLabel={`${f.v} von 6: ${f.label}`}
-            disabled={busy}
+            accessibilityState={{ disabled: busy || (!!t.kid && f.v < 3) }}
+            disabled={busy || (!!t.kid && f.v < 3)}
             onPress={() => rate(f.v)}
             style={({ pressed }) => ({
               flex: 1,
-              aspectRatio: 0.85,
+              minHeight: 64,
               borderRadius: 16,
               alignItems: 'center',
               justifyContent: 'center',
               gap: 2,
               backgroundColor: pressed ? theme.primarySoft : theme.backgroundSelected,
               transform: [{ scale: pressed ? 0.94 : 1 }],
-              opacity: busy ? 0.5 : 1,
+              opacity: t.kid && f.v < 3 ? 0.2 : busy ? 0.5 : 1,
             })}>
-            <Text style={{ fontSize: 30 }}>{f.emoji}</Text>
+            <Text style={{ fontSize: 28 }}>{t.kid && f.v < 3 ? '🛡️' : f.emoji}</Text>
             <Text style={{ color: theme.textSecondary, fontFamily: Font.black, fontSize: 12 }}>{f.v}</Text>
           </Pressable>
         ))}
       </View>
       {t.kid && (
         <T size={11} color="textSecondary" style={{ textAlign: 'center' }}>
-          🛡️ {t.nickname} ist unter 12 – hier gibt es nur freundliche Bewertungen.
+          🛡️ {t.nickname} ist unter 12 – hier gibt es nur freundliche Bewertungen (ab 3).
         </T>
       )}
       {!!err && <T size={12} style={{ color: theme.danger }}>{err}</T>}
@@ -134,7 +140,7 @@ export function QuickRate({ enc, raterPlayer, onRated }: { enc: InboxEncounter; 
 export function MvpVote({ enc, raterPlayer, myVote, onVoted }: {
   enc: InboxEncounter;
   raterPlayer: string | null;
-  myVote: { candidate: string; result: { votes: number; leaders: { player_id: string; nickname: string; votes: number }[] } } | null;
+  myVote: { candidate: string; result: { votes: number; revealed: boolean; winners: { player_id: string; nickname: string }[] } } | null;
   onVoted: () => void;
 }) {
   const theme = useTheme();
@@ -170,11 +176,16 @@ export function MvpVote({ enc, raterPlayer, myVote, onVoted }: {
           );
         })}
       </View>
-      {myVote && myVote.result.leaders.length > 0 && (
-        <T size={12} color="textSecondary">
-          Vorne: {myVote.result.leaders.map((l) => `${l.nickname} (${l.votes})`).join(', ')} · {myVote.result.votes} Stimmen
-        </T>
-      )}
+      {myVote &&
+        (myVote.result.revealed && myVote.result.winners.length > 0 ? (
+          <T size={14} weight="800" color="gold">
+            🏆 Gewählt: {myVote.result.winners.map((w) => w.nickname).join(' & ')}! Jede*r war heute wichtig fürs Team.
+          </T>
+        ) : (
+          <T size={12} color="textSecondary">
+            Danke für deine Stimme! {myVote.result.votes === 1 ? '1 Stimme' : `${myVote.result.votes} Stimmen`} bisher – das Ergebnis gibt's morgen. 🤫
+          </T>
+        ))}
       {!!err && <T size={12} style={{ color: theme.danger }}>{err}</T>}
     </View>
   );

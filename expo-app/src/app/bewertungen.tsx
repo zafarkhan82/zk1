@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { SafetyCard } from '@/components/safety-card';
 import { Stars } from '@/components/stars';
 import { Button, Card, Chip, EmptyState, H, Label, Num, Progress, Row, Screen, T, Wrap } from '@/components/ui';
 import { Font } from '@/constants/theme';
@@ -41,6 +42,7 @@ export default function Bewertungen() {
   const s = rec.summary;
   const me = players.find((p) => p.id === playerId);
   const kid = !!me && new Date().getFullYear() - me.birthYear < 12;
+  const [retracted, setRetracted] = useState<string[]>([]);
   const [fb, setFb] = useState<Record<string, { praise: string | null; tip: string | null }>>({});
   useEffect(() => {
     if (!playerId) return;
@@ -73,8 +75,9 @@ export default function Bewertungen() {
         <ActivityIndicator color={theme.primary} style={{ marginTop: 30 }} />
       ) : tab === 'erhalten' ? (
         <>
-          {s && s.count > 0 && <SummaryCard s={s} />}
+          {s && s.count > 0 && <SummaryCard s={s} kid={kid} />}
           <SafetyCard kid={kid} />
+          <TipSummary fb={fb} />
           {rec.items.length === 0 ? (
             <EmptyState
               emoji="⭐"
@@ -105,6 +108,20 @@ export default function Bewertungen() {
               <T size={12} weight="700">
                 {stars(g.avg)}
               </T>
+              {g.can_retract && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={async () => {
+                    const { error } = await supabase.rpc('retract_rating', { p_rating: g.id });
+                    if (!error) rec.reload();
+                    setRetracted((x) => [...x, g.id]);
+                  }}
+                  style={{ minHeight: 32, justifyContent: 'center' }}>
+                  <T size={12} weight="700" color="primary">
+                    {retracted.includes(g.id) ? 'zurückgezogen ✓' : '↩︎ Zurückziehen'}
+                  </T>
+                </Pressable>
+              )}
             </View>
           </Card>
         ))
@@ -113,7 +130,7 @@ export default function Bewertungen() {
   );
 }
 
-function SummaryCard({ s }: { s: NonNullable<ReturnType<typeof useReceivedRatings>['summary']> }) {
+function SummaryCard({ s, kid }: { s: NonNullable<ReturnType<typeof useReceivedRatings>['summary']>; kid: boolean }) {
   const theme = useTheme();
   return (
     <Card style={{ gap: 14 }}>
@@ -159,22 +176,35 @@ function SummaryCard({ s }: { s: NonNullable<ReturnType<typeof useReceivedRating
           </View>
         ))}
       </View>
-      <T size={11} color="textSecondary">
-        Bewertungen zählen 30 % deiner Gesamtwertung – Trainer*innen doppelt.
-      </T>
+      {!kid && (
+        <T size={11} color="textSecondary">
+          Bewertungen zählen 30 % deiner Gesamtwertung – Trainer*innen doppelt.
+        </T>
+      )}
     </Card>
   );
 }
 
+const REASONS: { id: string; label: string }[] = [
+  { id: 'gemein', label: '😠 Gemein gemeint' },
+  { id: 'ohne_grund', label: '🤔 Zu schlecht ohne Grund' },
+  { id: 'nicht_dabei', label: '🚫 War gar nicht dabei' },
+  { id: 'sonstiges', label: '💬 Etwas anderes' },
+];
+
 function RatingItem({ it, canReport, onReported, fb, kid }: { it: ReceivedItem; canReport: boolean; onReported: () => void; fb?: { praise: string | null; tip: string | null }; kid: boolean }) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [reason, setReason] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
   const report = async () => {
-    const { error } = await supabase.rpc('report_rating', { p_rating: it.id });
-    setMsg(error ? errorText(error) : 'Gemeldet. Die Trainer*innen schauen sich das an.');
+    const { error } = await supabase.rpc('report_rating', { p_rating: it.id, p_reason: reason ?? 'sonstiges' });
+    setReporting(false);
+    setMsg(error ? errorText(error) : '');
     onReported();
   };
+  const who = it.role === 'trainer' ? '🧢 Trainer*in' : it.role === 'gegner' ? '⚽ Gegner' : '👕 Aus deinem Team';
   return (
     <Card style={{ gap: 10, paddingVertical: 14 }} onPress={() => setOpen((o) => !o)}>
       <Row style={{ gap: 12 }}>
@@ -183,8 +213,9 @@ function RatingItem({ it, canReport, onReported, fb, kid }: { it: ReceivedItem; 
           <T weight="800" numberOfLines={1}>
             {it.rater ?? ROLE[it.role]}
           </T>
-          <T size={12} color="textSecondary" numberOfLines={1}>
-            {ROLE[it.role]}{it.via_parent ? ' (über Elternkonto)' : ''} · {KIND[it.encounter.kind].emoji} {it.encounter.title} · {timeAgo(it.at)}
+          <T size={12} color="textSecondary" numberOfLines={2}>
+            {who}
+            {it.via_parent ? ' · Konto der Eltern' : ''} · {it.encounter.title} · {timeAgo(it.at)}
           </T>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
@@ -199,62 +230,78 @@ function RatingItem({ it, canReport, onReported, fb, kid }: { it: ReceivedItem; 
         </View>
       </Row>
       {!!fb?.praise && <T size={14}>👏 {fb.praise}</T>}
-      {!!fb?.tip && <T size={14}>💡 {fb.tip}</T>}
       {open && (
         <View style={{ gap: 6 }}>
           {CATEGORY_ORDER.filter((c) => it.scores[c] != null).map((c) => (
             <Row key={c} style={{ justifyContent: 'space-between' }}>
               <T size={13}>{CATEGORY[c].label}</T>
-              <Stars value={it.scores[c]} size={14} />
+              {kid && (it.scores[c] ?? 0) < 3 ? <T size={13}>💪 Da geht noch was</T> : <Stars value={it.scores[c]} size={14} />}
             </Row>
           ))}
-          {canReport &&
-            (it.reported ? (
-              <T size={12} color="textSecondary">
-                Gemeldet – wird geprüft.
-              </T>
-            ) : (
-              <Pressable accessibilityRole="button" onPress={report} hitSlop={6} style={{ alignSelf: 'flex-start', marginTop: 4 }}>
-                <T size={12} weight="700" color="textSecondary">
-                  Unfair? Melden
-                </T>
-              </Pressable>
-            ))}
-          {!!msg && <T size={12}>{msg}</T>}
+          {!!fb?.tip && <T size={14}>💡 {fb.tip}</T>}
         </View>
       )}
-      {!open && (
-        <Label style={{ fontSize: 11 }}>
-          Details antippen
-        </Label>
-      )}
+      {canReport &&
+        (it.reported ? (
+          <T size={12} color="textSecondary">
+            🛡️ Gemeldet – deine Trainerin/dein Trainer schaut es sich an. {it.rater ?? 'Die Person'} erfährt nicht, dass du gemeldet hast.
+          </T>
+        ) : reporting ? (
+          <View style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: theme.background }}>
+            <T weight="800">Findest du diese Bewertung unfair? 😟</T>
+            <Wrap>
+              {REASONS.map((r) => (
+                <Chip key={r.id} label={r.label} selected={reason === r.id} onPress={() => setReason(r.id)} />
+              ))}
+            </Wrap>
+            <T size={12} color="textSecondary">
+              {it.rater ?? 'Die Person'} erfährt nicht, dass du sie gemeldet hast. Deine Trainerin/dein Trainer entscheidet, ob die Bewertung ausgeblendet wird.
+            </T>
+            <Row style={{ gap: 8 }}>
+              <Button title="Ja, melden" disabled={!reason} onPress={report} style={{ flex: 1 }} />
+              <Button title="Nein, zurück" variant="secondary" onPress={() => setReporting(false)} style={{ flex: 1 }} />
+            </Row>
+          </View>
+        ) : (
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Label style={{ fontSize: 11 }}>{open ? 'Weniger anzeigen' : 'Details antippen'}</Label>
+            <Pressable accessibilityRole="button" accessibilityLabel="Bewertung melden" onPress={() => setReporting(true)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
+              <T size={13} weight="700" color="textSecondary">
+                🚩 Unfair?
+              </T>
+            </Pressable>
+          </Row>
+        ))}
+      {!!msg && <T size={12} style={{ color: theme.danger }}>{msg}</T>}
     </Card>
   );
 }
 
-/** Sichtbarer Schutz gegen Mobbing */
-function SafetyCard({ kid }: { kid: boolean }) {
-  const theme = useTheme();
-  const [open, setOpen] = useState(false);
+/** Gleiche Tipps zusammenfassen statt sie in jeder Bewertung zu wiederholen */
+function TipSummary({ fb }: { fb: Record<string, { praise: string | null; tip: string | null }> }) {
+  const tips = new Map<string, number>();
+  const praise = new Map<string, number>();
+  Object.values(fb).forEach((x) => {
+    if (x.tip) tips.set(x.tip, (tips.get(x.tip) ?? 0) + 1);
+    if (x.praise) praise.set(x.praise, (praise.get(x.praise) ?? 0) + 1);
+  });
+  const topP = [...praise.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const topT = [...tips.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2);
+  if (!topP.length && !topT.length) return null;
   return (
-    <Card style={{ gap: 6, borderColor: theme.success, borderWidth: 1 }} onPress={() => setOpen((o) => !o)}>
-      <T weight="800">🛡️ Fair-Play-Schutz ist aktiv</T>
-      {open ? (
-        <>
-          <T size={13}>• Bewerten dürfen nur Leute, die bei der Begegnung dabei waren – höchstens 7 Tage lang.</T>
-          <T size={13}>• Ausreißer (viel schlechter oder besser als alle anderen) zählen nur halb.</T>
-          <T size={13}>• Unfair? Tipp eine Bewertung an und melde sie – deine Trainerin/dein Trainer kann sie ausblenden.</T>
-          <T size={13}>• Trainer*innen sehen, wenn jemand auffällig oft schlecht bewertet wird oder bewertet.</T>
-          {kid && <T size={13}>• Unter 12 gibt es nur freundliche Sätze und keine harten Bewertungen beim Schnell-Bewerten.</T>}
-          <T size={13} weight="700">
-            Wenn dich etwas belastet: Sprich mit deinen Eltern oder deinem Trainer. Oder ruf kostenlos die Nummer gegen Kummer an: 116 111.
-          </T>
-        </>
-      ) : (
-        <T size={12} color="textSecondary">
-          Antippen: So schützen wir dich vor unfairen Bewertungen.
+    <Card style={{ gap: 6 }}>
+      <Label color="primary">Das sagen die anderen über dich</Label>
+      {topP.map(([t, n]) => (
+        <T key={t} size={14}>
+          👏 {t} {n > 1 ? <T size={12} color="textSecondary">({n}×)</T> : null}
         </T>
-      )}
+      ))}
+      {topT.map(([t, n]) => (
+        <T key={t} size={14}>
+          💡 {t} {n > 1 ? <T size={12} color="textSecondary">({n}×)</T> : null}
+        </T>
+      ))}
     </Card>
   );
 }
+

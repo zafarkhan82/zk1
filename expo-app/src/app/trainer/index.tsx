@@ -153,7 +153,7 @@ function ClubCard({ clubId, rows, onChanged }: { clubId: string; rows: StaffRow[
 }
 
 export default function TrainerHub() {
-  const { staff, refreshStaff, isStaff } = useStore();
+  const { staff, refreshStaff, isStaff, players } = useStore();
   const theme = useTheme();
   const levelColors = useLevelColors();
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -231,6 +231,12 @@ export default function TrainerHub() {
   const clubs = Array.from(new Set(staff.map((s) => s.clubId)));
   const allSelected = reviews.length > 0 && reviews.every((r) => selected[r.entry_id]);
 
+  if (players.some((p) => p.isMe && new Date().getFullYear() - p.birthYear < 18) && !isStaff)
+    return (
+      <Screen bottomBar={false} topInset={false}>
+        <EmptyState emoji="🧢" title="Nur für Trainer*innen" text="Der Trainer-Bereich ist für Erwachsene. Du findest alles für dich unter Heute, Team und Ich." />
+      </Screen>
+    );
   return (
     <Screen bottomBar={false} topInset={false}>
       {!!msg && (

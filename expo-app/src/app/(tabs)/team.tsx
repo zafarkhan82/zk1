@@ -153,11 +153,9 @@ export default function Team() {
           <Row style={{ justifyContent: 'space-between' }}>
             <Label>Kader · {roster.length} Spieler*innen</Label>
             <T size={11} color="textSecondary">Tipp jemanden an, um dich zu vergleichen.</T>
-            <T size={12} color="textSecondary">
-              Rating · Punkte
-            </T>
+
           </Row>
-          {roster.map((p, i) => (
+          {[...roster].sort((a, b) => (a.jerseyNumber ?? 99) - (b.jerseyNumber ?? 99)).map((p, i) => (
             <Pressable
               key={p.playerId}
               accessibilityRole="button"
@@ -193,6 +191,7 @@ export default function Team() {
                   {p.position ?? 'Position offen'} · {p.entries} Übungen
                 </T>
               </View>
+              {p.isMine ? (
               <View style={{ alignItems: 'flex-end' }}>
                 <View
                   style={{
@@ -207,9 +206,12 @@ export default function Team() {
                   <Text style={{ fontFamily: Font.number, fontSize: 20, color: TIER_STYLE[tierFor(p.rating).id].chipText }}>{p.rating}</Text>
                 </View>
                 <T size={11} color="textSecondary">
-                  {p.points.toLocaleString('de-DE')} Pkt.
+                  {p.points.toLocaleString('de-DE')} XP
                 </T>
               </View>
+              ) : (
+                <Text style={{ color: theme.primary, fontFamily: Font.bold, fontSize: 12 }}>Vergleichen ›</Text>
+              )}
             </Pressable>
           ))}
         </Card>

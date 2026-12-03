@@ -94,7 +94,11 @@ export default function Termine() {
                   {f.due_on ? ` · fällig ${new Date(f.due_on + 'T12:00:00').toLocaleDateString('de-DE')}` : ''}
                 </T>
               </View>
-              {f.parent_says_paid ? (
+              {state.profile?.isMe && state.profile.hasGuardian ? (
+                <T size={12} color="textSecondary">
+                  {f.parent_says_paid ? 'Eltern: überwiesen ✓' : 'Eltern kümmern sich'}
+                </T>
+              ) : f.parent_says_paid ? (
                 <T size={12} color="textSecondary">
                   gemeldet ✓
                 </T>

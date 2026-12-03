@@ -19,6 +19,7 @@ interface Badges {
 export function BadgeRow({ playerId, refreshKey }: { playerId: string; refreshKey?: unknown }) {
   const theme = useTheme();
   const [b, setB] = useState<Badges | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const flame = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     supabase.rpc('player_badges', { p_player: playerId }).then(({ data }) => setB((data as Badges) ?? null));
@@ -35,32 +36,38 @@ export function BadgeRow({ playerId, refreshKey }: { playerId: string; refreshKe
     return () => loop.stop();
   }, [b, flame]);
   if (!b || (!b.mvp && !b.fair_week && b.streak < 2)) return null;
-  const Chip = ({ children, tone }: { children: React.ReactNode; tone: string }) => (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: tone + '22', borderWidth: 1, borderColor: tone }}>
+  const Chip = ({ children, tone, text }: { children: React.ReactNode; tone: string; text: string }) => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => setInfo(info === text ? null : text)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, minHeight: 36, borderRadius: 999, backgroundColor: tone + '22', borderWidth: 1, borderColor: tone }}>
       {children}
-    </View>
+    </Pressable>
   );
   return (
+    <View style={{ gap: 6 }}>
     <Row style={{ gap: 6, flexWrap: 'wrap' }}>
       {b.streak >= 2 && (
-        <Chip tone="#FF8A3D">
+        <Chip tone="#FF8A3D" text={`🔥 Du hast ${b.streak}-mal hintereinander nach Training oder Spiel bewertet. Bewerte beim nächsten Mal wieder, dann wächst deine Flamme!`}>
           <Animated.Text style={{ fontSize: 16, transform: [{ scale: flame }] }}>🔥</Animated.Text>
-          <Text style={{ color: theme.text, fontFamily: Font.black, fontSize: 12 }}>{b.streak}er-Serie</Text>
+          <Text style={{ color: theme.text, fontFamily: Font.black, fontSize: 12 }}>{b.streak}× in Folge bewertet</Text>
         </Chip>
       )}
       {b.mvp > 0 && (
-        <Chip tone={theme.gold}>
+        <Chip tone={theme.gold} text={`🏅 Dein Team hat dich ${b.mvp === 1 ? 'einmal' : `${b.mvp}-mal`} zur besten Spielerin/zum besten Spieler gewählt${b.last_mvp ? ` – zuletzt bei „${b.last_mvp}“` : ''}. 🎉`}>
           <Text style={{ fontSize: 15 }}>🏅</Text>
           <Text style={{ color: theme.text, fontFamily: Font.black, fontSize: 12 }}>Spieler*in des Spiels{b.mvp > 1 ? ` ×${b.mvp}` : ''}</Text>
         </Chip>
       )}
       {b.fair_week && (
-        <Chip tone={theme.success}>
+        <Chip tone={theme.success} text="🤝 Du hattest diese Woche die besten Fair-Play-Bewertungen in deinem Team. Super fair!">
           <Text style={{ fontSize: 15 }}>🤝</Text>
           <Text style={{ color: theme.text, fontFamily: Font.black, fontSize: 12 }}>Fairste*r der Woche</Text>
         </Chip>
       )}
     </Row>
+      {!!info && <T size={13}>{info}</T>}
+    </View>
   );
 }
 

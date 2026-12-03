@@ -233,7 +233,7 @@ export function TeamWeekCard({ data }: { data: TeamWeek | null }) {
   const items = [
     { key: 'climber', label: 'Aufsteiger*in', hero: data.climber, fmt: (v: number) => `▲ ${v} Rating`, color: theme.success },
     { key: 'busiest', label: 'Fleißigste*r', hero: data.busiest, fmt: (v: number) => `${v} Übungen`, color: theme.primary },
-    { key: 'best', label: 'Punktbeste*r', hero: data.best, fmt: (v: number) => `${v} Punkte`, color: theme.gold },
+    { key: 'best', label: 'Punktbeste*r', hero: data.best, fmt: (v: number) => `${v} XP`, color: theme.gold },
   ];
   return (
     <Card style={{ gap: 10 }}>
@@ -520,7 +520,7 @@ export function StatsCard({ state, history }: { state: AppState; history: { at: 
         <Chip label="6 Monate" selected={range === 'monate'} onPress={() => setRange('monate')} />
       </Row>
       <Row style={{ gap: 8 }}>
-        <MiniKpi value={total('xp')} label="Punkte" />
+        <MiniKpi value={total('xp')} label="XP" />
         <MiniKpi value={total('entries')} label="Übungen" />
         <MiniKpi value={total('confirmed')} label="bestätigt" />
         <MiniKpi value={total('minutes')} label="Minuten" />

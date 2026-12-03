@@ -52,6 +52,7 @@ export interface InboxEncounter {
   team_total?: number;
   team_rated?: number;
   team_goal?: boolean;
+  team_missing?: string[];
 }
 
 export interface ReceivedItem {
@@ -179,6 +180,8 @@ export function useReceivedRatings(playerId: string | undefined, onNew?: () => v
 }
 
 export interface GivenItem {
+  id: string;
+  can_retract?: boolean;
   at: string;
   role: RaterRole;
   avg: number;
@@ -263,10 +266,10 @@ export async function feedbackOptions(ratedId: string) {
 
 /** Schnell-Bewerten: Gesichter 1–6. Unter 12 nur die freundlichen (3–6). */
 export const FACES = [
-  { v: 1, emoji: '😞', label: 'gar nicht gut' },
-  { v: 2, emoji: '😕', label: 'nicht so gut' },
+  { v: 1, emoji: '😕', label: 'schwach' },
+  { v: 2, emoji: '😐', label: 'geht so' },
   { v: 3, emoji: '🙂', label: 'okay' },
   { v: 4, emoji: '😀', label: 'gut' },
   { v: 5, emoji: '🤩', label: 'super' },
-  { v: 6, emoji: '🔥', label: 'überragend' },
+  { v: 6, emoji: '🌟', label: 'überragend' },
 ];

@@ -276,8 +276,8 @@ export function Chip({
       accessibilityLabel={accessibilityLabel ?? label}
       hitSlop={4}
       onPress={onPress}
-      style={[styles.chip, { borderColor: selected ? active : theme.border, backgroundColor: selected ? active : 'transparent' }]}>
-      <Text style={{ color: selected ? (textColor ?? theme.primaryText) : theme.text, fontFamily: Font.bold, fontSize: 14, textAlign: 'center' }}>
+      style={[styles.chip, { maxWidth: '100%', borderColor: selected ? active : theme.border, backgroundColor: selected ? active : 'transparent' }]}>
+      <Text style={{ color: selected ? (textColor ?? theme.primaryText) : theme.text, fontFamily: Font.bold, fontSize: 14, textAlign: 'center', flexShrink: 1 }}>
         {label}
       </Text>
     </Pressable>

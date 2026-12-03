@@ -24,7 +24,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
 
   try {
-    const { type, id } = await req.json();
+    const body = await req.json();
+    const { type, id } = body;
     const url = Deno.env.get('SUPABASE_URL')!;
     const userClient = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
     const { data: u } = await userClient.auth.getUser();
@@ -43,9 +44,10 @@ Deno.serve(async (req) => {
       if (!p) return json({ sent: 0 });
       recipients = [p.guardian_user_id, p.own_user_id].filter((x): x is string => !!x && x !== u.user.id);
       const stars = String(Number(r.avg_stars).toFixed(1)).replace('.', ',');
+      // Niedrige Werte nie in der Mitteilung (Schutz vor Kränkung/Screenshots)
       payload = {
         title: '⭐ Neue Bewertung',
-        body: `${p.nickname}: ${stars} von 6 Sternen von ${ROLE[r.rater_role] ?? 'jemandem'}`,
+        body: Number(r.avg_stars) >= 3 ? `${p.nickname}: ${stars} von 6 Sternen von ${ROLE[r.rater_role] ?? 'jemandem'}` : `${p.nickname} hat eine neue Bewertung – schau rein.`,
         url: '/zk1/bewertungen',
         tag: 'rating-' + r.rated_player_id,
       };
@@ -62,6 +64,19 @@ Deno.serve(async (req) => {
       recipients = [p.guardian_user_id];
       payload = { title: '🎁 Gutschein-Anfrage', body: `${p.nickname} möchte „${v?.title ?? 'einen Gutschein'}“ einlösen.`, url: '/zk1/punkte', tag: 'req-' + q.id };
       await admin.from('redemption_requests').update({ notified_at: new Date().toISOString() }).eq('id', id);
+    } else if (type === 'nudge') {
+      // Anstupsen: nur direkt nach nudge_team (Datenbank begrenzt auf 1× pro Begegnung und Person)
+      const { data: n } = await admin.from('nudges').select('created_at').eq('encounter_id', id).eq('user_id', u.user.id).maybeSingle();
+      if (!n || !fresh(n.created_at) || Date.now() - new Date(n.created_at).getTime() > 2 * 60 * 1000) return json({ sent: 0 });
+      const team = String(body.team ?? '');
+      const { data: parts } = await admin.rpc('encounter_participants', { p_encounter: id });
+      const { data: rated } = await admin.from('ratings').select('rater_player_id').eq('encounter_id', id);
+      const done = new Set((rated ?? []).map((x: { rater_player_id: string | null }) => x.rater_player_id));
+      const missing = (parts ?? []).filter((x: { team_id: string; player_id: string }) => x.team_id === team && !done.has(x.player_id)).map((x: { player_id: string }) => x.player_id);
+      if (!missing.length) return json({ sent: 0 });
+      const { data: pl } = await admin.from('players').select('guardian_user_id, own_user_id').in('id', missing);
+      recipients = [...new Set((pl ?? []).flatMap((x: { guardian_user_id: string | null; own_user_id: string | null }) => [x.own_user_id ?? x.guardian_user_id]).filter((x): x is string => !!x && x !== u.user.id))];
+      payload = { title: '📣 Dein Team wartet auf dich', body: 'Bewerte noch die letzte Begegnung – wenn alle mitmachen, gibt es +20 Bonuspunkte für jede*n!', url: '/zk1/bewerten', tag: 'nudge-' + id };
     } else {
       return json({ error: 'Unbekannter Typ' }, 400);
     }

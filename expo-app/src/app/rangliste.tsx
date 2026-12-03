@@ -77,7 +77,7 @@ export default function Rangliste() {
               <View style={{ flex: 1 }}>
                 <T weight="700">von {data.total.toLocaleString('de-DE')} Spieler*innen</T>
                 <T size={13} color="textSecondary">
-                  {data.me.points.toLocaleString('de-DE')} Punkte aus {data.me.entries} bestätigten Übungen
+                  {data.me.points.toLocaleString('de-DE')} XP aus {data.me.entries} bestätigten Übungen
                 </T>
               </View>
             </Card>
@@ -101,7 +101,7 @@ export default function Rangliste() {
           )}
 
           <T size={12} color="textSecondary">
-            Punkte: nur vom Trainer bestätigte Übungen. Außerhalb des Teams erscheinen nur Spieler*innen, deren Eltern der
+            XP: nur vom Trainer bestätigte Übungen. Außerhalb des Teams erscheinen nur Spieler*innen, deren Eltern der
             Veröffentlichung zugestimmt haben – unter der C-Jugend nur mit Initiale.
           </T>
         </>

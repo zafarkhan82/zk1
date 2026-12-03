@@ -53,7 +53,7 @@ export function RankOverviewCard({ rows }: { rows: RankOverview[] }) {
               <Text style={{ fontFamily: Font.label, fontSize: 11, letterSpacing: 1.5, color: theme.textSecondary }}>
                 {SHORT[s.id].toUpperCase()}
               </Text>
-              {r ? (
+              {r && r.total >= 5 ? (
                 <>
                   <Text adjustsFontSizeToFit numberOfLines={1} style={{ fontFamily: Font.number, fontSize: 28, color: s.id === 'team' ? theme.primary : theme.text }}>
                     #{r.rank}
@@ -69,7 +69,7 @@ export function RankOverviewCard({ rows }: { rows: RankOverview[] }) {
                   </Text>
                 </>
               ) : (
-                <Text style={{ fontFamily: Font.medium, fontSize: 12, color: theme.textSecondary, marginTop: 8 }}>–</Text>
+                <Text style={{ fontFamily: Font.medium, fontSize: 11, color: theme.textSecondary, marginTop: 8 }}>{r ? 'noch zu wenige' : '–'}</Text>
               )}
             </Pressable>
           );
@@ -79,15 +79,15 @@ export function RankOverviewCard({ rows }: { rows: RankOverview[] }) {
         <Row style={{ gap: 10 }}>
           <Icon.Trophy size={20} color={theme.gold} />
           <T size={14} style={{ flex: 1 }}>
-            Noch <T size={14} weight="800" color="primary">{focus.pointsToNext.toLocaleString('de-DE')} Punkte</T> bis Platz {focus.rank - 1}
+            Noch <T size={14} weight="800" color="primary">{focus.pointsToNext.toLocaleString('de-DE')} XP</T> bis Platz {focus.rank - 1}
             {focus.nextName ? ` (${focus.nextName})` : ''} – das sind etwa {bronzeSteps} bestätigte Bronze-Übungen.
           </T>
         </Row>
-      ) : focus.rank === 1 && focus.total > 1 ? (
+      ) : focus.rank === 1 && focus.total >= 5 ? (
         <Row style={{ gap: 10 }}>
           <Icon.Trophy size={20} color={theme.gold} />
           <T size={14} weight="700">
-            Du bist die Nummer 1 im Team. Halte den Platz!
+            Du bist die Nummer 1 im Team – mach weiter so!
           </T>
         </Row>
       ) : null}

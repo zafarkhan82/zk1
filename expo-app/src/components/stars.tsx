@@ -33,10 +33,10 @@ export function Stars({ value, size = 16, color }: { value: number | null | unde
   );
 }
 
-const WORDS = ['', 'Ausbaufähig', 'Okay', 'Gut', 'Stark', 'Super', 'Überragend'];
+const WORDS = ['', 'Schwach', 'Geht so', 'Okay', 'Gut', 'Super', 'Überragend'];
 
 /** Eingabe 1–6 Sterne, große Tippflächen */
-export function StarInput({ value, onChange, label, hint }: { value: number; onChange: (v: number) => void; label: string; hint?: string }) {
+export function StarInput({ value, onChange, label, hint, min = 1 }: { value: number; onChange: (v: number) => void; label: string; hint?: string; min?: number }) {
   const theme = useTheme();
   return (
     <View style={{ gap: 6 }}>
@@ -54,9 +54,10 @@ export function StarInput({ value, onChange, label, hint }: { value: number; onC
             accessibilityRole="button"
             accessibilityLabel={`${i} Sterne`}
             hitSlop={2}
+            disabled={i < min}
             onPress={() => onChange(i)}
             style={({ pressed }) => ({ flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 10, opacity: pressed ? 0.7 : 1,
-              backgroundColor: i <= value ? 'rgba(245,200,75,0.12)' : theme.backgroundSelected })}>
+              backgroundColor: i <= value ? 'rgba(245,200,75,0.12)' : theme.backgroundSelected, ...(i < min ? { opacity: 0.25 } : {}) })}>
             <Svg width={30} height={30} viewBox="0 0 24 24">
               <Path d={STAR} fill={i <= value ? theme.gold : theme.border} />
             </Svg>

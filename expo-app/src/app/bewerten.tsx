@@ -5,7 +5,7 @@ import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native
 import { Avatar } from '@/components/avatar';
 import { MvpVote, QuickRate } from '@/components/quick-rate';
 import { StarInput } from '@/components/stars';
-import { Button, Card, Chip, EmptyState, H, Label, Row, Screen, T, Wrap } from '@/components/ui';
+import { Button, Card, Chip, EmptyState, H, Label, Row, Screen, T, Wrap, confirmAction } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { CATEGORY, KIND, ROLE, feedbackOptions, submitRating, useRatingInbox, type Category, type InboxEncounter, type InboxTarget, type Phrase } from '@/lib/ratings';
@@ -46,10 +46,10 @@ export default function Bewerten() {
   const onDone = (enc: InboxEncounter, t: InboxTarget, points: number, bonus = 0) => {
     setToast(
       bonus
-        ? `🎉 Team-Ziel geschafft! Alle haben bewertet: +${bonus} Bonuspunkte für jede*n!`
+        ? `🎉 Team-Ziel geschafft! +${bonus} Bonuspunkte für alle!`
         : points
-          ? `+${points} Punkte – danke für deine Bewertung von ${t.nickname}!`
-          : `Bewertung für ${t.nickname} gespeichert.`,
+          ? `+${points} ⭐ Danke für ${t.nickname}!`
+          : `✓ ${t.nickname} bewertet. Heute gibt's keine Punkte mehr (max. 10 Bewertungen) – morgen wieder!`,
     );
     const next = enc.targets.find((x) => !x.done && x.player_id !== t.player_id);
     setSel(next ? { enc: enc.id, target: next.player_id } : null);
@@ -69,7 +69,7 @@ export default function Bewerten() {
       </Row>
       <T color="textSecondary" size={14}>
         {asTrainer ? 'Du bewertest als Trainer*in. ' : players.length > 1 || !state.profile?.isMe ? `Du bewertest für ${state.profile?.nickname}. ` : ''}
-        Bewerte nach jeder Begegnung mit 1 bis 6 Sternen. Alle sehen, wer sie wie bewertet hat – also ehrlich und fair. Für jede Bewertung gibt es 10 Punkte (bis zu 10 am Tag).
+        Wie war's? Tipp auf ein Gesicht! 😀 +10 Punkte pro Bewertung. Bitte ehrlich und freundlich – dein Name ist sichtbar.
       </T>
 
       <Wrap>
@@ -103,7 +103,7 @@ export default function Bewerten() {
           action={asTrainer ? undefined : <Button title="Meine Bewertungen ansehen" variant="secondary" onPress={() => router.push('/bewertungen')} />}
         />
       ) : (
-        inbox.items.map((e) => (
+        [...inbox.items].sort((a, b) => Number(b.targets.some((t) => !t.done)) - Number(a.targets.some((t) => !t.done))).map((e) => (
           <EncounterCard
             key={e.id}
             enc={e}
@@ -122,7 +122,7 @@ export default function Bewerten() {
         <View
           pointerEvents="none"
           style={[
-            { position: 'absolute', left: 12, right: 12, bottom: 110, alignItems: 'center', zIndex: 60 },
+            { position: 'absolute', left: 12, right: 12, top: 12, alignItems: 'center', zIndex: 60 },
             Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null,
           ]}>
           <View style={{ maxWidth: 520, width: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 18, backgroundColor: theme.backgroundSelected, borderWidth: 1.5, borderColor: theme.gold }}>
@@ -194,6 +194,14 @@ function EncounterCard({
           <View style={{ height: 6, borderRadius: 3, backgroundColor: theme.backgroundSelected, overflow: 'hidden' }}>
             <View style={{ width: `${Math.min(100, ((enc.team_rated ?? 0) / Math.max(1, enc.team_total ?? 1)) * 100)}%`, height: 6, backgroundColor: enc.team_goal ? theme.success : theme.primary }} />
           </View>
+          {!enc.team_goal && (enc.team_missing?.length ?? 0) > 0 && (
+            <Row style={{ gap: 8, flexWrap: 'wrap' }}>
+              <T size={12} color="textSecondary" style={{ flex: 1 }}>
+                Es fehlen noch: {enc.team_missing!.join(', ')}
+              </T>
+              {!!raterPlayer && <NudgeButton enc={enc} playerId={raterPlayer} />}
+            </Row>
+          )}
         </View>
       )}
       {quick ? (
@@ -282,12 +290,19 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
     if (Platform.OS === 'web') setTimeout(() => el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }), 60);
   }, [target.player_id]);
   const missing = target.categories.filter((c) => !scores[c]).length;
+  const vals = target.categories.map((c) => scores[c] ?? 0).filter(Boolean);
+  const lowAvg = vals.length > 0 && vals.reduce((a, b) => a + b, 0) / vals.length < 3;
 
-  const save = async () => {
+  const save = () => {
+    if (target.categories.some((c) => (scores[c] ?? 0) <= 2))
+      return confirmAction('Bist du sicher?', `Du gibst ${target.nickname} in einer Kategorie 1 oder 2 Sterne. Ein freundlicher Tipp hilft oft mehr. Zurückziehen geht 10 Minuten lang.`, doSave, 'Ja, abschicken');
+    doSave();
+  };
+  const doSave = async () => {
     setBusy(true);
     setErr('');
     try {
-      const r = await submitRating(enc.id, target.player_id, raterPlayer, scores, praise, tip);
+      const r = await submitRating(enc.id, target.player_id, raterPlayer, scores, lowAvg ? null : praise, tip);
       onDone(r.points, r.team_bonus ?? 0);
     } catch (e) {
       setErr(errorText(e));
@@ -310,11 +325,11 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
         </View>
       </Row>
       {target.categories.map((c) => (
-        <StarInput key={c} label={CATEGORY[c].label} hint={CATEGORY[c].hint} value={scores[c] ?? 0} onChange={(v) => setScores((s) => ({ ...s, [c]: v }))} />
+        <StarInput key={c} label={CATEGORY[c].label} hint={CATEGORY[c].hint} value={scores[c] ?? 0} min={opts.kid ? 3 : 1} onChange={(v) => setScores((s) => ({ ...s, [c]: v }))} />
       ))}
       {[
-        { title: 'Lob (optional)', list: opts.lob, val: praise, set: setPraise },
-        { title: opts.kid ? 'Tipp – freundlich formuliert (optional)' : 'Daran kannst du arbeiten (optional)', list: opts.tipp, val: tip, set: setTip },
+        ...(lowAvg ? [] : [{ title: 'Lob (wenn du willst)', list: opts.lob, val: praise, set: setPraise }]),
+        { title: opts.kid ? 'Tipp (wenn du willst)' : 'Daran kannst du arbeiten (wenn du willst)', list: opts.tipp, val: tip, set: setTip },
       ].map((g) => (
         <View key={g.title} style={{ gap: 6 }}>
           <T size={13} weight="700">
@@ -334,5 +349,31 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
       </T>
       <Button title={busy ? 'Speichere …' : complete ? 'Bewertung abschicken' : missing === 1 ? 'Noch 1 Kategorie' : `Noch ${missing} Kategorien`} disabled={!complete || busy} onPress={save} />
     </View>
+  );
+}
+
+function NudgeButton({ enc, playerId }: { enc: InboxEncounter; playerId: string }) {
+  const [state, setState] = useState<'idle' | 'sent' | 'err'>('idle');
+  const [msg, setMsg] = useState('');
+  if (state === 'sent') return <T size={12} color="success">📣 Angestupst!</T>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Team anstupsen"
+      onPress={async () => {
+        const { data, error } = await supabase.rpc('nudge_team', { p_encounter: enc.id, p_player: playerId });
+        if (error) {
+          setState('err');
+          setMsg(errorText(error));
+          return;
+        }
+        supabase.functions.invoke('notify', { body: { type: 'nudge', id: enc.id, team: (data as { team: string }).team } }).catch(() => {});
+        setState('sent');
+      }}
+      style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5, borderColor: '#19E3FF' }}>
+      <T size={12} weight="800" color="primary">
+        {state === 'err' ? msg : '📣 Anstupsen'}
+      </T>
+    </Pressable>
   );
 }

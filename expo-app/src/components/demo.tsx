@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icons';
 import { Card, Label, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
-import { useLayout } from '@/hooks/use-layout';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { errorText, supabase } from '@/lib/supabase';
@@ -115,18 +114,16 @@ export function DemoBadge() {
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const path = usePathname();
-  const { sideNav } = useLayout();
   if (path === '/demo' || !isDemoEmail(session?.user.email)) return null;
   return (
-    <View pointerEvents="box-none" style={[{ position: 'absolute', bottom: insets.bottom + (sideNav ? 16 : 92), right: 12, zIndex: 40 }, Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null]}>
+    <View pointerEvents="box-none" style={[{ position: 'absolute', top: insets.top + 2, left: 0, right: 0, alignItems: 'center', zIndex: 40 }, Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Demo: Rolle wechseln"
         onPress={() => router.push('/demo')}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 8,
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999,
           backgroundColor: theme.gold, opacity: pressed ? 0.8 : 0.95 })}>
-        <Text style={{ color: theme.onGold, fontFamily: Font.black, fontSize: 11, letterSpacing: 1 }}>DEMO</Text>
-        <Text style={{ color: theme.onGold, fontFamily: Font.bold, fontSize: 11 }}>Rolle wechseln ⇄</Text>
+        <Text style={{ color: theme.onGold, fontFamily: Font.black, fontSize: 9, letterSpacing: 1 }}>DEMO · ROLLE ⇄</Text>
       </Pressable>
     </View>
   );

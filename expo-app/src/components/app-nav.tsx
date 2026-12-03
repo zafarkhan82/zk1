@@ -333,6 +333,8 @@ function RolesSheet({ visible, groups, onClose }: { visible: boolean; groups: Na
 
 function PlusSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const theme = useTheme();
+  const { players } = useStore();
+  const isKidAccount = players.some((p) => p.isMe && new Date().getFullYear() - p.birthYear < 18);
   const insets = useSafeAreaInsets();
   const { sideNav } = useLayout();
   const open = (path: '/training' | '/eintrag' | '/trainer' | '/bewerten') => {
@@ -352,7 +354,7 @@ function PlusSheet({ visible, onClose }: { visible: boolean; onClose: () => void
           <SheetItem primary icon={<Icon.Star size={26} color={theme.primaryText} />} label="Bewerten · +10 Punkte" onPress={() => open('/bewerten')} />
           <SheetItem icon={<Icon.Ball size={26} color={theme.text} />} label="Übung eintragen" onPress={() => open('/training')} />
           <SheetItem icon={<Icon.Diary size={26} color={theme.text} />} label="Tagebuch-Eintrag" onPress={() => open('/eintrag')} />
-          <SheetItem icon={<Icon.Whistle size={26} color={theme.text} />} label="Als Trainer*in eintragen" onPress={() => open('/trainer')} />
+          {!isKidAccount && <SheetItem icon={<Icon.Whistle size={26} color={theme.text} />} label="Als Trainer*in eintragen" onPress={() => open('/trainer')} />}
           <Pressable onPress={onClose} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: theme.textSecondary, fontFamily: Font.semibold, fontSize: 15 }}>Abbrechen</Text>
           </Pressable>

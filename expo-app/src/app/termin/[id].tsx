@@ -151,6 +151,48 @@ export default function Termin() {
         </Card>
       )}
 
+      {(
+        <Card style={{ gap: 10 }}>
+          <Label>🚗 Fahrgemeinschaften</Label>
+          {d.rides.length === 0 && <T size={13} color="textSecondary">Noch keine Fahrt angeboten.</T>}
+          {d.rides.map((r) => {
+            const free = r.seats - r.passengers.length;
+            return (
+              <View key={r.id} style={{ gap: 6, padding: 10, borderRadius: 12, backgroundColor: theme.backgroundSelected }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <T weight="700">
+                    {r.driver}
+                    {r.direction !== 'beide' ? ` · nur ${r.direction}` : ''}
+                  </T>
+                  <T size={13} weight="800" color={free > 0 ? 'success' : 'textSecondary'}>
+                    {free > 0 ? `${free} frei` : 'voll'}
+                  </T>
+                </Row>
+                <T size={12} color="textSecondary">
+                  {[r.from ? `ab ${r.from}` : null, r.departs_at ? `${timeDe(r.departs_at)} Uhr` : null, r.note].filter(Boolean).join(' · ')}
+                </T>
+                {r.passengers.length > 0 && <T size={13}>Mit: {r.passengers.map((p) => p.nickname).join(', ')}</T>}
+                <Wrap>
+                  {mine.map((p) => {
+                    const inRide = r.passengers.some((x) => x.player_id === p.player_id);
+                    if (!inRide && free <= 0) return null;
+                    return (
+                      <Chip
+                        key={p.player_id}
+                        label={inRide ? `${p.nickname} aussteigen` : `${p.nickname} fährt mit`}
+                        selected={inRide}
+                        onPress={() => run(() => rpc('join_ride', { p_ride: r.id, p_player: p.player_id, p_join: !inRide }))}
+                      />
+                    );
+                  })}
+                  {r.mine && <Chip label="Fahrt absagen" onPress={() => run(() => rpc('cancel_ride', { p_ride: r.id }))} />}
+                </Wrap>
+              </View>
+            );
+          })}
+          {isAdult && !e.cancelled_at && (offer ? <OfferRide eventId={e.id} startsAt={e.starts_at} onDone={() => (setOffer(false), load())} /> : <Button title="Ich kann fahren" variant="secondary" onPress={() => setOffer(true)} />)}
+        </Card>
+      )}
       <Card style={{ gap: 10 }}>
         <Label>
           Team · {d.players.filter((p) => p.status === 'zugesagt').length} dabei von {d.players.length}
@@ -197,48 +239,6 @@ export default function Termin() {
         {d.staff && isPast && <T size={11} color="textSecondary">✓/✕ = Anwesenheit eintragen.</T>}
       </Card>
 
-      {(
-        <Card style={{ gap: 10 }}>
-          <Label>🚗 Fahrgemeinschaften</Label>
-          {d.rides.length === 0 && <T size={13} color="textSecondary">Noch keine Fahrt angeboten.</T>}
-          {d.rides.map((r) => {
-            const free = r.seats - r.passengers.length;
-            return (
-              <View key={r.id} style={{ gap: 6, padding: 10, borderRadius: 12, backgroundColor: theme.backgroundSelected }}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <T weight="700">
-                    {r.driver}
-                    {r.direction !== 'beide' ? ` · nur ${r.direction}` : ''}
-                  </T>
-                  <T size={13} weight="800" color={free > 0 ? 'success' : 'textSecondary'}>
-                    {free > 0 ? `${free} frei` : 'voll'}
-                  </T>
-                </Row>
-                <T size={12} color="textSecondary">
-                  {[r.from ? `ab ${r.from}` : null, r.departs_at ? `${timeDe(r.departs_at)} Uhr` : null, r.note].filter(Boolean).join(' · ')}
-                </T>
-                {r.passengers.length > 0 && <T size={13}>Mit: {r.passengers.map((p) => p.nickname).join(', ')}</T>}
-                <Wrap>
-                  {mine.map((p) => {
-                    const inRide = r.passengers.some((x) => x.player_id === p.player_id);
-                    if (!inRide && free <= 0) return null;
-                    return (
-                      <Chip
-                        key={p.player_id}
-                        label={inRide ? `${p.nickname} aussteigen` : `${p.nickname} fährt mit`}
-                        selected={inRide}
-                        onPress={() => run(() => rpc('join_ride', { p_ride: r.id, p_player: p.player_id, p_join: !inRide }))}
-                      />
-                    );
-                  })}
-                  {r.mine && <Chip label="Fahrt absagen" onPress={() => run(() => rpc('cancel_ride', { p_ride: r.id }))} />}
-                </Wrap>
-              </View>
-            );
-          })}
-          {isAdult && !e.cancelled_at && (offer ? <OfferRide eventId={e.id} startsAt={e.starts_at} onDone={() => (setOffer(false), load())} /> : <Button title="Ich kann fahren" variant="secondary" onPress={() => setOffer(true)} />)}
-        </Card>
-      )}
       {(d.plan || (d.staff && e.kind === 'training')) && (
         <Card style={{ gap: 8 }}>
           <Label>📋 Trainingsplan</Label>
