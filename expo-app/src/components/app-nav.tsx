@@ -36,7 +36,7 @@ export interface NavGroup {
 const starts = (p: string, list: string[]) => list.some((x) => (x === '/' ? p === '/' : p.startsWith(x)));
 const FAMILY_PATHS = ['/', '/training', '/team', '/profil', '/verlauf', '/tagebuch', '/karte', '/challenges', '/nachrichten', '/uebung', '/eintrag', '/spieler', '/rangliste', '/premium'];
 const TRAINER_PATHS = ['/trainer', '/verein', '/begegnung'];
-const ADMIN_PATHS = ['/verwaltung', '/admin', '/werbung'];
+const ADMIN_PATHS = ['/verwaltung', '/admin', '/werbung', '/kennzahlen'];
 const UNIT_LABEL: Record<string, string> = { bundesland: 'Landes-Admin', verband: 'Verbands-Admin', kreis: 'Kreis-Admin' };
 
 let lastGroup: GroupId | null = null;
@@ -98,6 +98,7 @@ export function useRoleGroups(): NavGroup[] {
         items: [
           { key: 'verwaltung', label: 'Verwaltung', icon: 'Shield', go: () => router.navigate('/verwaltung'), match: (p) => p.startsWith('/verwaltung') },
           ...(isAdmin ? [{ key: 'admin', label: 'Admin', icon: 'Star' as IconName, go: () => router.navigate('/admin'), match: (p: string) => starts(p, ['/admin', '/werbung']) }] : []),
+          ...(isAdmin ? [{ key: 'kpi', label: 'Zahlen', icon: 'Home' as IconName, go: () => router.navigate('/kennzahlen'), match: (p: string) => p.startsWith('/kennzahlen') }] : []),
         ],
       });
     }

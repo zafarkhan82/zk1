@@ -19,6 +19,7 @@ import { AppNav, useRoleGroups } from '@/components/app-nav';
 import { DemoBadge } from '@/components/demo';
 import { LiveRatingToast } from '@/components/live-ratings';
 import { registerServiceWorker } from '@/lib/push';
+import { installErrorReporting, reportError } from '@/lib/errors';
 import { StartAnimation } from '@/components/splash';
 import { Colors } from '@/constants/theme';
 import { SIDE_NAV_WIDTH, useLayout } from '@/hooks/use-layout';
@@ -29,6 +30,7 @@ SplashScreen.preventAutoHideAsync();
 
 /** Statt einer weißen Seite: Fehler anzeigen und Neuladen anbieten. */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  reportError(error);
   return (
     <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 80, gap: 16 }} style={{ backgroundColor: '#F4F7F5' }}>
       <Text style={{ fontSize: 40 }}>🤕</Text>
@@ -71,7 +73,10 @@ function RootStack() {
   // spätere Ladezustände (z. B. nach dem Anmelden) zeigen die Screens selbst an.
   const [booted, setBooted] = useState(false);
   const [intro, setIntro] = useState(true);
-  useEffect(() => registerServiceWorker(), []);
+  useEffect(() => {
+    registerServiceWorker();
+    installErrorReporting();
+  }, []);
   const pathname = usePathname() || '/';
   const { sideNav } = useLayout();
   // Menü auf allen Seiten – außer Anmeldung und Spieler-Anlage (dort gibt es noch nichts zu navigieren)
@@ -144,6 +149,7 @@ function RootStack() {
       <Stack.Screen name="seite" options={{ title: 'Meine Seite', headerTitle: '' }} />
       <Stack.Screen name="p/[slug]" options={{ title: 'Go4Pro', headerShown: false }} />
       <Stack.Screen name="demo" options={{ title: 'Go4Pro Demo', headerShown: false }} />
+      <Stack.Screen name="kennzahlen" options={{ title: 'Kennzahlen', headerTitle: '' }} />
     </Stack>
       </View>
       {showNav && <AppNav />}

@@ -23,6 +23,7 @@ interface Listing {
   offers: number;
   mine: boolean;
   offered?: boolean;
+  reach?: { players: number; families: number; ratings_30d: number; active_30d: number } | null;
 }
 interface MyListing {
   id: string;
@@ -169,6 +170,22 @@ function ListingCard({ l, partners, onOffer }: { l: Listing; partners: { id: str
         )}
       </Row>
       <T size={14}>{l.pitch}</T>
+      {!!l.reach && (
+        <Row style={{ gap: 6, flexWrap: 'wrap' }}>
+          {[
+            `${l.reach.players} Spieler*innen`,
+            `${l.reach.families} Familien`,
+            `${l.reach.ratings_30d} Bewertungen / 30 Tage`,
+            `${l.reach.active_30d} aktive Nutzer*innen`,
+          ].map((x) => (
+            <View key={x} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: theme.backgroundSelected }}>
+              <T size={11} weight="700">
+                {x}
+              </T>
+            </View>
+          ))}
+        </Row>
+      )}
       {!!l.needs && (
         <T size={13} color="textSecondary">
           Gesucht: {l.needs}

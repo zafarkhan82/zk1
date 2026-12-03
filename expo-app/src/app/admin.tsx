@@ -126,6 +126,7 @@ export default function Admin() {
         <Button title="Werbung" variant="secondary" onPress={() => router.push('/werbung')} style={{ flex: 1 }} />
         <Button title="Nachricht an alle" variant="secondary" onPress={() => router.push('/nachricht-neu')} style={{ flex: 1 }} />
       </Row>
+      <Button title="Kennzahlen ansehen" onPress={() => router.push('/kennzahlen')} />
       <PartnerReview />
 
       <SectionTitle right={<Button title="↻" variant="secondary" onPress={load} style={{ minHeight: 34, paddingHorizontal: 14 }} />}>
