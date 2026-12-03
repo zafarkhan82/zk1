@@ -60,7 +60,7 @@ export default function Notizen() {
             <Chip key={v} label={VIS[v]} selected={vis === v} onPress={() => setVis(v)} />
           ))}
         </Wrap>
-        {vis === 'eltern' && <T size={12} style={{ color: theme.gold }}>Eltern und das Kind sehen diese Notiz. Bitte freundlich und konkret formulieren.</T>}
+        {vis === 'eltern' && <T size={12} style={{ color: theme.goldText }}>Eltern und das Kind sehen diese Notiz. Bitte freundlich und konkret formulieren.</T>}
         {topic === 'gesundheit' && <T size={12} color="textSecondary">Gesundheitsdaten sind besonders geschützt – nur das Nötigste notieren.</T>}
         {!!err && <T size={13} style={{ color: theme.danger }}>{err}</T>}
         <Button title="Notiz speichern" disabled={body.trim().length < 2} onPress={save} />

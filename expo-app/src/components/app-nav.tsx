@@ -146,13 +146,13 @@ function BarButton({ label, icon, focused, onPress }: { label: string; icon: Ico
   const I = icon === 'Roles' ? null : Icon[icon];
   return (
     <Pressable onPress={onPress} style={styles.tab} accessibilityRole="button" aria-current={focused ? 'page' : undefined} accessibilityLabel={label}>
-      {I ? (
-        <I size={24} color={color} strokeWidth={focused ? 2.4 : 2} />
-      ) : (
-        <View style={{ width: 26, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 52, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? theme.primarySoft : 'transparent' }}>
+        {I ? (
+          <I size={22} color={color} strokeWidth={focused ? 2.4 : 2} />
+        ) : (
           <Text style={{ color, fontFamily: Font.black, fontSize: 18, marginTop: -2 }}>⇄</Text>
-        </View>
-      )}
+        )}
+      </View>
       <Text numberOfLines={1} style={{ fontSize: 11, fontFamily: focused ? Font.black : Font.semibold, color }}>
         {label}
       </Text>
@@ -189,9 +189,7 @@ function BottomBar({ groups, onPlus, onRoles }: { groups: NavGroup[]; onPlus: ()
                 accessibilityLabel="Eintragen"
                 onPress={onPlus}
                 style={({ pressed }) => [styles.plus, { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 }]}>
-                <View style={{ transform: [{ rotate: '-45deg' }] }}>
-                  <Icon.Plus size={28} color={theme.primaryText} />
-                </View>
+                <Icon.Plus size={26} color={theme.primaryText} />
               </Pressable>
             </View>
             {items.slice(2).map((t) => (
@@ -384,8 +382,8 @@ const styles = StyleSheet.create({
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: 1, paddingTop: 8, zIndex: 50 },
   side: { position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDE_NAV_WIDTH, borderRightWidth: 1, padding: 20, paddingTop: 28, gap: 4, zIndex: 50 },
   tab: { flex: 1, alignItems: 'center', gap: 3, minHeight: 52 },
-  plus: { width: 58, height: 58, marginTop: -26, borderRadius: 18, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '45deg' }] },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  plus: { width: 54, height: 54, marginTop: -18, borderRadius: 27, alignItems: 'center', justifyContent: 'center', shadowColor: '#0E7A3D', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  backdrop: { flex: 1, backgroundColor: 'rgba(16,35,26,0.45)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 12 },
   sheetItem: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 66, paddingHorizontal: 18, borderRadius: 20, borderWidth: 1.5 },
 });

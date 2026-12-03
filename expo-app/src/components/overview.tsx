@@ -66,7 +66,7 @@ export function Anchors({
         />
         {tier && (
           <Text style={{ fontFamily: Font.semibold, fontSize: 12, color: theme.textSecondary }}>
-            Karte: <Text style={{ color: TIER_STYLE[tier.id].chip, fontFamily: Font.black }}>{tier.label}</Text>
+            Karte: <Text style={{ color: TIER_STYLE[tier.id].ink, fontFamily: Font.black }}>{tier.label}</Text>
           </Text>
         )}
       </View>
@@ -233,7 +233,7 @@ export function TeamWeekCard({ data }: { data: TeamWeek | null }) {
   const items = [
     { key: 'climber', label: 'Aufsteiger*in', hero: data.climber, fmt: (v: number) => `▲ ${v} Rating`, color: theme.success },
     { key: 'busiest', label: 'Fleißigste*r', hero: data.busiest, fmt: (v: number) => `${v} Übungen`, color: theme.primary },
-    { key: 'best', label: 'Punktbeste*r', hero: data.best, fmt: (v: number) => `${v} XP`, color: theme.gold },
+    { key: 'best', label: 'Punktbeste*r', hero: data.best, fmt: (v: number) => `${v} XP`, color: theme.goldText },
   ];
   return (
     <Card style={{ gap: 10 }}>
@@ -425,7 +425,7 @@ function Stars({ label, v }: { label: string; v: number }) {
   const theme = useTheme();
   return (
     <View style={{ alignItems: 'center', gap: 2 }}>
-      <Text style={{ fontSize: 14, color: theme.gold }}>{'★'.repeat(Math.round(v))}{'☆'.repeat(5 - Math.round(v))}</Text>
+      <Text style={{ fontSize: 14, color: theme.goldText }}>{'★'.repeat(Math.round(v))}{'☆'.repeat(5 - Math.round(v))}</Text>
       <Text style={{ fontFamily: Font.semibold, fontSize: 11, color: theme.textSecondary }}>
         {label} {String(v).replace('.', ',')}
       </Text>

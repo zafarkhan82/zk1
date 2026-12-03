@@ -40,7 +40,7 @@ export function Celebration({ info, onClose }: { info: CelebrationInfo | null; o
   const big = info.levelUp ? String(info.levelUp.level) : info.value ?? (info.achieved ? '✓' : '+');
   const stripes =
     Platform.OS === 'web'
-      ? ({ backgroundImage: 'repeating-linear-gradient(115deg, rgba(25,227,255,0.10) 0 18px, transparent 18px 46px)' } as unknown as ViewStyle)
+      ? ({ backgroundImage: 'repeating-linear-gradient(115deg, rgba(14,122,61,0.06) 0 18px, transparent 18px 46px)' } as unknown as ViewStyle)
       : null;
 
   return (

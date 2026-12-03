@@ -44,7 +44,7 @@ export default function Vergleich() {
         <T weight="800" numberOfLines={1}>
           {s.nickname}
         </T>
-        <Text style={{ color: t.edge, fontFamily: Font.number, fontSize: 40 }}>{s.overall}</Text>
+        <Text style={{ color: t.ink, fontFamily: Font.number, fontSize: 40 }}>{s.overall}</Text>
         <T size={11} color="textSecondary">
           {TIERS.find((x) => x.id === s.tier)?.label} · ⭐ {stars(s.stars)}
         </T>

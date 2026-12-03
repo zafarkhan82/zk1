@@ -86,7 +86,7 @@ export default function Kasse() {
                 <T weight="700">
                   {f.title} · {euro(f.cents)}
                 </T>
-                <T size={12} weight="800" color={paid === f.dues.length ? 'success' : 'gold'}>
+                <T size={12} weight="800" color={paid === f.dues.length ? 'success' : 'goldText'}>
                   {paid}/{f.dues.length} bezahlt
                 </T>
               </Row>

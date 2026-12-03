@@ -151,7 +151,7 @@ export function RatingAlerts() {
   if (!a || (!a.low.length && !a.harsh.length)) return null;
   return (
     <Card style={{ gap: 8, borderColor: theme.gold, borderWidth: 1 }}>
-      <Label color="gold">Auffälligkeiten (14 Tage)</Label>
+      <Label color="goldText">Auffälligkeiten (14 Tage)</Label>
       {a.low.map((l) => (
         <T key={'l' + l.player} size={14}>
           ⚠️ <T weight="800" size={14}>{l.player}</T> hat {l.count} Bewertungen mit höchstens 2 Sternen bekommen (Ø {stars(l.avg)}). Lohnt sich ein Gespräch?

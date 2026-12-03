@@ -55,7 +55,7 @@ export function HighlightVideos({ playerId }: { playerId: string }) {
                 ▶ {v.title}
               </T>
             </Pressable>
-            <T size={11} weight="800" color={v.approved ? 'success' : 'gold'}>
+            <T size={11} weight="800" color={v.approved ? 'success' : 'goldText'}>
               {v.approved ? 'FREIGEGEBEN' : 'WARTET AUF ELTERN'}
             </T>
           </Row>
@@ -89,7 +89,7 @@ export function HighlightVideos({ playerId }: { playerId: string }) {
           {!!url.trim() && !/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com|instagram\.com|tiktok\.com)\//.test(url.trim()) && (
             <T size={12} style={{ color: theme.danger }}>Bitte einen Link von YouTube, Vimeo, Instagram oder TikTok einfügen (beginnt mit https://).</T>
           )}
-          {!!url.trim() && title.trim().length < 2 && <T size={12} style={{ color: theme.gold }}>Gib dem Video noch einen Titel.</T>}
+          {!!url.trim() && title.trim().length < 2 && <T size={12} style={{ color: theme.goldText }}>Gib dem Video noch einen Titel.</T>}
           <Row style={{ gap: 8 }}>
             <Button title="Speichern" disabled={!/^https:\/\//.test(url.trim()) || title.trim().length < 2} onPress={add} style={{ flex: 1 }} />
             <Button title="Abbrechen" variant="secondary" onPress={() => setAdding(false)} />

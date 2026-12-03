@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { pickSquareImage } from '@/lib/image';
 import { errorText } from '@/lib/supabase';
 
-const HUES = ['#19E3FF', '#F5C84B', '#7CE38B', '#FF8A65', '#B39DFF', '#4FC3F7', '#F48FB1'];
+const HUES = ['#0E7A3D', '#1D5FA8', '#8A6410', '#B4442A', '#6B4FB0', '#0F6E73', '#A1356B'];
 
 /** Profilbild oder Initialen */
 export function Avatar({ uri, name, size = 40, ring }: { uri?: string | null; name?: string | null; size?: number; ring?: string }) {
@@ -23,14 +23,14 @@ export function Avatar({ uri, name, size = 40, ring }: { uri?: string | null; na
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: uri ? theme.backgroundSelected : hue + '33',
+        backgroundColor: uri ? theme.backgroundSelected : hue,
         borderWidth: ring ? 2 : 0,
         borderColor: ring,
       }}>
       {uri ? (
         <Image source={{ uri }} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />
       ) : (
-        <Text style={{ color: hue, fontFamily: Font.number, fontSize: size * 0.42 }}>{initials}</Text>
+        <Text style={{ color: '#FFFFFF', fontFamily: Font.number, fontSize: size * 0.42 }}>{initials}</Text>
       )}
     </View>
   );

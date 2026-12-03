@@ -174,14 +174,12 @@ export function Num({ children, size = 40, color = 'text', style }: { children: 
   );
 }
 
-/** Kopfbereich mit diagonalen Streifen (Web: Muster, App: ruhige Fläche) */
+/** Kopfbereich oben auf der Seite */
 export function StripeHeader({ children, height = 190 }: { children: ReactNode; height?: number }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const stripes =
-    Platform.OS === 'web'
-      ? ({ backgroundImage: 'repeating-linear-gradient(115deg, rgba(25,227,255,0.10) 0 16px, transparent 16px 40px)' } as unknown as ViewStyle)
-      : { backgroundColor: theme.primarySoft };
+  // ruhiger, heller Kopfbereich (früher diagonale Streifen)
+  const stripes = { backgroundColor: theme.background };
   return (
     <View style={[{ width: '100%', minHeight: height + insets.top, justifyContent: 'flex-end', paddingTop: insets.top }, stripes]}>
       <View style={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 18, gap: 8 }}>
@@ -205,7 +203,7 @@ export function Logo({ size = 40 }: { size?: number }) {
 
 export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   const theme = useTheme();
-  const base = [styles.card, { backgroundColor: theme.backgroundElement, borderColor: 'transparent' }, style];
+  const base = [styles.card, { backgroundColor: theme.backgroundElement, borderColor: 'transparent' }, CARD_SHADOW, style];
   if (onPress) {
     return (
       <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [base, pressed && { opacity: 0.8 }]}>
@@ -371,9 +369,12 @@ export function Stat({ label, value, accent, onPress }: { label: string; value: 
   );
 }
 
+/** sanfter Schatten wie im hellen Design */
+const CARD_SHADOW: ViewStyle = { shadowColor: '#10231A', shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 } };
+
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1.5,
     padding: Spacing.three,
     gap: Spacing.two,

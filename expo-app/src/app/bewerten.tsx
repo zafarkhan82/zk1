@@ -355,6 +355,7 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
 function NudgeButton({ enc, playerId }: { enc: InboxEncounter; playerId: string }) {
   const [state, setState] = useState<'idle' | 'sent' | 'err'>('idle');
   const [msg, setMsg] = useState('');
+  const theme = useTheme();
   if (state === 'sent') return <T size={12} color="success">📣 Angestupst!</T>;
   return (
     <Pressable
@@ -370,7 +371,7 @@ function NudgeButton({ enc, playerId }: { enc: InboxEncounter; playerId: string 
         supabase.functions.invoke('notify', { body: { type: 'nudge', id: enc.id, team: (data as { team: string }).team } }).catch(() => {});
         setState('sent');
       }}
-      style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5, borderColor: '#19E3FF' }}>
+      style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5, borderColor: theme.primary }}>
       <T size={12} weight="800" color="primary">
         {state === 'err' ? msg : '📣 Anstupsen'}
       </T>

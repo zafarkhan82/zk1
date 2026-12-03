@@ -70,7 +70,7 @@ export function DemoLogin({ onTarget }: { onTarget: (to: '/' | '/partner') => vo
   };
   return (
     <Card style={{ gap: 10, borderColor: theme.gold, borderWidth: 1 }}>
-      <Label color="gold">Demo ansehen</Label>
+      <Label color="goldText">Demo ansehen</Label>
       <T size={13} color="textSecondary">
         Probier Go4Pro in einer Rolle aus – ohne Anmeldung. Alle Personen und Daten sind erfunden und werden jede Nacht um 00:01 Uhr zurückgesetzt.
       </T>

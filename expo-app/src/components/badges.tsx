@@ -115,7 +115,7 @@ export function TierUp({ playerId, tier, nickname }: { playerId: string; tier: T
   const toLabel = TIERS.find((x) => x.id === show.to)?.label;
   return (
     <Modal transparent visible animationType="fade" onRequestClose={() => setShow(null)}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Schließen" onPress={() => setShow(null)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.8)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 18 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Schließen" onPress={() => setShow(null)} style={{ flex: 1, backgroundColor: 'rgba(16,35,26,0.88)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 18 }}>
         {['✨', '🎉', '⭐', '🎊', '✨', '⭐'].map((e, i) => (
           <Animated.Text
             key={i}
@@ -123,7 +123,7 @@ export function TierUp({ playerId, tier, nickname }: { playerId: string; tier: T
             {e}
           </Animated.Text>
         ))}
-        <Text style={{ color: theme.textSecondary, fontFamily: Font.label, fontSize: 16, letterSpacing: 3 }}>{fromLabel?.toUpperCase()} → {toLabel?.toUpperCase()}</Text>
+        <Text style={{ color: '#D5E3DA', fontFamily: Font.label, fontSize: 16, letterSpacing: 3 }}>{fromLabel?.toUpperCase()} → {toLabel?.toUpperCase()}</Text>
         <Animated.View
           style={{ width: 220, height: 280, borderRadius: 28, backgroundColor: to.stops[1], borderWidth: 3, borderColor: to.edge, alignItems: 'center', justifyContent: 'center', gap: 6,
             transform: [{ scale }, { rotateY: spin.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '0deg'] }) }] }}>
@@ -132,7 +132,7 @@ export function TierUp({ playerId, tier, nickname }: { playerId: string; tier: T
           <Text style={{ color: to.sub, fontFamily: Font.bold, fontSize: 15 }}>{nickname}</Text>
         </Animated.View>
         <Text style={{ color: '#fff', fontFamily: Font.display, fontSize: 36, textAlign: 'center' }}>AUFGESTIEGEN!</Text>
-        <T color="textSecondary" style={{ textAlign: 'center' }}>
+        <T style={{ textAlign: 'center', color: '#D5E3DA' }}>
           Deine Karte ist jetzt {toLabel}. Weiter so!
         </T>
       </Pressable>

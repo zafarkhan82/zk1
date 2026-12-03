@@ -41,20 +41,20 @@ export function RatingHero({ playerId }: { playerId: string }) {
     <Card style={{ gap: 14, borderColor: theme.gold, borderWidth: 1 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Row style={{ gap: 8 }}>
-          <Label color="gold">Bewertungen</Label>
+          <Label color="goldText">Bewertungen</Label>
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: theme.success }} />
           <T size={11} weight="700" color="textSecondary">
             LIVE
           </T>
         </Row>
         <Pressable accessibilityRole="button" onPress={() => router.push('/punkte')} hitSlop={6} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(245,200,75,0.14)' }}>
-          <Text style={{ color: theme.gold, fontFamily: Font.black, fontSize: 13 }}>{info?.balance ?? 0} Punkte ›</Text>
+          <Text style={{ color: theme.goldText, fontFamily: Font.black, fontSize: 13 }}>{info?.balance ?? 0} Punkte ›</Text>
         </Pressable>
       </Row>
 
       <BadgeRow playerId={playerId} refreshKey={rec.tick + inbox.open} />
       <Pressable accessibilityRole="button" onPress={() => router.push('/bewertungen')} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Text style={{ color: theme.gold, fontFamily: Font.number, fontSize: 58, lineHeight: 62 }}>{stars(s?.avg)}</Text>
+        <Text style={{ color: theme.goldText, fontFamily: Font.number, fontSize: 58, lineHeight: 62 }}>{stars(s?.avg)}</Text>
         <View style={{ flex: 1, gap: 4 }}>
           <Stars value={s?.avg} size={18} />
           <T size={13} color="textSecondary">
@@ -77,7 +77,7 @@ export function RatingHero({ playerId }: { playerId: string }) {
                   {ROLE[it.role]} · {it.encounter.title} · {timeAgo(it.at)}
                 </T>
               </View>
-              <Text style={{ color: theme.gold, fontFamily: Font.number, fontSize: 20 }}>{stars(it.avg)}</Text>
+              <Text style={{ color: theme.goldText, fontFamily: Font.number, fontSize: 20 }}>{stars(it.avg)}</Text>
             </Pressable>
           ))}
         </View>

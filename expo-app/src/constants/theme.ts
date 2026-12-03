@@ -3,43 +3,43 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 /**
- * Go4Pro – „Electric Cyan“: dunkler Grund, eine Signalfarbe.
- * Die App ist bewusst immer dunkel (wie Flutlicht-Abende); hell und dunkel nutzen dieselben Werte.
+ * Go4Pro – „Rasen & Gold“: heller Grund (Creme), Rasengrün als Signalfarbe, Gold für Stufen.
+ * Hell und dunkel nutzen bewusst dieselben Werte – die App ist immer hell und freundlich.
  */
-const cyan = {
-  text: '#F2F6FA',
-  background: '#0A0D12',
-  backgroundElement: '#161D27',
-  backgroundSelected: '#232D3A',
-  textSecondary: '#A7B3C2',
-  border: '#2A3442',
-  primary: '#19E3FF',
-  primaryText: '#04141B',
-  primarySoft: '#0F2E38',
-  accent: '#19E3FF',
-  accentText: '#19E3FF',
-  danger: '#FF6B6B',
-  success: '#1E9E5A',
-  bar: '#0E131A',
-  bronze: '#C77A3D',
-  silber: '#D7DEE5',
-  gold: '#F5C84B',
-  onBronze: '#1A0E04',
-  onSilber: '#18202A',
+const rasen = {
+  text: '#10231A',
+  background: '#F7F5F0',
+  backgroundElement: '#FFFFFF',
+  backgroundSelected: '#EDEAE2',
+  textSecondary: '#55665C',
+  border: '#E2DDD1',
+  primary: '#0E7A3D',
+  primaryText: '#FFFFFF',
+  primarySoft: '#E3F1E8',
+  accent: '#0E7A3D',
+  accentText: '#0E7A3D',
+  danger: '#B42318',
+  success: '#0E7A3D',
+  bar: '#FFFFFF',
+  bronze: '#E9C9A9',
+  silber: '#E3E6EA',
+  gold: '#D9A92E',
+  onBronze: '#4A2A10',
+  onSilber: '#2B333C',
   onGold: '#2A1F00',
-  bronzeText: '#E0A06A',
-  silberText: '#D7DEE5',
-  goldText: '#F5C84B',
+  bronzeText: '#8F4F1E',
+  silberText: '#56616C',
+  goldText: '#8A6410',
 } as const;
 
-export const Colors = { light: cyan, dark: cyan } as const;
+export const Colors = { light: rasen, dark: rasen } as const;
 
-export type ThemeColor = keyof typeof cyan;
+export type ThemeColor = keyof typeof rasen;
 
-/** Schriften: Barlow Condensed (kursiv) für Titel und Zahlen, Inter für Text. */
+/** Schriften: Barlow Condensed (aufrecht, sehr fett) für Titel und Zahlen, Inter für Text. */
 export const Font = {
-  display: 'BarlowCondensed_900Black_Italic',
-  displayBold: 'BarlowCondensed_800ExtraBold_Italic',
+  display: 'BarlowCondensed_900Black',
+  displayBold: 'BarlowCondensed_800ExtraBold',
   number: 'BarlowCondensed_800ExtraBold',
   label: 'BarlowCondensed_700Bold',
   body: 'Inter_400Regular',

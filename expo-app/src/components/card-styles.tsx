@@ -31,7 +31,7 @@ export function CardStylePicker({ playerId }: { playerId: string }) {
           return <Chip key={s.id} label={locked ? `🔒 ${s.label} · ${s.min} P` : s.label} selected={d.current === s.id} onPress={() => (locked ? setErr(`${s.label} schaltest du ab ${s.min} gesammelten Punkten frei – du hast ${d.earned}.`) : pick(s.id))} />;
         })}
       </Wrap>
-      {!!err && <T size={12} style={{ color: theme.gold }}>{err}</T>}
+      {!!err && <T size={12} style={{ color: theme.goldText }}>{err}</T>}
     </Card>
   );
 }

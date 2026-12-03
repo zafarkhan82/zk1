@@ -82,7 +82,7 @@ export default function Termine() {
 
       {fees.length > 0 && !(state.profile?.isMe && state.profile.hasGuardian) && (
         <Card style={{ gap: 8, borderColor: theme.gold, borderWidth: 1 }}>
-          <Label color="gold">Offene Beiträge</Label>
+          <Label color="goldText">Offene Beiträge</Label>
           {fees.map((f) => (
             <Row key={f.id} style={{ gap: 8 }}>
               <View style={{ flex: 1 }}>

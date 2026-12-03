@@ -178,7 +178,7 @@ export function MvpVote({ enc, raterPlayer, myVote, onVoted }: {
       </View>
       {myVote &&
         (myVote.result.revealed && myVote.result.winners.length > 0 ? (
-          <T size={14} weight="800" color="gold">
+          <T size={14} weight="800" color="goldText">
             🏆 Gewählt: {myVote.result.winners.map((w) => w.nickname).join(' & ')}! Jede*r war heute wichtig fürs Team.
           </T>
         ) : (

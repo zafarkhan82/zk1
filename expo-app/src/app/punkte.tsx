@@ -132,7 +132,7 @@ export default function Punkte() {
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <View>
             <Label>Guthaben</Label>
-            <Num size={60} color="gold">
+            <Num size={60} color="goldText">
               {balance}
             </Num>
           </View>
@@ -153,7 +153,7 @@ export default function Punkte() {
           </>
         )}
         {!!info?.expiring_soon && (
-          <T size={13} weight="700" style={{ color: theme.gold }}>
+          <T size={13} weight="700" style={{ color: theme.goldText }}>
             ⏳ {info.expiring_soon} Punkte verfallen in den nächsten 30 Tagen – jetzt einlösen!
           </T>
         )}
@@ -242,7 +242,7 @@ export default function Punkte() {
                       {v.left != null ? ` · noch ${v.left}` : ''}
                     </T>
                   </View>
-                  <Num size={26} color="gold">
+                  <Num size={26} color="goldText">
                     {v.points_cost}
                   </Num>
                 </Row>

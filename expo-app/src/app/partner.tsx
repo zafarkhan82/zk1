@@ -191,7 +191,7 @@ function PartnerCard({ p, onChange }: { p: Partner; onChange: () => void }) {
                 <T weight="700" style={{ flex: 1 }}>
                   {v.title}
                 </T>
-                <T weight="800" color="gold">
+                <T weight="800" color="goldText">
                   {v.points_cost} P
                 </T>
               </Row>

@@ -136,7 +136,7 @@ function SummaryCard({ s, kid }: { s: NonNullable<ReturnType<typeof useReceivedR
     <Card style={{ gap: 14 }}>
       <Row style={{ gap: 16 }}>
         <View style={{ alignItems: 'center' }}>
-          <Num size={56} color="gold">
+          <Num size={56} color="goldText">
             {stars(s.avg)}
           </Num>
           <T size={11} color="textSecondary">
@@ -223,7 +223,7 @@ function RatingItem({ it, canReport, onReported, fb, kid }: { it: ReceivedItem; 
             <Text style={{ color: theme.text, fontFamily: Font.bold, fontSize: 13, textAlign: 'right' }}>💪 Da geht{'\n'}noch was</Text>
           ) : (
             <>
-              <Text style={{ color: theme.gold, fontFamily: Font.number, fontSize: 24 }}>{stars(it.avg)}</Text>
+              <Text style={{ color: theme.goldText, fontFamily: Font.number, fontSize: 24 }}>{stars(it.avg)}</Text>
               <Stars value={it.avg} size={10} />
             </>
           )}

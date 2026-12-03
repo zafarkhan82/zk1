@@ -1,14 +1,13 @@
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
-import { BarlowCondensed_800ExtraBold_Italic } from '@expo-google-fonts/barlow-condensed/800ExtraBold_Italic';
-import { BarlowCondensed_900Black_Italic } from '@expo-google-fonts/barlow-condensed/900Black_Italic';
+import { BarlowCondensed_900Black } from '@expo-google-fonts/barlow-condensed/900Black';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
 import { useFonts } from 'expo-font';
-import { DarkTheme, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
+import { DefaultTheme, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { router, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -60,8 +59,7 @@ function RootStack() {
   const [fontsLoaded, fontError] = useFonts({
     BarlowCondensed_700Bold,
     BarlowCondensed_800ExtraBold,
-    BarlowCondensed_800ExtraBold_Italic,
-    BarlowCondensed_900Black_Italic,
+    BarlowCondensed_900Black,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
@@ -111,7 +109,7 @@ function RootStack() {
       screenOptions={{
         headerStyle: { backgroundColor: c.background },
         headerTintColor: c.text,
-        headerTitleStyle: { fontFamily: 'BarlowCondensed_800ExtraBold_Italic', fontSize: 22 },
+        headerTitleStyle: { fontFamily: 'BarlowCondensed_800ExtraBold', fontSize: 22 },
         headerShadowVisible: false,
         contentStyle: { backgroundColor: c.background },
         headerBackTitle: 'Zurück',
@@ -171,8 +169,8 @@ function RootStack() {
 }
 
 const NavTheme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: Colors.dark.background, card: Colors.dark.background, text: Colors.dark.text, primary: Colors.dark.primary, border: Colors.dark.border },
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: Colors.dark.background, card: Colors.dark.background, text: Colors.dark.text, primary: Colors.dark.primary, border: Colors.dark.border },
 };
 
 export default function RootLayout() {

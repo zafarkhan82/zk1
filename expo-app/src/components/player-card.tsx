@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import Svg, { Circle, Defs, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 
+import { Avatar } from '@/components/avatar';
 import { Font } from '@/constants/theme';
 import { CATEGORIES } from '@/data/exercises';
 import { useTheme } from '@/hooks/use-theme';
@@ -34,6 +35,8 @@ export interface CardData {
   ageGroup?: string | null;
   /** freischaltbares Kartendesign */
   cardStyle?: CardStyle;
+  /** Profilbild */
+  avatar?: string | null;
 }
 
 export type CardStyle = 'classic' | 'neon' | 'retro' | 'flamme' | 'galaxie';
@@ -46,8 +49,8 @@ function CardStyleOverlay({ style }: { style?: CardStyle }) {
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 140" preserveAspectRatio="none" pointerEvents="none">
       <Defs>
         <LinearGradient id={`f${id}`} x1="0" y1="1" x2="0" y2="0">
-          <Stop offset="0" stopColor="#FF4D00" stopOpacity="0.75" />
-          <Stop offset="0.5" stopColor="#FFB000" stopOpacity="0.25" />
+          <Stop offset="0" stopColor="#FF4D00" stopOpacity="0.35" />
+          <Stop offset="0.5" stopColor="#FFB000" stopOpacity="0.12" />
           <Stop offset="1" stopColor="#FFB000" stopOpacity="0" />
         </LinearGradient>
       </Defs>
@@ -58,134 +61,141 @@ function CardStyleOverlay({ style }: { style?: CardStyle }) {
         </>
       )}
       {style === 'retro' &&
-        [0, 1, 2, 3, 4, 5].map((i) => <Rect key={i} x={-20 + i * 26} y="-10" width="10" height="170" fill="#000000" fillOpacity="0.12" transform="rotate(25 50 70)" />)}
+        [0, 1, 2, 3, 4, 5].map((i) => <Rect key={i} x={-20 + i * 26} y="-10" width="10" height="170" fill="#0E7A3D" fillOpacity="0.05" transform="rotate(25 50 70)" />)}
       {style === 'flamme' && <Path d="M0 140 L0 95 Q8 80 14 92 Q20 70 28 88 Q34 62 44 86 Q50 66 58 88 Q66 70 72 90 Q80 74 86 92 Q94 80 100 96 L100 140 Z" fill={`url(#f${id})`} />}
       {style === 'galaxie' &&
         Array.from({ length: 28 }, (_, i) => (
-          <Circle key={i} cx={(i * 37) % 100} cy={(i * 53) % 140} r={i % 5 === 0 ? 0.9 : 0.45} fill="#FFFFFF" fillOpacity={i % 3 === 0 ? 0.9 : 0.5} />
+          <Circle key={i} cx={(i * 37) % 100} cy={(i * 53) % 140} r={i % 5 === 0 ? 0.9 : 0.45} fill="#1A5FB4" fillOpacity={i % 3 === 0 ? 0.35 : 0.2} />
         ))}
     </Svg>
   );
 }
 
 interface TierStyle {
-  /** Verlauf von oben links nach unten rechts */
+  /** helle Tönung von oben links (Glanz der Stufe) */
   stops: [string, string, string];
+  /** Rahmenfarbe der Karte */
   edge: string;
   text: string;
   sub: string;
   line: string;
-  /** Farbe für Abzeichen/Chips auf dunklem App-Hintergrund */
+  /** Füllfarbe für Abzeichen/Chips */
   chip: string;
   chipText: string;
+  /** gut lesbare Schriftfarbe der Stufe auf hellem Grund */
+  ink: string;
   shine: number;
 }
 
-/** Farbwelt der sechs Kartenstufen */
+const INK = { text: '#10231A', sub: '#55665C', line: 'rgba(16,35,26,0.12)' };
+
+/** Farbwelt der sechs Kartenstufen – helle Karte, farbiger Rahmen */
 export const TIER_STYLE: Record<Tier, TierStyle> = {
-  weiss: { stops: ['#FFFFFF', '#E6EAEF', '#BFC7D1'], edge: '#FFFFFF', text: '#10151C', sub: '#4A5563', line: 'rgba(16,21,28,0.18)', chip: '#F2F4F7', chipText: '#10151C', shine: 0.5 },
-  bronze: { stops: ['#E8A673', '#B4642C', '#4F260C'], edge: '#F3B987', text: '#FFF6EE', sub: '#F7D9C2', line: 'rgba(255,246,238,0.3)', chip: '#C77A3D', chipText: '#1A0E04', shine: 0.22 },
-  silber: { stops: ['#FBFCFE', '#BCC6D1', '#66717E'], edge: '#FFFFFF', text: '#0F1620', sub: '#2C3846', line: 'rgba(15,22,32,0.22)', chip: '#D7DEE5', chipText: '#18202A', shine: 0.45 },
-  gold: { stops: ['#FFF3B0', '#F2C744', '#9C700C'], edge: '#FFF7CF', text: '#251A00', sub: '#4A3705', line: 'rgba(37,26,0,0.25)', chip: '#F5C84B', chipText: '#2A1F00', shine: 0.4 },
-  platin: { stops: ['#4A4E57', '#16171B', '#000000'], edge: '#E5E4E2', text: '#F4F4F2', sub: '#BDBEC2', line: 'rgba(229,228,226,0.35)', chip: '#1B1C20', chipText: '#E5E4E2', shine: 0.16 },
-  diamant: { stops: ['#A8F4FF', '#2D8CFF', '#0A2380'], edge: '#D2F9FF', text: '#FFFFFF', sub: '#DDF6FF', line: 'rgba(255,255,255,0.35)', chip: '#2D8CFF', chipText: '#FFFFFF', shine: 0.3 },
+  weiss: { stops: ['#F1F3F5', '#FFFFFF', '#FFFFFF'], edge: '#C9CFD6', ...INK, chip: '#E3E6EA', chipText: '#2B333C', ink: '#56616C', shine: 0.5 },
+  bronze: { stops: ['#F6E1CC', '#FFFFFF', '#FFFFFF'], edge: '#C77A3D', ...INK, chip: '#E9C9A9', chipText: '#4A2A10', ink: '#8F4F1E', shine: 0.5 },
+  silber: { stops: ['#E9EDF2', '#FFFFFF', '#FFFFFF'], edge: '#9AA5B1', ...INK, chip: '#DDE2E8', chipText: '#2B333C', ink: '#56616C', shine: 0.5 },
+  gold: { stops: ['#FBEFC8', '#FFFFFF', '#FFFFFF'], edge: '#D9A92E', ...INK, chip: '#E5BB4A', chipText: '#2A1F00', ink: '#8A6410', shine: 0.5 },
+  platin: { stops: ['#E2E6EA', '#FFFFFF', '#FFFFFF'], edge: '#5E6A75', ...INK, chip: '#3A434C', chipText: '#FFFFFF', ink: '#3A434C', shine: 0.5 },
+  diamant: { stops: ['#D8EDFF', '#FFFFFF', '#FFFFFF'], edge: '#2D8CFF', ...INK, chip: '#2D8CFF', chipText: '#FFFFFF', ink: '#1A5FB4', shine: 0.5 },
 };
 
-/** Hintergrund der Karte (SVG – sieht in App und Browser gleich aus) */
-function CardBackground({ tier }: { tier: Tier }) {
+/** Hintergrund der Karte: weiß mit Glanz der Stufe, Rahmen und abgeschrägter Ecke oben rechts */
+function CardBackground({ tier, chamfer = true }: { tier: Tier; chamfer?: boolean }) {
   const id = useId().replace(/:/g, '');
   const t = TIER_STYLE[tier];
+  const shape = chamfer ? '1,1 86,1 99,10 99,139 1,139' : '1,1 99,1 99,139 1,139';
   return (
     <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 140" preserveAspectRatio="none">
       <Defs>
         <LinearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={t.stops[0]} />
-          <Stop offset="0.5" stopColor={t.stops[1]} />
+          <Stop offset="0.45" stopColor={t.stops[1]} />
           <Stop offset="1" stopColor={t.stops[2]} />
         </LinearGradient>
-        <LinearGradient id={`s${id}`} x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
-          <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={t.shine} />
-          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
-        </LinearGradient>
       </Defs>
-      <Rect x="0" y="0" width="100" height="140" fill={`url(#g${id})`} />
-      {/* Glanzstreifen */}
-      <Polygon points="30,0 52,0 12,140 -10,140" fill={`url(#s${id})`} />
-      <Polygon points="62,0 70,0 30,140 22,140" fill={`url(#s${id})`} opacity={0.6} />
-      {/* Muster je Stufe */}
-      {tier === 'platin' &&
-        [0, 1, 2, 3, 4, 5].map((i) => <Path key={i} d={`M${-20 + i * 24} 140 L${40 + i * 24} 0`} stroke="#E5E4E2" strokeOpacity={0.12} strokeWidth={0.6} />)}
-      {tier === 'diamant' && (
-        <>
-          <Polygon points="78,8 84,16 78,24 72,16" fill="#FFFFFF" opacity={0.55} />
-          <Polygon points="88,30 91,34 88,38 85,34" fill="#FFFFFF" opacity={0.45} />
-          <Polygon points="12,112 16,118 12,124 8,118" fill="#FFFFFF" opacity={0.35} />
-          <Circle cx="68" cy="34" r="1" fill="#FFFFFF" opacity={0.8} />
-          <Circle cx="20" cy="96" r="0.8" fill="#FFFFFF" opacity={0.7} />
-        </>
-      )}
-      {tier === 'gold' && <Circle cx="86" cy="12" r="22" fill="#FFFFFF" opacity={0.12} />}
+      <Polygon points={shape} fill={`url(#g${id})`} stroke={t.edge} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+      <Polygon points={chamfer ? '3.5,3 85,3 96.5,11 96.5,137 3.5,137' : '3.5,3 96.5,3 96.5,137 3.5,137'} fill="none" stroke={t.edge} strokeOpacity={0.35} strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
     </Svg>
   );
 }
 
-/** Spielerkarte im Stil eines Sammelkarten-Spiels, gefärbt nach Kartenstufe */
-export function PlayerCard({ data, showQr = false, compact = false }: { data: CardData; showQr?: boolean; compact?: boolean }) {
+/** Spielerkarte – helle Sammelkarte, Rahmen in der Farbe der Stufe */
+export function PlayerCard({
+  data,
+  showQr = false,
+  compact = false,
+  trend,
+}: {
+  data: CardData;
+  showQr?: boolean;
+  compact?: boolean;
+  /** Veränderung der Gesamtwertung in den letzten 7 Tagen */
+  trend?: number | null;
+}) {
   const tier = tierFor(data.overall);
   const t = TIER_STYLE[tier.id];
   const isGk = data.position === 'Tor';
   const attrs = (isGk ? [...CATEGORIES.filter((c) => c.id === 'torwart'), ...CATEGORIES.filter((c) => c.id !== 'torwart' && c.id !== 'kopf')] : CATEGORIES.filter((c) => c.id !== 'torwart')).slice(0, 6);
+  const rows = [attrs.slice(0, 3), attrs.slice(3, 6)];
+  const big = compact ? 60 : 76;
 
   return (
     <View
       accessibilityLabel={`Spielerkarte ${data.nickname}, ${tier.label}, Gesamtwertung ${data.overall}`}
-      style={{ borderRadius: 28, padding: compact ? 18 : 22, gap: 14, borderWidth: 2, borderColor: t.edge, overflow: 'hidden' }}>
+      style={{ padding: compact ? 18 : 24, gap: 14, overflow: 'hidden', shadowColor: '#10231A', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
       <CardBackground tier={tier.id} />
       <CardStyleOverlay style={data.cardStyle} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View>
-          <Text style={{ fontFamily: Font.number, fontSize: compact ? 64 : 84, lineHeight: compact ? 64 : 84, color: t.text }}>{data.overall}</Text>
-          <Text style={{ fontFamily: Font.label, fontSize: 16, letterSpacing: 2, color: t.text }}>{POS_SHORT[data.position ?? ''] ?? '—'}</Text>
+          <Text style={{ fontFamily: Font.display, fontSize: big, lineHeight: big, color: t.text }}>{data.overall}</Text>
+          <Text style={{ fontFamily: Font.label, fontSize: 13, letterSpacing: 2, color: t.sub }}>GESAMT</Text>
+          {trend != null && trend > 0 && (
+            <Text style={{ fontFamily: Font.bold, fontSize: 13, color: '#0E7A3D', marginTop: 4 }}>▲ +{trend} diese Woche</Text>
+          )}
         </View>
-        <View style={{ alignItems: 'flex-end', gap: 4, flexShrink: 1 }}>
-          <View style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 1, borderColor: t.line, backgroundColor: 'rgba(255,255,255,0.12)' }}>
-            <Text style={{ fontFamily: Font.label, fontSize: 11, letterSpacing: 1.5, color: t.text }}>{tier.label.toUpperCase()}</Text>
+        <View style={{ alignItems: 'flex-end', gap: 6, flexShrink: 1, paddingRight: 6 }}>
+          <Text style={{ fontFamily: Font.display, fontSize: 22, color: t.text }}>{POS_SHORT[data.position ?? ''] ?? '—'}</Text>
+          <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: t.chip }}>
+            <Text style={{ fontFamily: Font.label, fontSize: 12, letterSpacing: 1.5, color: t.chipText }}>{tier.label.toUpperCase()}</Text>
           </View>
-          {data.jersey != null && <Text style={{ fontFamily: Font.number, fontSize: 32, color: t.text }}>#{data.jersey}</Text>}
-          {!!data.club && (
-            <Text numberOfLines={2} style={{ fontFamily: Font.semibold, fontSize: 12, color: t.sub, textAlign: 'right' }}>
-              {data.club}
-              {data.team ? ` · ${data.team}` : ''}
+        </View>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Avatar uri={data.avatar} name={data.nickname} size={compact ? 52 : 64} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: Font.display, fontSize: compact ? 30 : 38, lineHeight: compact ? 32 : 40, color: t.text, textTransform: 'uppercase' }}>
+            {data.nickname}
+          </Text>
+          {(!!data.club || data.jersey != null) && (
+            <Text numberOfLines={2} style={{ fontFamily: Font.medium, fontSize: 13, color: t.sub }}>
+              {[data.club, data.team, data.jersey != null ? `#${data.jersey}` : null].filter(Boolean).join(' · ')}
             </Text>
           )}
         </View>
       </View>
-
-      <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: Font.display, fontSize: compact ? 34 : 44, color: t.text, textTransform: 'uppercase' }}>
-        {data.nickname}
-      </Text>
       <View style={{ height: 1, backgroundColor: t.line }} />
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
-        {attrs.map((c) => (
-          <View key={c.id} style={{ width: '33.33%', flexDirection: 'row', alignItems: 'baseline', gap: 6 }} accessibilityLabel={`${c.label} ${data.attributes[c.id] ?? 35}`}>
-            <Text style={{ fontFamily: Font.number, fontSize: 26, color: t.text }}>{data.attributes[c.id] ?? 35}</Text>
-            <Text style={{ fontFamily: Font.label, fontSize: 12, letterSpacing: 1.5, color: t.sub }}>{ATTR_SHORT[c.id]}</Text>
+      <View style={{ flexDirection: 'row', gap: 22 }}>
+        {rows.map((col, ci) => (
+          <View key={ci} style={{ flex: 1, gap: 8 }}>
+            {col.map((c) => (
+              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }} accessibilityLabel={`${c.label} ${data.attributes[c.id] ?? 35}`}>
+                <Text style={{ fontFamily: Font.label, fontSize: 14, letterSpacing: 1.5, color: t.sub }}>{ATTR_SHORT[c.id]}</Text>
+                <Text style={{ fontFamily: Font.display, fontSize: 26, lineHeight: 28, color: t.text }}>{data.attributes[c.id] ?? 35}</Text>
+              </View>
+            ))}
           </View>
         ))}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <View>
-          <Text style={{ fontFamily: Font.label, fontSize: 10, letterSpacing: 1.5, color: t.sub }}>GO4PRO-ID</Text>
-          <Text selectable style={{ fontFamily: Font.number, fontSize: 20, letterSpacing: 1, color: t.text }}>
-            {data.go4proId}
-          </Text>
-        </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: showQr ? 'space-between' : 'center', gap: 12 }}>
+        <Text selectable style={{ fontFamily: Font.label, fontSize: 15, letterSpacing: 2, color: t.sub }} accessibilityLabel={`Go4Pro-ID ${data.go4proId}`}>
+          ▦ {data.go4proId}
+        </Text>
         {showQr && (
-          <View style={{ padding: 8, borderRadius: 12, backgroundColor: '#FFFFFF' }} accessibilityLabel="QR-Code zur Spielerkarte">
-            <QRCode value={playerLink(data.go4proId)} size={compact ? 72 : 96} backgroundColor="#FFFFFF" color="#0A0D12" />
+          <View style={{ padding: 8, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: t.line }} accessibilityLabel="QR-Code zur Spielerkarte">
+            <QRCode value={playerLink(data.go4proId)} size={compact ? 72 : 96} backgroundColor="#FFFFFF" color="#10231A" />
           </View>
         )}
       </View>
@@ -207,9 +217,6 @@ export function MiniCard({ data, onPress, width = 132 }: { data: CardData; onPre
       style={({ pressed }) => ({
         width,
         aspectRatio: 0.72,
-        borderRadius: 20,
-        borderWidth: 2,
-        borderColor: t.edge,
         overflow: 'hidden',
         padding: 12,
         justifyContent: 'space-between',
@@ -219,7 +226,7 @@ export function MiniCard({ data, onPress, width = 132 }: { data: CardData; onPre
       <CardBackground tier={tier.id} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View>
-          <Text style={{ fontFamily: Font.number, fontSize: 44, lineHeight: 44, color: t.text }}>{data.overall}</Text>
+          <Text style={{ fontFamily: Font.display, fontSize: 44, lineHeight: 44, color: t.text }}>{data.overall}</Text>
           <Text style={{ fontFamily: Font.label, fontSize: 12, letterSpacing: 1.5, color: t.text }}>{POS_SHORT[data.position ?? ''] ?? '—'}</Text>
         </View>
         {data.jersey != null && <Text style={{ fontFamily: Font.number, fontSize: 18, color: t.text }}>#{data.jersey}</Text>}
@@ -236,7 +243,7 @@ export function MiniCard({ data, onPress, width = 132 }: { data: CardData; onPre
             </Text>
           ))}
         </View>
-        <Text style={{ fontFamily: Font.label, fontSize: 9, letterSpacing: 1.5, color: t.sub }}>{tier.label.toUpperCase()}</Text>
+        <Text style={{ fontFamily: Font.label, fontSize: 9, letterSpacing: 1.5, color: t.ink }}>{tier.label.toUpperCase()}</Text>
       </View>
     </Pressable>
   );
@@ -266,7 +273,7 @@ export function TierLadder({ overall }: { overall: number }) {
                   borderColor: active ? theme.primary : st.edge,
                   opacity: reached ? 1 : 0.35,
                 }}>
-                <CardBackground tier={tr.id} />
+                <CardBackground tier={tr.id} chamfer={false} />
               </View>
               <Text numberOfLines={1} style={{ fontFamily: active ? Font.black : Font.semibold, fontSize: 10, color: active ? theme.text : theme.textSecondary }}>
                 {tr.label}
@@ -298,5 +305,5 @@ export function TierLadder({ overall }: { overall: number }) {
 /** Farben einer Stufe für kleine Elemente (Chips, Zahlen im Kader) */
 export function useTierColors(tier: Tier) {
   const t = TIER_STYLE[tier] ?? TIER_STYLE.weiss;
-  return { edge: t.edge, text: t.chip, on: t.chipText, from: t.stops[1] };
+  return { edge: t.edge, text: t.ink, on: t.chipText, from: t.chip };
 }

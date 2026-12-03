@@ -160,7 +160,7 @@ function ListingCard({ l, partners, onOffer }: { l: Listing; partners: { id: str
         </View>
         {l.rating != null && (
           <View style={{ alignItems: 'center' }}>
-            <T size={22} weight="800" color="gold">
+            <T size={22} weight="800" color="goldText">
               {Math.round(l.rating)}
             </T>
             <T size={10} color="textSecondary">
@@ -276,7 +276,7 @@ function NewListing({ onDone }: { onDone: () => void }) {
         ))}
       </Wrap>
       {elig && !elig.ok ? (
-        <T size={14} style={{ color: theme.gold }}>
+        <T size={14} style={{ color: theme.goldText }}>
           {elig.reason}
           {elig.overall != null ? ` (aktuell ${elig.overall})` : elig.avg != null ? ` (aktuell Ø ${elig.avg})` : ''}
         </T>

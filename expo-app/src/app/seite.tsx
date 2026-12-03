@@ -96,7 +96,7 @@ export default function Seite() {
       </T>
       {d && !d.unlocked && (
         <Card style={{ gap: 8 }}>
-          <Label color="gold">Noch gesperrt</Label>
+          <Label color="goldText">Noch gesperrt</Label>
           <Progress value={d.earned / d.threshold} color={theme.gold} />
           <T size={13}>
             {d.earned} von {d.threshold} Punkten. Bewerte andere, um Punkte zu sammeln – du kannst die Seite aber schon vorbereiten.

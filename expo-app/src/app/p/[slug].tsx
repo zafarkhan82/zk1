@@ -74,7 +74,7 @@ export default function PublicPage() {
             </View>
             {d.ratings?.count > 0 && (
               <View style={{ alignItems: 'center', gap: 4 }}>
-                <Text style={{ color: theme.gold, fontFamily: Font.number, fontSize: 40 }}>{stars(Number(d.ratings.avg))}</Text>
+                <Text style={{ color: theme.goldText, fontFamily: Font.number, fontSize: 40 }}>{stars(Number(d.ratings.avg))}</Text>
                 <Stars value={Number(d.ratings.avg)} size={12} />
                 <T size={11} color="textSecondary">
                   {d.ratings.count} Bewertungen

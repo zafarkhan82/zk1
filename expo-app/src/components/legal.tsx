@@ -15,7 +15,7 @@ export function LegalPage({ title, stand, sections }: { title: string; stand: st
   const render = (s: string) =>
     s.split(/(\[[^\]]+\])/g).map((part, i) =>
       part.startsWith('[') ? (
-        <Text key={i} style={{ color: theme.gold, fontFamily: Font.bold }}>
+        <Text key={i} style={{ color: theme.goldText, fontFamily: Font.bold }}>
           {part}
         </Text>
       ) : (
