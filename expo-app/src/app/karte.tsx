@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { Platform, Share, View } from 'react-native';
+import { Platform, Share, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { CardStylePicker } from '@/components/card-styles';
+import { AttributeBars, TeamProps, TwoViews, useTwoViews } from '@/components/deine-wertung';
 import { PlayerCard, TierLadder } from '@/components/player-card';
 import { Button, Card, Columns, H, Label, Progress, Row, Screen, StripeHeader, T } from '@/components/ui';
+import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { playerLink, usePlayerRating } from '@/lib/rating';
 import { useStore } from '@/lib/store';
@@ -23,6 +25,7 @@ export default function Karte() {
   const profile = state.profile!;
   const rating = usePlayerRating(profile.id, state.logs.length);
   const team = teams.find((t) => t.status === 'approved');
+  const views = useTwoViews(profile.id);
 
   if (!rating) return <Screen topInset={false}><T color="textSecondary">Lade deine Wertung …</T></Screen>;
 
@@ -44,15 +47,30 @@ export default function Karte() {
       wide
       topInset={false}
       header={
-        <StripeHeader height={140}>
-          <H size={48}>Deine Karte</H>
-          <T size={14} color="textSecondary">
-            Gesamtwertung 35–79 aus allem, was zu dir zählt
-          </T>
+        <StripeHeader height={130}>
+          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
+            <View style={{ flex: 1 }}>
+              <H size={44}>Deine Wertung</H>
+              <T size={15} color="textSecondary">
+                Nur du gegen dich.
+              </T>
+            </View>
+            <View style={{ width: 66, height: 66, borderRadius: 16, borderWidth: 2, borderColor: theme.gold, backgroundColor: theme.backgroundElement, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`Gesamtwertung ${rating.overall}`}>
+              <Text style={{ fontFamily: Font.display, fontSize: 26, lineHeight: 28, color: theme.text }}>{rating.overall}</Text>
+              <Text style={{ fontFamily: Font.label, fontSize: 9, letterSpacing: 1.5, color: theme.textSecondary }}>GESAMT</Text>
+            </View>
+          </Row>
         </StripeHeader>
       }>
       <Columns
         left={
+          <>
+            <AttributeBars rating={rating} isGk={profile.position === 'Tor'} />
+            <TwoViews playerId={profile.id} views={views.data} onSaved={views.reload} />
+            <TeamProps views={views.data} />
+          </>
+        }
+        right={
           <>
             <PlayerCard
               data={{
@@ -65,13 +83,17 @@ export default function Karte() {
                 attributes: rating.attributes,
                 go4proId: rating.go4proId,
                 cardStyle: players.find((pl) => pl.id === profile.id)?.cardStyle,
+                avatar: players.find((pl) => pl.id === profile.id)?.avatar,
+                tier: rating.bestTier ?? undefined,
               }}
+              trend={delta}
+              showQr
             />
             <CardStylePicker playerId={profile.id} />
             <Card style={{ alignItems: 'center', gap: 12 }}>
               <Label>Dein QR-Code</Label>
               <View style={{ padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF' }}>
-                <QRCode value={link} size={200} backgroundColor="#FFFFFF" color="#0A0D12" />
+                <QRCode value={link} size={200} backgroundColor="#FFFFFF" color="#10231A" />
               </View>
               <T size={13} color="textSecondary" style={{ textAlign: 'center' }}>
                 Trainer*innen oder Scouts scannen ihn und sehen deine Karte. Was sichtbar ist, bestimmen deine Eltern (Einstellungen →
@@ -79,10 +101,6 @@ export default function Karte() {
               </T>
               <Button title="Link teilen" variant="secondary" onPress={share} style={{ alignSelf: 'stretch' }} />
             </Card>
-          </>
-        }
-        right={
-          <>
             <Card>
               <Row style={{ justifyContent: 'space-between' }}>
                 <Label>Gesamtwertung</Label>
@@ -93,7 +111,7 @@ export default function Karte() {
               <H size={56} color="primary">
                 {rating.overall}
               </H>
-              <TierLadder overall={rating.overall} />
+              <TierLadder overall={rating.overall} best={rating.bestTier} />
             </Card>
 
             <Card style={{ gap: 14 }}>

@@ -244,9 +244,9 @@ begin
                                 created_by, created_at, season, age_group)
   select leo, x.ex, our_club, our_team, x.lv::level, null, true, 'confirmed', now() - (x.d || ' days')::interval, now() - (x.d || ' days')::interval, u_trainer,
          u_kind, now() - (x.d || ' days')::interval, season, 'D'
-    from (values ('jonglieren','gold',30), ('ballannahme-wand','gold',26), ('slalom','silber',24), ('finten','silber',21), ('wandpass','gold',18),
-                 ('passgenauigkeit','silber',15), ('torschuss-ecken','gold',12), ('schwacher-fuss','silber',10), ('koordinationsleiter','gold',8),
-                 ('sprint-20','silber',6), ('shuttle-run','silber',4), ('spielanalyse','bronze',3), ('rondo','gold',2), ('eins-gegen-eins','silber',1)) x(ex, lv, d)
+    from (values ('jonglieren','gold',95), ('ballannahme-wand','gold',80), ('slalom','silber',70), ('finten','silber',60), ('wandpass','gold',50),
+                 ('passgenauigkeit','silber',42), ('torschuss-ecken','gold',35), ('schwacher-fuss','silber',28), ('koordinationsleiter','gold',40),
+                 ('sprint-20','silber',33), ('shuttle-run','silber',9), ('spielanalyse','bronze',6), ('rondo','gold',3), ('eins-gegen-eins','silber',1)) x(ex, lv, d)
    where exists (select 1 from exercises where id = x.ex);
   insert into exercise_entries (player_id, exercise_id, club_id, team_id, level, achieved, status, player_confirmed_at, created_by, created_at, season, age_group)
   select mia, x.ex, our_club, demo_id('team:e'), 'bronze', true, 'confirmed', now() - (x.d || ' days')::interval, u_eltern, now() - (x.d || ' days')::interval, season, 'E'
@@ -372,12 +372,13 @@ declare
     'news','org_admins','parent_requests','partners','payment_orders','peer_ratings','player_club_history','players','points_ledger','ratings','redemptions',
     'sponsor_listings','sponsor_offers','subscriptions','sync_runs','team_members','team_staff','teams','trainer_ratings','voucher_codes','vouchers',
     'redemption_requests','push_subscriptions','ride_passengers','rides','event_responses','training_plans','events','custom_drills','player_notes',
-    'team_cash','fee_dues','team_fees','team_goals','mvp_votes','player_videos','nudges'];
+    'team_cash','fee_dues','team_fees','team_goals','mvp_votes','player_videos','nudges','self_checks'];
   t text;
 begin
   -- Nur Tabellen, die es gibt
   data_tables := array(select x from unnest(data_tables) x where to_regclass('public.' || x) is not null);
-  execute 'truncate table ' || array_to_string(data_tables, ', ') || ' restart identity';
+  -- cascade: neue Tabellen mit Verweis auf Spieler/Teams blockieren den nächtlichen Reset nicht
+  execute 'truncate table ' || array_to_string(data_tables, ', ') || ' restart identity cascade';
   -- Verweise der Struktur auf Konten lösen, dann alle fremden Konten entfernen (Betreiber-Konten bleiben)
   update org_units set created_by = null where created_by is not null;
   update staffeln set created_by = null where created_by is not null;

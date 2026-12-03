@@ -250,17 +250,17 @@ export function MiniCard({ data, onPress, width = 132 }: { data: CardData; onPre
 }
 
 /** Alle sechs Stufen mit festen Grenzen; die eigene ist hervorgehoben */
-export function TierLadder({ overall }: { overall: number }) {
+export function TierLadder({ overall, best }: { overall: number; best?: Tier | null }) {
   const theme = useTheme();
-  const current = tierFor(overall);
-  const next = nextTier(overall);
+  const current = shownTier(overall, best);
+  const next = nextTier(overall, best);
   return (
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
         {TIERS.map((tr) => {
           const st = TIER_STYLE[tr.id];
           const active = tr.id === current.id;
-          const reached = overall >= tr.min;
+          const reached = TIERS.indexOf(tr) <= TIERS.indexOf(current);
           return (
             <View key={tr.id} style={{ flex: 1, alignItems: 'center', gap: 4 }} accessibilityLabel={`${tr.label} ${tr.min} bis ${tr.max}${active ? ', deine Stufe' : ''}`}>
               <View
