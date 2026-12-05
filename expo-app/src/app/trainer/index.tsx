@@ -264,6 +264,14 @@ export default function TrainerHub() {
             <Button title="⭐ Bewerten" onPress={() => router.push({ pathname: '/bewerten', params: { als: 'trainer' } })} style={{ flex: 1 }} />
             <Button title="+ Begegnung" variant="secondary" onPress={() => router.push('/begegnung-neu')} style={{ flex: 1 }} />
           </Row>
+          <Card onPress={() => router.push('/trainer/feedback')} style={{ gap: 4 }}>
+            <T weight="800" size={16}>
+              🗣️ Feedback nach dem Spiel
+            </T>
+            <T size={13} color="textSecondary">
+              Anfrage per WhatsApp/QR teilen, Rücklauf sehen, Auswertung pro Spiel und Saison.
+            </T>
+          </Card>
           <ReportedRatings />
           <RatingAlerts />
           <Button title="Nachricht an dein Team schreiben" variant="secondary" onPress={() => router.push('/nachricht-neu')} />

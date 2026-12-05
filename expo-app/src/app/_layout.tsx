@@ -132,6 +132,9 @@ function RootStack() {
       <Stack.Screen name="admin" options={{ title: 'Admin' }} />
       <Stack.Screen name="trainer/index" options={{ title: 'Trainer-Bereich' }} />
       <Stack.Screen name="trainer/team/[id]" options={{ title: 'Team' }} />
+      <Stack.Screen name="trainer/feedback/index" options={{ title: 'Spiel-Feedback', headerTitle: '' }} />
+      <Stack.Screen name="trainer/feedback/[id]" options={{ title: 'Spiel-Feedback', headerTitle: '' }} />
+      <Stack.Screen name="trainer/feedback/spieler/[id]" options={{ title: 'Spiel-Feedback · Saison', headerTitle: '' }} />
       <Stack.Screen name="verein/[id]" options={{ title: 'Verein' }} />
       <Stack.Screen name="karte" options={{ title: 'Spielerkarte', headerTitle: '' }} />
       <Stack.Screen name="einladung" options={{ title: 'Einladung', headerShown: false }} />
