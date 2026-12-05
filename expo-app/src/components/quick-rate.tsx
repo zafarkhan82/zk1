@@ -121,14 +121,14 @@ export function QuickRate({ enc, raterPlayer, onRated }: { enc: InboxEncounter; 
               transform: [{ scale: pressed ? 0.94 : 1 }],
               opacity: t.kid && f.v < 3 ? 0.2 : busy ? 0.5 : 1,
             })}>
-            <Text style={{ fontSize: 28 }}>{t.kid && f.v < 3 ? '🛡️' : f.emoji}</Text>
+            <Text style={{ fontSize: 28 }}>{t.kid && f.v < 3 ? '🛡' : f.emoji}</Text>
             <Text style={{ color: theme.textSecondary, fontFamily: Font.black, fontSize: 12 }}>{f.v}</Text>
           </Pressable>
         ))}
       </View>
       {t.kid && (
         <T size={11} color="textSecondary" style={{ textAlign: 'center' }}>
-          🛡️ {t.nickname} ist unter 12 – hier gibt es nur freundliche Bewertungen (ab 3).
+          🛡 {t.nickname} ist unter 12 – hier gibt es nur freundliche Bewertungen (ab 3).
         </T>
       )}
       {!!err && <T size={12} style={{ color: theme.danger }}>{err}</T>}

@@ -78,14 +78,14 @@ function ClubCard({ clubId, rows, onChanged }: { clubId: string; rows: StaffRow[
     <Card>
       <Row style={{ justifyContent: 'space-between' }}>
         <T weight="800" size={18} style={{ flex: 1 }}>
-          🏟️ {first.clubName}
+          🏟 {first.clubName}
         </T>
         <T size={12} color="textSecondary">
           {first.role === 'club_admin' ? 'Vereins-Admin' : 'Trainer*in'}
         </T>
       </Row>
       {approved && first.role === 'club_admin' && (
-        <Button title="⚙️ Vereins-Administration" onPress={() => router.push({ pathname: '/verein/[id]', params: { id: clubId } })} />
+        <Button title="⚙ Vereins-Administration" onPress={() => router.push({ pathname: '/verein/[id]', params: { id: clubId } })} />
       )}
       {!approved && (
         <T size={14} color="textSecondary">
@@ -324,10 +324,10 @@ export default function TrainerHub() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {[
             { emoji: '⭐', label: 'Bewerten', go: () => router.push({ pathname: '/bewerten', params: { als: 'trainer' } }) },
-            { emoji: '📅', label: 'Termine', go: () => router.push('/termine') },
-            { emoji: '✉️', label: 'Nachricht ans Team', go: () => router.push('/nachricht-neu') },
+            { emoji: '🗓', label: 'Termine', go: () => router.push('/termine') },
+            { emoji: '✉', label: 'Nachricht ans Team', go: () => router.push('/nachricht-neu') },
             { emoji: '➕', label: 'Training/Spiel anlegen', go: () => router.push('/begegnung-neu') },
-            { emoji: '🗣️', label: 'Feedback nach dem Spiel', go: () => router.push('/trainer/feedback') },
+            { emoji: '🗣', label: 'Feedback nach dem Spiel', go: () => router.push('/trainer/feedback') },
           ].map((k) => (
             <Pressable
               key={k.label}

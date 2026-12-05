@@ -186,7 +186,7 @@ export const CHALLENGE_POOL: Challenge[] = [
   { id: 'technik', emoji: '🎯', title: 'Ballzauberer', description: '3 Übungen Ballkontrolle oder Dribbling.', target: 3, xp: 35, progress: (l) => catCount('ballkontrolle')(l) + catCount('dribbling')(l) },
   { id: 'schuss', emoji: '🥅', title: 'Torjäger', description: '2 Schuss-Übungen.', target: 2, xp: 30, progress: catCount('schiessen') },
   { id: 'athlet', emoji: '💪', title: 'Athlet', description: '2 Athletik- oder Koordinations-Übungen.', target: 2, xp: 30, progress: (l) => catCount('athletik')(l) + catCount('koordination')(l) },
-  { id: 'minuten', emoji: '⏱️', title: 'Dranbleiben', description: '120 Minuten Fußball im Tagebuch.', target: 120, xp: 40, progress: (_, d) => d.reduce((s, e) => s + e.minutes, 0) },
+  { id: 'minuten', emoji: '⏱', title: 'Dranbleiben', description: '120 Minuten Fußball im Tagebuch.', target: 120, xp: 40, progress: (_, d) => d.reduce((s, e) => s + e.minutes, 0) },
   { id: 'passmaster', emoji: '🔁', title: 'Passmaschine', description: '2 Pass-Übungen.', target: 2, xp: 30, progress: catCount('passen') },
   { id: 'kopf', emoji: '🧠', title: 'Schlauer Spieler', description: '1 Übung aus Kopf & Taktik.', target: 1, xp: 25, progress: catCount('kopf') },
 ];

@@ -125,7 +125,7 @@ export default function Termine() {
         <ActivityIndicator color={theme.primary} style={{ marginTop: 30 }} />
       ) : upcoming.length === 0 ? (
         <EmptyState
-          emoji="📅"
+          emoji="🗓"
           title="Keine Termine"
           text={asTrainer ? 'Leg Trainings und Spiele an – Eltern sagen dann mit einem Tipp zu oder ab.' : 'Sobald die Trainerin/der Trainer Termine anlegt, sagst du hier mit einem Tipp zu oder ab.'}
         />

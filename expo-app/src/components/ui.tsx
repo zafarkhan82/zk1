@@ -99,6 +99,10 @@ export function Grid({ children, gap = 10 }: { children: ReactNode[]; gap?: numb
 }
 
 /** Fließtext (Inter) */
+/** Entfernt das Zeichen „bunt darstellen“ (U+FE0F), damit Emojis auch in getippten Texten einfarbig bleiben */
+const mono = (c: ReactNode): ReactNode =>
+  typeof c === 'string' ? c.replace(/\uFE0F/g, '') : Array.isArray(c) ? c.map((x) => (typeof x === 'string' ? x.replace(/\uFE0F/g, '') : x)) : c;
+
 export function T({
   children,
   size = 16,
@@ -124,7 +128,7 @@ export function T({
       onPress={onPress}
       accessibilityRole={onPress ? 'link' : undefined}
       style={[{ color: theme[color], fontSize: size, fontFamily: INTER[weight], lineHeight: Math.round(size * 1.4) }, style]}>
-      {children}
+      {mono(children)}
     </Text>
   );
 }

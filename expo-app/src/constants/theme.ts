@@ -37,16 +37,21 @@ export const Colors = { light: rasen, dark: rasen } as const;
 export type ThemeColor = keyof typeof rasen;
 
 /** Schriften: Barlow Condensed (aufrecht, sehr fett) für Titel und Zahlen, Inter für Text. */
+// Im Web hängt an jeder Schrift die einfarbige Emoji-Schrift (public/index.html), damit Emojis
+// flach, fett und in Textfarbe erscheinen statt bunt wie im Messenger.
+const E = Platform.OS === 'web' ? 'Go4ProEmoji, ' : '';
 export const Font = {
-  display: 'BarlowCondensed_900Black',
-  displayBold: 'BarlowCondensed_800ExtraBold',
-  number: 'BarlowCondensed_800ExtraBold',
-  label: 'BarlowCondensed_700Bold',
-  body: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-  black: 'Inter_800ExtraBold',
+  display: `${E}BarlowCondensed_900Black`,
+  displayBold: `${E}BarlowCondensed_800ExtraBold`,
+  number: `${E}BarlowCondensed_800ExtraBold`,
+  label: `${E}BarlowCondensed_700Bold`,
+  body: `${E}Inter_400Regular`,
+  medium: `${E}Inter_500Medium`,
+  semibold: `${E}Inter_600SemiBold`,
+  bold: `${E}Inter_700Bold`,
+  black: `${E}Inter_800ExtraBold`,
+  /** nur für reine Emoji-Texte */
+  emoji: Platform.OS === 'web' ? 'Go4ProEmoji' : undefined,
 } as const;
 
 export const Fonts = Platform.select({

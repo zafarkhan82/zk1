@@ -160,7 +160,7 @@ export default function Ich() {
         }
         right={
           <>
-      <More title="⚙️ Einstellungen & Abmelden">
+      <More title="⚙ Einstellungen & Abmelden">
       <Row style={{ gap: 16 }}>
         <AvatarPicker uri={players.find((p) => p.id === profile.id)?.avatar} name={profile.nickname} size={76} onSave={(d) => setPlayerAvatar(profile.id, d)} ring={rating ? TIER_STYLE[tierFor(rating.overall).id].edge : undefined} />
         <View style={{ flex: 1 }}>

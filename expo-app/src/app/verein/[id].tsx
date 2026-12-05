@@ -148,7 +148,7 @@ export default function ClubAdmin() {
         <Chip label={`⚽ Spieler${pendingCount ? ` (${pendingCount})` : ''}`} selected={tab === 'spieler'} onPress={() => setTab('spieler')} />
         <Chip label="📜 Historie" selected={tab === 'historie'} onPress={() => setTab('historie')} />
         <Chip label="🔗 fussball.de" selected={tab === 'fussballde'} onPress={() => setTab('fussballde')} />
-        <Chip label="🗣️ Feedback" selected={tab === 'feedback'} onPress={() => setTab('feedback')} />
+        <Chip label="🗣 Feedback" selected={tab === 'feedback'} onPress={() => setTab('feedback')} />
       </Wrap>
 
       {!!msg && (

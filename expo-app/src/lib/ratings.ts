@@ -22,7 +22,7 @@ export const CATEGORY_ORDER: Category[] = ['technik', 'spielverstaendnis', 'athl
 export const KIND: Record<EncounterKind, { label: string; emoji: string }> = {
   einzelaktion: { label: 'Einzelaktion', emoji: '🎯' },
   training: { label: 'Training', emoji: '⚽' },
-  spiel: { label: 'Spiel', emoji: '🏟️' },
+  spiel: { label: 'Spiel', emoji: '🏟' },
   turnier: { label: 'Turnier', emoji: '🏆' },
 };
 

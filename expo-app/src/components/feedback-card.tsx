@@ -17,7 +17,7 @@ export function OpenFeedbackCard({ playerId }: { playerId: string }) {
       {open.map((f) => (
         <Card key={f.id} onPress={() => router.push({ pathname: '/feedback/[id]', params: { id: f.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 2, borderColor: theme.gold }}>
           <View aria-hidden style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: theme.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 24 }}>🗣️</Text>
+            <Text style={{ fontSize: 24 }}>🗣</Text>
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Label color="goldText">Feedback nach dem Spiel · {deadlineText(f.deadline)}</Label>
