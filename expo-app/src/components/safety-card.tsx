@@ -19,7 +19,7 @@ export function SafetyCard({ kid }: { kid: boolean }) {
       </Pressable>
       <Pressable accessibilityRole="button" onPress={() => setOpen((o) => !o)} style={{ minHeight: 36, justifyContent: 'center' }}>
         <T size={13} weight="700" color="success">
-          🛡️ So schützen wir dich {open ? '▲' : '▼'}
+          🛡 So schützen wir dich {open ? '▲' : '▼'}
         </T>
       </Pressable>
       {open && (

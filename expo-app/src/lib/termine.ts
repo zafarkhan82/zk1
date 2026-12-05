@@ -7,9 +7,9 @@ export type Answer = 'zugesagt' | 'abgesagt' | 'vielleicht';
 
 export const EVENT_KIND: Record<EventKind, { label: string; emoji: string }> = {
   training: { label: 'Training', emoji: '⚽' },
-  spiel: { label: 'Spiel', emoji: '🏟️' },
+  spiel: { label: 'Spiel', emoji: '🏟' },
   turnier: { label: 'Turnier', emoji: '🏆' },
-  sonstiges: { label: 'Termin', emoji: '📅' },
+  sonstiges: { label: 'Termin', emoji: '🗓' },
 };
 
 export interface EventItem {

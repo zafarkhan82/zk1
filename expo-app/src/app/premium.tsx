@@ -227,7 +227,7 @@ export default function Premium() {
       )}
 
       <Card style={{ backgroundColor: theme.primarySoft, borderColor: theme.primarySoft }}>
-        <T weight="700">🏟️ Vereinslizenz</T>
+        <T weight="700">🏟 Vereinslizenz</T>
         <T size={14}>
           Euer Verein kann eine Lizenz für die ganze Jugendabteilung buchen – dann ist Premium für alle Spieler*innen inklusive,
           z. B. finanziert über Förderverein oder Sponsor. Sprich deine*n Jugendleiter*in an.

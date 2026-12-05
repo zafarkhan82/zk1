@@ -35,6 +35,21 @@
       })();
     </script>
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="go4pro-emoji">
+      /* Emojis einfarbig, flach und fett (Noto Emoji Bold, SIL OFL) statt bunter Messenger-Emojis */
+      @font-face {
+        font-family: 'Go4ProEmoji';
+        src: url('/zk1/fonts/go4pro-emoji.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: block;
+        unicode-range: U+2190-21FF, U+2300-23FF, U+2460-24FF, U+25A0-27BF, U+2900-297F, U+2B00-2BFF, U+1F000-1FAFF, U+200D, U+FE0F, U+20E3;
+      }
+      /* Texte ohne eigene Schrift (z. B. reine Emoji-Zeilen) */
+      #root [dir='auto'] {
+        font-family: Go4ProEmoji, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      }
+    </style>
+    <link rel="preload" href="/zk1/fonts/go4pro-emoji.woff2" as="font" type="font/woff2" crossorigin />
     <style id="expo-reset">
       /* These styles make the body full-height */
       html,
@@ -61,6 +76,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/zk1/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer></script><script src="/zk1/_expo/static/js/web/__common-e17e4b5764426f659045275efcfd964f.js" defer></script><script src="/zk1/_expo/static/js/web/entry-3c2096697c6a0c3d11e1bee96ba13a26.js" defer></script>
+  <script src="/zk1/_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js" defer></script><script src="/zk1/_expo/static/js/web/__common-a1af547ee38dbbc284a8f01f7d9aa70f.js" defer></script><script src="/zk1/_expo/static/js/web/entry-34c4c24b79ce008dba23bdf72db1970b.js" defer></script>
 </body>
 </html>

@@ -244,7 +244,7 @@ function RatingItem({ it, canReport, onReported, fb, kid }: { it: ReceivedItem; 
       {canReport &&
         (it.reported ? (
           <T size={12} color="textSecondary">
-            🛡️ Gemeldet – deine Trainerin/dein Trainer schaut es sich an. {it.rater ?? 'Die Person'} erfährt nicht, dass du gemeldet hast.
+            🛡 Gemeldet – deine Trainerin/dein Trainer schaut es sich an. {it.rater ?? 'Die Person'} erfährt nicht, dass du gemeldet hast.
           </T>
         ) : reporting ? (
           <View style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: theme.background }}>

@@ -4,13 +4,13 @@ type P = { size?: number; color: string; strokeWidth?: number };
 
 /** Einheitliche Linien-Icons (statt Emojis) */
 export const Icon = {
-  Home: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Home: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M4 11l8-7 8 7v9H4z" />
       <Path d="M10 20v-5h4v5" />
     </Svg>
   ),
-  Ball: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Ball: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Circle cx={12} cy={12} r={9} />
       <Path d="M12 7l4 3-1.5 4.5h-5L8 10z" />
@@ -21,36 +21,36 @@ export const Icon = {
       <Path d="M12 5v14M5 12h14" />
     </Svg>
   ),
-  Shield: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Shield: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round">
       <Path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
     </Svg>
   ),
-  Bell: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Bell: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z" />
       <Path d="M10 21h4" />
     </Svg>
   ),
-  User: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  User: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
       <Circle cx={12} cy={8} r={4} />
       <Path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
     </Svg>
   ),
-  Diary: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Diary: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M5 4h11l3 3v13H5z" />
       <Path d="M9 10h6M9 14h6" />
     </Svg>
   ),
-  Pitch: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Pitch: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
       <Rect x={3} y={5} width={18} height={14} rx={2} />
       <Path d="M12 5v14M3 12h3M18 12h3" />
     </Svg>
   ),
-  Trophy: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Trophy: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M8 4h8v5a4 4 0 0 1-8 0z" />
       <Path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" />
@@ -66,30 +66,30 @@ export const Icon = {
       <Path d="M9 5l7 7-7 7" />
     </Svg>
   ),
-  Whistle: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Whistle: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Circle cx={9} cy={14} r={5} />
       <Path d="M13 11l8-4M12 9h9" />
     </Svg>
   ),
-  Star: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Star: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
     </Svg>
   ),
-  Timer: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Timer: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Circle cx={12} cy={13.5} r={7.5} />
       <Path d="M12 13.5V10M10 2.5h4M12 2.5V6" />
     </Svg>
   ),
-  Card: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Card: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Rect x={5} y={3} width={14} height={18} rx={2.5} />
       <Path d="M9 8h6M9 12h6M9 16h3" />
     </Svg>
   ),
-  People: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  People: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Circle cx={9} cy={8} r={3.5} />
       <Path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5" />
@@ -106,7 +106,7 @@ export const Icon = {
       <Path d="M8 5.5v13l10.5-6.5z" />
     </Svg>
   ),
-  Qr: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Qr: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round">
       <Rect x={3.5} y={3.5} width={6.5} height={6.5} rx={1} />
       <Rect x={14} y={3.5} width={6.5} height={6.5} rx={1} />
@@ -114,7 +114,7 @@ export const Icon = {
       <Path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM18 14h2.5M14 18v2.5" />
     </Svg>
   ),
-  Lock: ({ size = 24, color, strokeWidth = 2 }: P) => (
+  Lock: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Rect x={5} y={10.5} width={14} height={10} rx={2} />
       <Path d="M8 10.5V8a4 4 0 018 0v2.5" />

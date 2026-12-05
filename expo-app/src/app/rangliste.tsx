@@ -23,14 +23,14 @@ export default function Rangliste() {
     if (!team && (scope === 'team' || scope === 'league'))
       return (
         <EmptyState
-          emoji="🛡️"
+          emoji="🛡"
           title="Noch kein Team"
           text="Tritt mit dem Code deines Trainers einem Team bei. Dann siehst du, wo du im Team und in deiner Spielklasse stehst."
           action={<Button title="Team beitreten" onPress={() => router.push('/team')} />}
         />
       );
     if (scope === 'league')
-      return <EmptyState emoji="🏟️" title="Keine Spielklasse" text="Für dein Team ist noch keine Spielklasse hinterlegt. Dein Verein kann sie im Vereinsbereich eintragen." />;
+      return <EmptyState emoji="🏟" title="Keine Spielklasse" text="Für dein Team ist noch keine Spielklasse hinterlegt. Dein Verein kann sie im Vereinsbereich eintragen." />;
     return <EmptyState emoji="📊" title="Noch keine Wertung" text="Sobald bestätigte Übungen da sind, erscheint hier die Rangliste." />;
   };
 

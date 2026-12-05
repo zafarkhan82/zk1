@@ -187,7 +187,7 @@ export default function Admin() {
             setMsg('');
             const { data, error } = await supabase.functions.invoke('fussballde-sync', { body: {} });
             setBusy(false);
-            setMsg(error ? errorText(error) : data?.status === 'ok' ? `✅ ${data.teams} Teams, ${data.matches} Spiele abgeglichen` : `ℹ️ ${data?.message ?? 'Fertig'}`);
+            setMsg(error ? errorText(error) : data?.status === 'ok' ? `✅ ${data.teams} Teams, ${data.matches} Spiele abgeglichen` : `ℹ ${data?.message ?? 'Fertig'}`);
           }}
         />
       </Card>

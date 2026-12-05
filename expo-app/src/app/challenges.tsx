@@ -11,8 +11,8 @@ import { useStore } from '@/lib/store';
 import { errorText } from '@/lib/supabase';
 
 const TIERS = [
-  { emoji: '🏘️', title: 'Lokal', text: 'Dein Verein und Vereine in deiner Stadt' },
-  { emoji: '🗺️', title: 'Regional', text: 'Dein Kreis und Landesverband' },
+  { emoji: '🏘', title: 'Lokal', text: 'Dein Verein und Vereine in deiner Stadt' },
+  { emoji: '🗺', title: 'Regional', text: 'Dein Kreis und Landesverband' },
   { emoji: '🇩🇪', title: 'National', text: 'Alle deines Jahrgangs in Deutschland' },
   { emoji: '🌍', title: 'International', text: 'Vergleich mit Talenten aus anderen Ländern' },
 ];

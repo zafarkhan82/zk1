@@ -159,7 +159,7 @@ export default function TeamDetail() {
       ))}
 
       <Row style={{ gap: 8 }}>
-        <Button title="📅 Termine" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/termine')} />
+        <Button title="🗓 Termine" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/termine')} />
         <Button title="💶 Teamkasse" variant="secondary" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/kasse/[team]', params: { team: String(id), name: team?.teamName ?? '' } })} />
       </Row>
       <SectionTitle>Kader ({approved.length})</SectionTitle>

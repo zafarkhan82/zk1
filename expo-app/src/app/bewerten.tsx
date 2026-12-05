@@ -342,7 +342,7 @@ function RateForm({ enc, target, raterPlayer, onDone }: { enc: InboxEncounter; t
           </Wrap>
         </View>
       ))}
-      {opts.kid && <T size={11} color="textSecondary">🛡️ Unter 12: Sätze sind besonders freundlich formuliert.</T>}
+      {opts.kid && <T size={11} color="textSecondary">🛡 Unter 12: Sätze sind besonders freundlich formuliert.</T>}
       {!!err && <T size={13} style={{ color: theme.danger }}>{err}</T>}
       <T size={11} color="textSecondary">
         +10 Punkte pro Bewertung, bis zu 10 Bewertungen am Tag (100 Punkte).

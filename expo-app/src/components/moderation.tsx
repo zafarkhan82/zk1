@@ -154,7 +154,7 @@ export function RatingAlerts() {
       <Label color="goldText">Auffälligkeiten (14 Tage)</Label>
       {a.low.map((l) => (
         <T key={'l' + l.player} size={14}>
-          ⚠️ <T weight="800" size={14}>{l.player}</T> hat {l.count} Bewertungen mit höchstens 2 Sternen bekommen (Ø {stars(l.avg)}). Lohnt sich ein Gespräch?
+          ⚠ <T weight="800" size={14}>{l.player}</T> hat {l.count} Bewertungen mit höchstens 2 Sternen bekommen (Ø {stars(l.avg)}). Lohnt sich ein Gespräch?
         </T>
       ))}
       {a.harsh.map((h) => (

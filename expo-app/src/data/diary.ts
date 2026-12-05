@@ -1,7 +1,7 @@
 import type { DiaryEntry, DiaryType } from '@/lib/types';
 
 export const DIARY_TYPES: { id: DiaryType; label: string }[] = [
-  { id: 'training', label: '🏟️ Vereinstraining' },
+  { id: 'training', label: '🏟 Vereinstraining' },
   { id: 'spiel', label: '⚽ Spiel' },
   { id: 'allein', label: '🏡 Allein geübt' },
   { id: 'frei', label: '😌 Pause/Sonstiges' },

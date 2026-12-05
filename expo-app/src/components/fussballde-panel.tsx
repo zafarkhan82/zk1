@@ -71,7 +71,7 @@ export function FussballdePanel({ clubId, teams, onSynced }: { clubId: string; t
       }
       setMsg('❌ ' + text);
     } else if (data?.status === 'nicht_eingerichtet') {
-      setMsg('ℹ️ ' + data.message + ' Sobald der DFB den Zugang freigibt, läuft der Abgleich automatisch.');
+      setMsg('ℹ ' + data.message + ' Sobald der DFB den Zugang freigibt, läuft der Abgleich automatisch.');
     } else {
       setMsg(`✅ Abgeglichen: ${data?.teams ?? 0} Teams, ${data?.matches ?? 0} Spiele`);
       onSynced();
@@ -85,7 +85,7 @@ export function FussballdePanel({ clubId, teams, onSynced }: { clubId: string; t
       : status?.last_status === 'fehler'
         ? `❌ Letzter Abgleich fehlgeschlagen: ${status.last_message}`
         : status?.last_status === 'nicht_eingerichtet'
-          ? 'ℹ️ Der API-Zugang zu fussball.de ist beantragt und wird bald freigeschaltet.'
+          ? 'ℹ Der API-Zugang zu fussball.de ist beantragt und wird bald freigeschaltet.'
           : 'Noch kein Abgleich.';
 
   return (
@@ -205,7 +205,7 @@ export function TeamSchedule({ teamId }: { teamId: string }) {
 
   return (
     <Card>
-      {upcoming.length > 0 && <T weight="700">📅 Nächste Spiele</T>}
+      {upcoming.length > 0 && <T weight="700">🗓 Nächste Spiele</T>}
       {upcoming.map(line)}
       {past.length > 0 && (
         <T weight="700" style={{ marginTop: 8 }}>
