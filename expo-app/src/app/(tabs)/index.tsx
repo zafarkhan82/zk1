@@ -11,6 +11,7 @@ import {
   TrainingStatusCard,
 } from '@/components/overview';
 import { FirstRun } from '@/components/first-run';
+import { OpenFeedbackCard } from '@/components/feedback-card';
 import { HomeHero, HomeTopBar } from '@/components/home-hero';
 import { TierUp } from '@/components/badges';
 import { NextEvents } from '@/components/next-event';
@@ -110,6 +111,8 @@ export default function Heute() {
 
       {/* ───────── Deine Karte, deine Stufe, heute trainieren ───────── */}
       <HomeHero card={card} rating={rating} mission={{ id: mission.id, title: mission.title, category: mission.category, target: missionTarget }} />
+
+      <OpenFeedbackCard playerId={profile.id} />
 
       {toConfirm.length > 0 && (
         <Card style={{ borderColor: theme.primary }} onPress={() => router.push('/tagebuch')}>
