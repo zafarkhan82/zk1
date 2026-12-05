@@ -55,7 +55,7 @@ export function HomeHero({
           <PlayerCard data={{ ...card, tier: rating.bestTier ?? undefined }} trend={trend} />
         </Pressable>
       ) : (
-        <View style={{ height: 380, borderRadius: 8, backgroundColor: theme.backgroundSelected }} accessibilityLabel="Karte wird geladen" />
+        <View role="img" style={{ height: 380, borderRadius: 8, backgroundColor: theme.backgroundSelected }} accessibilityLabel="Karte wird geladen" />
       )}
 
       {rating && tier && (

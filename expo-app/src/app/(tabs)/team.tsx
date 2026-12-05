@@ -7,11 +7,12 @@ import { Icon } from '@/components/icons';
 import { LeagueTable } from '@/components/league-table';
 import { NextEvents } from '@/components/next-event';
 import { TIER_STYLE } from '@/components/player-card';
+import { CardBack, SafeNote, TeamChannel, TeamWay, useTeamChannel } from '@/components/team-kanal';
 import { Button, Card, Field, H, Label, Num, Pill, Row, Screen, StripeHeader, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { SCOPES, useRoster } from '@/lib/ranking';
-import { tierFor } from '@/lib/rating';
+import { tierFor, usePlayerRating } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { errorText, supabase } from '@/lib/supabase';
 
@@ -45,6 +46,8 @@ export default function Team() {
   const team = teams.find((t) => t.status === 'approved');
   const pending = teams.filter((t) => t.status === 'pending');
   const { rows: roster, error: rosterError } = useRoster(team?.teamId);
+  const channel = useTeamChannel(team?.teamId, state.profile?.id);
+  const rating = usePlayerRating(state.profile?.id);
 
   useEffect(() => {
     if (!state.profile) return;
@@ -68,18 +71,26 @@ export default function Team() {
   return (
     <Screen
       header={
-        <StripeHeader height={team ? 200 : 150}>
-          {team && (
-            <View style={{ width: 64, height: 64, borderRadius: 999, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: theme.primaryText, fontFamily: Font.black, fontSize: 18 }}>{initials(team.clubName)}</Text>
+        <StripeHeader height={team ? 120 : 110}>
+          <Row style={{ gap: 14 }}>
+            {team && (
+              <View role="img" style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: theme.backgroundElement, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={initials(team.clubName)}>
+                <Icon.Shield size={26} color={theme.primary} />
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <H size={team ? 30 : 44} numberOfLines={2}>
+                {team ? `${team.clubName} ${team.teamName}` : 'Dein Team'}
+              </H>
+              {team && (
+                <T size={13} color="textSecondary">
+                  {[channel.data?.team ? `${channel.data.team.members} Spieler*innen` : null, channel.data?.team?.trainer, team.jerseyNumber != null ? `deine Nummer ${team.jerseyNumber}` : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </T>
+              )}
             </View>
-          )}
-          <H size={44}>{team ? `${team.clubName} ${team.teamName}` : 'Dein Team'}</H>
-          {team?.jerseyNumber != null && (
-            <View style={{ alignSelf: 'flex-start', borderWidth: 1, borderColor: theme.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}>
-              <Label color="text">Rückennummer {team.jerseyNumber}</Label>
-            </View>
-          )}
+          </Row>
         </StripeHeader>
       }>
       {!team && (
@@ -95,7 +106,11 @@ export default function Team() {
         </Card>
       )}
 
+      {team && channel.data && <TeamWay way={channel.data.way} />}
+      {team && channel.data && <TeamChannel data={channel.data} playerId={state.profile?.id} onChange={channel.reload} />}
       {team && state.profile && <NextEvents playerId={state.profile.id} count={3} title="Termine" />}
+      {team && rating && <CardBack go4proId={rating.go4proId} />}
+      {team && <SafeNote />}
 
       {pending.map((t) => (
         <Card key={t.memberId}>

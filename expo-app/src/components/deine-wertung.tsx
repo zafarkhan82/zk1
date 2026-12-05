@@ -26,7 +26,7 @@ export function AttributeBars({ rating, isGk }: { rating: Rating; isGk?: boolean
         const before = rating.attributesMonthAgo?.[c.id];
         const d = before != null ? now - before : null;
         return (
-          <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLabel={`${c.label} ${now}${d != null ? `, ${d >= 0 ? 'plus' : 'minus'} ${Math.abs(d)} seit 30 Tagen` : ''}`}>
+          <View role="img" key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} accessibilityLabel={`${c.label} ${now}${d != null ? `, ${d >= 0 ? 'plus' : 'minus'} ${Math.abs(d)} seit 30 Tagen` : ''}`}>
             <T size={14} weight="600" style={{ width: 104 }} numberOfLines={1}>
               {c.label}
             </T>
@@ -76,7 +76,7 @@ export function useTwoViews(playerId: string | null | undefined) {
 function Dots({ value, color, onPick, label }: { value: number | null | undefined; color: string; onPick?: (v: number) => void; label: string }) {
   const theme = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel={`${label}: ${value ?? 'noch offen'} von 6`}>
+    <View role={onPick ? 'radiogroup' : 'img'} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel={`${label}: ${value ?? 'noch offen'} von 6`}>
       {[1, 2, 3, 4, 5, 6].map((i) => {
         const full = value != null && value >= i;
         const half = value != null && !full && value >= i - 0.5;
@@ -86,7 +86,7 @@ function Dots({ value, color, onPick, label }: { value: number | null | undefine
           </View>
         );
         return onPick ? (
-          <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${label} ${i} von 6`} hitSlop={4} onPress={() => onPick(i)}>
+          <Pressable key={i} role="radio" aria-checked={value === i} accessibilityLabel={`${label} ${i} von 6`} hitSlop={4} onPress={() => onPick(i)}>
             {dot}
           </Pressable>
         ) : (

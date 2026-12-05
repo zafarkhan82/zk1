@@ -140,7 +140,7 @@ export function PlayerCard({
   const big = compact ? 60 : 76;
 
   return (
-    <View
+    <View role="img"
       accessibilityLabel={`Spielerkarte ${data.nickname}, ${tier.label}, Gesamtwertung ${data.overall}`}
       style={{ padding: compact ? 18 : 24, gap: 14, overflow: 'hidden', shadowColor: '#10231A', shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
       <CardBackground tier={tier.id} />
@@ -180,7 +180,7 @@ export function PlayerCard({
         {rows.map((col, ci) => (
           <View key={ci} style={{ flex: 1, gap: 8 }}>
             {col.map((c) => (
-              <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }} accessibilityLabel={`${c.label} ${data.attributes[c.id] ?? 35}`}>
+              <View role="img" key={c.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }} accessibilityLabel={`${c.label} ${data.attributes[c.id] ?? 35}`}>
                 <Text style={{ fontFamily: Font.label, fontSize: 14, letterSpacing: 1.5, color: t.sub }}>{ATTR_SHORT[c.id]}</Text>
                 <Text style={{ fontFamily: Font.display, fontSize: 26, lineHeight: 28, color: t.text }}>{data.attributes[c.id] ?? 35}</Text>
               </View>
@@ -194,7 +194,7 @@ export function PlayerCard({
           ▦ {data.go4proId}
         </Text>
         {showQr && (
-          <View style={{ padding: 8, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: t.line }} accessibilityLabel="QR-Code zur Spielerkarte">
+          <View role="img" style={{ padding: 8, borderRadius: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: t.line }} accessibilityLabel="QR-Code zur Spielerkarte">
             <QRCode value={playerLink(data.go4proId)} size={compact ? 72 : 96} backgroundColor="#FFFFFF" color="#10231A" />
           </View>
         )}
@@ -262,7 +262,7 @@ export function TierLadder({ overall, best }: { overall: number; best?: Tier | n
           const active = tr.id === current.id;
           const reached = TIERS.indexOf(tr) <= TIERS.indexOf(current);
           return (
-            <View key={tr.id} style={{ flex: 1, alignItems: 'center', gap: 4 }} accessibilityLabel={`${tr.label} ${tr.min} bis ${tr.max}${active ? ', deine Stufe' : ''}`}>
+            <View role="img" key={tr.id} style={{ flex: 1, alignItems: 'center', gap: 4 }} accessibilityLabel={`${tr.label} ${tr.min} bis ${tr.max}${active ? ', deine Stufe' : ''}`}>
               <View
                 style={{
                   width: '100%',

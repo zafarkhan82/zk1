@@ -361,6 +361,8 @@ begin
   insert into player_videos (player_id, url, title, added_by, approved_at, approved_by, created_at) values
     (leo, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'Mein Tor gegen Sprendlingen (Demo-Link)', u_kind, now() - interval '2 days', u_eltern, now() - interval '3 days'),
     (leo, 'https://youtu.be/demo-dribbling', 'Dribbling im Training (Demo-Link)', u_kind, null, null, now() - interval '4 hours');
+  -- Helles Redesign (0043): Team-Weg und Karten-Aufstiege
+  if to_regproc('demo_seed_redesign') is not null then perform demo_seed_redesign(our_team, u_trainer); end if;
 end $$;
 
 -- ───────────────────────── Zurücksetzen ─────────────────────────

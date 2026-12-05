@@ -55,7 +55,7 @@ export default function Karte() {
                 Nur du gegen dich.
               </T>
             </View>
-            <View style={{ width: 66, height: 66, borderRadius: 16, borderWidth: 2, borderColor: theme.gold, backgroundColor: theme.backgroundElement, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`Gesamtwertung ${rating.overall}`}>
+            <View role="img" style={{ width: 66, height: 66, borderRadius: 16, borderWidth: 2, borderColor: theme.gold, backgroundColor: theme.backgroundElement, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={`Gesamtwertung ${rating.overall}`}>
               <Text style={{ fontFamily: Font.display, fontSize: 26, lineHeight: 28, color: theme.text }}>{rating.overall}</Text>
               <Text style={{ fontFamily: Font.label, fontSize: 9, letterSpacing: 1.5, color: theme.textSecondary }}>GESAMT</Text>
             </View>

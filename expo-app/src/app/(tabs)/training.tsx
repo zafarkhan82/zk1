@@ -77,7 +77,7 @@ export default function Training() {
                 const lc = levelColors[l];
                 const reached = best != null && (mission.lowerIsBetter ? best <= targetFor(mission, l, group) : best >= targetFor(mission, l, group));
                 return (
-                  <View key={l} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: l === 'gold' ? '#FBF0CF' : l === 'silber' ? '#EEF0F2' : '#F6E6D7', borderWidth: 1.5, borderColor: reached ? lc.text : 'transparent' }} accessibilityLabel={`${l} Ziel ${fmt(targetFor(mission, l, group))}${reached ? ', geschafft' : ''}`}>
+                  <View role="img" key={l} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: l === 'gold' ? '#FBF0CF' : l === 'silber' ? '#EEF0F2' : '#F6E6D7', borderWidth: 1.5, borderColor: reached ? lc.text : 'transparent' }} accessibilityLabel={`${l} Ziel ${fmt(targetFor(mission, l, group))}${reached ? ', geschafft' : ''}`}>
                     <Row style={{ gap: 5 }}>
                       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: lc.text }} />
                       <Text style={{ fontFamily: Font.display, fontSize: 22, color: theme.text }}>{fmt(targetFor(mission, l, group))}</Text>
