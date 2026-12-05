@@ -5,19 +5,18 @@ import { AdCard, NewsPreview, TeamFeed } from '@/components/home-cards';
 import { Icon } from '@/components/icons';
 import {
   MatchCenterCard,
-  SectionHeading,
   StatsCard,
   TeamWeekCard,
   TrainingStatusCard,
 } from '@/components/overview';
 import { FirstRun } from '@/components/first-run';
-import { HomeHero, HomeTopBar } from '@/components/home-hero';
+import { HomeTopBar } from '@/components/home-hero';
 import { TierUp } from '@/components/badges';
 import { NextEvents } from '@/components/next-event';
 import { WeakTips } from '@/components/weak-tips';
 import { PushCard } from '@/components/push-card';
 import { RatingHero } from '@/components/rating-hero';
-import { Card, Chip, Columns, H, Label, Num, Progress, Row, Screen, T } from '@/components/ui';
+import { Card, Chip, H, Label, More, Num, Progress, Row, Screen, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { DAILY_TIPS } from '@/data/exercises';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,9 +30,11 @@ import {
   useTeamFeed,
   useTeamWeek,
 } from '@/lib/home';
-import { tierFor, usePlayerRating } from '@/lib/rating';
+import { shownTier, usePlayerRating } from '@/lib/rating';
 import { todayMission } from '@/lib/mission';
 import { useStore } from '@/lib/store';
+
+const MEDAL: Record<string, string> = { weiss: '⚪', bronze: '🥉', silber: '🥈', gold: '🥇', platin: '⚫', diamant: '💎' };
 
 const WELLBEING = [
   { emoji: '💧', text: 'Genug trinken – vor, während und nach dem Training.' },
@@ -65,21 +66,8 @@ export default function Heute() {
     (t) => (!t.minGroup || groupIndex(t.minGroup) <= groupIndex(group)) && (!t.maxGroup || groupIndex(group) <= groupIndex(t.maxGroup)),
   );
   const tip = tips[Number(todayKey.replace(/-/g, '')) % tips.length];
-  const tier = rating ? tierFor(rating.overall) : null;
+  const tier = rating ? shownTier(rating.overall, rating.bestTier) : null;
 
-  const card = rating
-    ? {
-        nickname: profile.nickname,
-        position: profile.position,
-        club: team?.clubName ?? null,
-        team: team?.teamName ?? null,
-        jersey: team?.jerseyNumber ?? null,
-        overall: rating.overall,
-        attributes: rating.attributes,
-        go4proId: rating.go4proId,
-        cardStyle: players.find((pl) => pl.id === profile.id)?.cardStyle,
-      }
-    : null;
 
   return (
     <Screen wide>
@@ -108,116 +96,132 @@ export default function Heute() {
         </ScrollView>
       )}
 
-      {/* ───────── Deine Karte, deine Stufe, heute trainieren ───────── */}
-      <HomeHero card={card} rating={rating} mission={{ id: mission.id, title: mission.title, category: mission.category, target: missionTarget }} />
-
-      {toConfirm.length > 0 && (
-        <Card style={{ borderColor: theme.primary }} onPress={() => router.push('/tagebuch')}>
-          <Label color="primary">Vom Trainer eingetragen</Label>
-          <T weight="700">{toConfirm.length === 1 ? '1 Ergebnis' : `${toConfirm.length} Ergebnisse`} warten auf deine Bestätigung</T>
-        </Card>
-      )}
-
+      <H size={40}>Hallo {profile.nickname}! 👋</H>
       <FirstRun
         id="spieler"
         title="So funktioniert's"
-        steps={[
-          'Nach jedem Training oder Spiel bewertest du deine Mitspieler*innen mit 1 bis 6 Sternen.',
-          'Du siehst sofort, wer dich wie bewertet hat – das zählt für deine Spielerkarte.',
-          'Für jede Bewertung gibt es 10 Punkte – die löst du bei Partnern gegen Gutscheine ein.',
-        ]}
-        action="Jetzt bewerten"
-        onAction={() => router.push('/bewerten')}
+        steps={['Trainiere jeden Tag ein bisschen – tipp auf „Los geht’s“.', 'Nach Training und Spiel sagst du, wer gut war.', 'Dafür bekommst du Punkte.']}
+        action="Los geht’s"
+        onAction={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })}
       />
-      <TierUp playerId={profile.id} tier={tier?.id ?? null} nickname={profile.nickname} />
+
+      {/* ───────── Was jetzt ansteht (nur wenn es etwas gibt) ───────── */}
+      {toConfirm.length > 0 && (
+        <Card style={{ borderWidth: 2, borderColor: theme.primary, gap: 4 }} onPress={() => router.push('/tagebuch')}>
+          <T weight="800" size={16}>
+            ✅ Dein Trainer hat etwas eingetragen
+          </T>
+          <T size={14} color="textSecondary">
+            Tipp hier und bestätige {toConfirm.length === 1 ? 'dein Ergebnis' : `deine ${toConfirm.length} Ergebnisse`}.
+          </T>
+        </Card>
+      )}
       <RatingHero playerId={profile.id} />
-      <PushCard compact />
-      {team && <NextEvents playerId={profile.id} />}
 
-      <Columns
-        left={
-          <>
-            <MatchCenterCard data={matches} teamName={team?.teamName ?? matches?.team ?? 'Dein Team'} />
-            {!team && (
-              <Card onPress={() => router.navigate('/team')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderColor: theme.primary }}>
-                <Icon.Shield color={theme.primary} />
-                <View style={{ flex: 1 }}>
-                  <T weight="700">Tritt deinem Team bei</T>
-                  <T size={13} color="textSecondary">
-                    Mit dem Code deines Trainers siehst du Spiele, Kader und Ranglisten.
-                  </T>
-                </View>
-                <Icon.Chevron color={theme.textSecondary} />
-              </Card>
-            )}
-          </>
-        }
-        right={
-          <>
-            <TeamWeekCard data={teamWeek} />
-            <NewsPreview items={news} />
-          </>
-        }
-      />
+      {/* ───────── Heute trainieren ───────── */}
+      <Card style={{ gap: 10, padding: 20 }}>
+        <T size={14} weight="700" color="primary">
+          ⚽ Heute trainieren
+        </T>
+        <H size={30}>{mission.title}</H>
+        <T size={14} color="textSecondary">
+          {mission.minutes} Minuten · {missionTarget}
+        </T>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Los geht's: ${mission.title}`}
+          onPress={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })}
+          style={({ pressed }) => ({ minHeight: 58, borderRadius: 18, backgroundColor: theme.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.88 : 1 })}>
+          <Icon.Play size={18} color={theme.primaryText} />
+          <Text style={{ color: theme.primaryText, fontFamily: Font.black, fontSize: 19 }}>Los geht&apos;s</Text>
+        </Pressable>
+      </Card>
 
-      {/* ───────── So wirst du besser ───────── */}
-      <SectionHeading kicker="Dein Weg nach oben" title="So wirst du besser" />
-      <Columns
-        left={
-          <>
-            {rating && <WeakTips attributes={rating.attributes as Record<string, number>} group={group} isGk={profile.position === 'Tor'} goldIds={state.logs.filter((l) => l.level === 'gold' && l.achieved).map((l) => l.exerciseId)} />}
-            <TrainingStatusCard state={state} mission={{ id: mission.id, title: mission.title, level: missionLevel, target: missionTarget }} />
-          </>
-        }
-        right={
-          <>
-            <StatsCard state={state} history={history} />
-            <Pressable onPress={() => router.push('/challenges')} accessibilityRole="button">
-              <Row style={{ justifyContent: 'space-between', marginTop: 4 }}>
-                <H size={24}>Challenges der Woche</H>
-                <Icon.Chevron color={theme.textSecondary} />
+      {team && <NextEvents playerId={profile.id} count={1} title="Nächster Termin" />}
+      {!team && (
+        <Card onPress={() => router.navigate('/team')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 2, borderColor: theme.primary }}>
+          <Icon.Shield color={theme.primary} />
+          <View style={{ flex: 1 }}>
+            <T weight="800">Tritt deinem Team bei</T>
+            <T size={13} color="textSecondary">
+              Frag deinen Trainer nach dem Team-Code.
+            </T>
+          </View>
+          <Icon.Chevron color={theme.textSecondary} />
+        </Card>
+      )}
+
+      {rating && tier && (
+        <Card onPress={() => router.navigate('/profil')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Text aria-hidden style={{ fontSize: 28 }}>
+            {MEDAL[tier.id] ?? '🏅'}
+          </Text>
+          <View style={{ flex: 1 }}>
+            <T weight="800">
+              Deine Karte: {tier.label} · {rating.overall}
+            </T>
+            <T size={13} color="textSecondary">
+              Tipp hier, um sie anzusehen.
+            </T>
+          </View>
+          <Icon.Chevron color={theme.textSecondary} />
+        </Card>
+      )}
+
+      <Card style={{ backgroundColor: theme.primarySoft, gap: 4 }}>
+        <T size={14} weight="700" color="primary">
+          💡 Tipp des Tages
+        </T>
+        <T size={15}>{tip.text}</T>
+      </Card>
+
+      <TierUp playerId={profile.id} tier={tier?.id ?? null} nickname={profile.nickname} />
+
+      <More title="Mehr: Spiele, Challenges, News …">
+        <MatchCenterCard data={matches} teamName={team?.teamName ?? matches?.team ?? 'Dein Team'} />
+        <TeamWeekCard data={teamWeek} />
+        <NewsPreview items={news} />
+        {rating && <WeakTips attributes={rating.attributes as Record<string, number>} group={group} isGk={profile.position === 'Tor'} goldIds={state.logs.filter((l) => l.level === 'gold' && l.achieved).map((l) => l.exerciseId)} />}
+        <TrainingStatusCard state={state} mission={{ id: mission.id, title: mission.title, level: missionLevel, target: missionTarget }} />
+        <StatsCard state={state} history={history} />
+        <Pressable onPress={() => router.push('/challenges')} accessibilityRole="button">
+          <Row style={{ justifyContent: 'space-between', marginTop: 4 }}>
+            <H size={24}>Challenges der Woche</H>
+            <Icon.Chevron color={theme.textSecondary} />
+          </Row>
+        </Pressable>
+        {challenges.map((c) => {
+          const p = challengeProgress(state, c);
+          const claimed = state.claimed.some((k) => k.endsWith(`:${c.id}`));
+          return (
+            <Card key={c.id} onPress={() => router.push('/challenges')} style={{ gap: 10 }}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <T weight="700" style={{ flex: 1 }}>
+                  {c.title}
+                </T>
+                <Num size={18} color={claimed ? 'textSecondary' : 'primary'}>
+                  {claimed ? '✓' : `+${c.xp}`}
+                </Num>
               </Row>
-            </Pressable>
-            {challenges.map((c) => {
-              const p = challengeProgress(state, c);
-              const claimed = state.claimed.some((k) => k.endsWith(`:${c.id}`));
-              return (
-                <Card key={c.id} onPress={() => router.push('/challenges')} style={{ gap: 10 }}>
-                  <Row style={{ justifyContent: 'space-between' }}>
-                    <T weight="700" style={{ flex: 1 }}>
-                      {c.title}
-                    </T>
-                    <Num size={18} color={claimed ? 'textSecondary' : 'primary'}>
-                      {claimed ? '✓' : `+${c.xp}`}
-                    </Num>
-                  </Row>
-                  <Progress value={p / c.target} height={8} />
-                </Card>
-              );
-            })}
-            <TeamFeed items={feed} />
-            {ad && <AdCard ad={ad} />}
-            <Card style={{ backgroundColor: theme.primarySoft }}>
-              <Label color="primary">Tipp des Tages</Label>
-              <T size={15}>{tip.text}</T>
+              <Progress value={p / c.target} height={8} />
             </Card>
-            <Card style={{ gap: 10 }}>
-              <Label>Gut für dich</Label>
-              {WELLBEING.map((w) => (
-                <Row key={w.text} style={{ gap: 12 }}>
-                  <Text style={{ fontSize: 20 }}>{w.emoji}</Text>
-                  <T size={14} style={{ flex: 1 }}>
-                    {w.text}
-                  </T>
-                </Row>
-              ))}
-              <T size={12} color="textSecondary">
-                Pausen gehören zum Training. Wenn dir etwas weh tut: Sag es deinen Eltern oder deinem Trainer.
+          );
+        })}
+        <TeamFeed items={feed} />
+        <Card style={{ gap: 10 }}>
+          <Label>Gut für dich</Label>
+          {WELLBEING.map((w) => (
+            <Row key={w.text} style={{ gap: 12 }}>
+              <Text style={{ fontSize: 20 }}>{w.emoji}</Text>
+              <T size={14} style={{ flex: 1 }}>
+                {w.text}
               </T>
-            </Card>
-          </>
-        }
-      />
+            </Row>
+          ))}
+        </Card>
+        <PushCard compact />
+      </More>
+      {ad && <AdCard ad={ad} />}
     </Screen>
   );
 }
