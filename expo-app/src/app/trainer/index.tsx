@@ -2,10 +2,11 @@ import { FirstRun } from '@/components/first-run';
 import { RatingAlerts, ReportedRatings } from '@/components/moderation';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { UnitLogoImage } from '@/components/unit-logo';
-import { Button, Card, Checkbox, Chip, EmptyState, Field, Pill, Row, Screen, SectionTitle, T, useLevelColors, Wrap } from '@/components/ui';
+import { Button, Card, Checkbox, Chip, EmptyState, Field, More, Pill, Row, Screen, SectionTitle, T, useLevelColors, Wrap } from '@/components/ui';
+import { Font } from '@/constants/theme';
 import { getExercise, LEVELS } from '@/data/exercises';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDate } from '@/lib/game';
@@ -113,8 +114,8 @@ function ClubCard({ clubId, rows, onChanged }: { clubId: string; rows: StaffRow[
           </Card>
         ))}
       {approved && (
+        <More title="Neues Team anlegen">
         <View style={{ gap: 8 }}>
-          <T weight="700">Neues Team anlegen</T>
           <Field label="Teamname" placeholder="z. B. U12-1" value={name} onChangeText={setName} maxLength={30} />
           <Wrap>
             {AGE.map((a) => (
@@ -123,6 +124,7 @@ function ClubCard({ clubId, rows, onChanged }: { clubId: string; rows: StaffRow[
           </Wrap>
           <Button title="Team anlegen" variant="secondary" disabled={name.trim().length < 2} onPress={createTeam} />
         </View>
+        </More>
       )}
       {requests.length > 0 && (
         <View style={{ gap: 8 }}>
@@ -229,6 +231,7 @@ export default function TrainerHub() {
   };
 
   const clubs = Array.from(new Set(staff.map((s) => s.clubId)));
+  const pendingTeams = staff.filter((s) => s.teamId && s.pendingMembers > 0 && s.membershipStatus === 'approved');
   const allSelected = reviews.length > 0 && reviews.every((r) => selected[r.entry_id]);
 
   if (players.some((p) => p.isMe && new Date().getFullYear() - p.birthYear < 18) && !isStaff)
@@ -248,33 +251,39 @@ export default function TrainerHub() {
       {isStaff && (
         <FirstRun
           id="trainer"
-          title="Dein Team in 3 Schritten"
-          steps={[
-            'Nach dem Training eine Begegnung anlegen – Spiele aus dem Spielplan kommen automatisch.',
-            'Alle Spieler*innen in 6 Kategorien bewerten. Deine Bewertung zählt doppelt.',
-            'Die Kinder bewerten sich gegenseitig – auffällige oder gemeldete Bewertungen siehst du hier.',
-          ]}
-          action="Begegnung anlegen"
-          onAction={() => router.push('/begegnung-neu')}
+          title="So geht's"
+          steps={['Nach dem Training: „Bewerten“ tippen und deine Spieler*innen bewerten.', 'Nach dem Spiel: Feedback der Kinder einholen.', 'Oben steht immer, was gerade zu tun ist.']}
+          action="Bewerten"
+          onAction={() => router.push({ pathname: '/bewerten', params: { als: 'trainer' } })}
         />
       )}
       {isStaff && (
         <>
-          <Row style={{ gap: 8 }}>
-            <Button title="⭐ Bewerten" onPress={() => router.push({ pathname: '/bewerten', params: { als: 'trainer' } })} style={{ flex: 1 }} />
-            <Button title="+ Begegnung" variant="secondary" onPress={() => router.push('/begegnung-neu')} style={{ flex: 1 }} />
-          </Row>
           <ReportedRatings />
           <RatingAlerts />
-          <Button title="Nachricht an dein Team schreiben" variant="secondary" onPress={() => router.push('/nachricht-neu')} />
+          {pendingTeams.map((t) => (
+            <Card key={t.teamId!} onPress={() => router.push({ pathname: '/trainer/team/[id]', params: { id: t.teamId! } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderColor: theme.gold }}>
+              <Text aria-hidden style={{ fontSize: 24 }}>🙋</Text>
+              <T weight="700" style={{ flex: 1 }}>
+                {t.pendingMembers === 1 ? '1 neue Beitritts-Anfrage' : `${t.pendingMembers} neue Beitritts-Anfragen`} · {t.teamName}
+              </T>
+              <Text aria-hidden style={{ fontFamily: Font.black, fontSize: 22, color: theme.primary }}>›</Text>
+            </Card>
+          ))}
+          {reviews.length === 0 && pendingTeams.length === 0 && (
+            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Text aria-hidden style={{ fontSize: 24 }}>👍</Text>
+              <T weight="700" style={{ flex: 1 }}>Gerade ist nichts zu tun.</T>
+            </Card>
+          )}
         </>
       )}
 
-      <SectionTitle>Freigaben ({reviews.length})</SectionTitle>
-      {reviews.length === 0 ? (
-        <EmptyState emoji="✅" title="Alles erledigt" text="Keine offenen Freigaben. Neue Silber- und Gold-Einträge deiner Spieler*innen erscheinen hier." />
-      ) : (
-        <Card>
+      {reviews.length > 0 && (
+        <Card style={{ borderWidth: 2, borderColor: theme.gold }}>
+          <T weight="800" size={16}>
+            ✅ {reviews.length === 1 ? '1 Ergebnis freigeben' : `${reviews.length} Ergebnisse freigeben`}
+          </T>
           <Checkbox
             checked={allSelected}
             onChange={(v) => setSelected(Object.fromEntries(reviews.map((r) => [r.entry_id, v])))}
@@ -311,7 +320,28 @@ export default function TrainerHub() {
         </Card>
       )}
 
-      <SectionTitle>Meine Vereine & Teams</SectionTitle>
+      {isStaff && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {[
+            { emoji: '⭐', label: 'Bewerten', go: () => router.push({ pathname: '/bewerten', params: { als: 'trainer' } }) },
+            { emoji: '📅', label: 'Termine', go: () => router.push('/termine') },
+            { emoji: '✉️', label: 'Nachricht ans Team', go: () => router.push('/nachricht-neu') },
+            { emoji: '➕', label: 'Training/Spiel anlegen', go: () => router.push('/begegnung-neu') },
+          ].map((k) => (
+            <Pressable
+              key={k.label}
+              accessibilityRole="button"
+              accessibilityLabel={k.label}
+              onPress={k.go}
+              style={({ pressed }) => ({ width: '48%', flexGrow: 1, minHeight: 96, borderRadius: 18, padding: 14, gap: 6, justifyContent: 'center', backgroundColor: theme.backgroundElement, opacity: pressed ? 0.85 : 1 })}>
+              <Text aria-hidden style={{ fontSize: 28 }}>{k.emoji}</Text>
+              <T weight="800">{k.label}</T>
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      <SectionTitle>Meine Teams</SectionTitle>
       {clubs.length === 0 && (
         <EmptyState emoji="🧑‍🏫" title="Noch kein Verein" text="Such deinen Verein und beantrage die Freigabe als Trainer*in – oder schlag ihn neu vor." />
       )}
@@ -319,86 +349,172 @@ export default function TrainerHub() {
         <ClubCard key={id} clubId={id} rows={staff.filter((s) => s.clubId === id)} onChanged={refreshStaff} />
       ))}
 
-      <SectionTitle>Verein beitreten</SectionTitle>
-      <Card>
-        <Field label="Verein suchen" placeholder="z. B. SV Musterstadt" value={query} onChangeText={setQuery} onSubmitEditing={search} />
-        <Button title="Suchen" variant="secondary" disabled={query.trim().length < 2} onPress={search} />
-        {results.length > 0 && (
-          <>
-            <Field label="Deine Trainerlizenz (optional)" placeholder="z. B. C-Lizenz" value={license} onChangeText={setLicense} />
-            <Checkbox checked={isNlz} onChange={setIsNlz} label="Ich bin Trainer*in in einem Nachwuchsleistungszentrum (NLZ)" />
-          </>
-        )}
-        {results.map((c) => (
-          <Row key={c.id} style={{ justifyContent: 'space-between' }}>
-            <T style={{ flex: 1 }}>
-              {c.name}
-              {c.city ? ` · ${c.city}` : ''}
-            </T>
-            <Button title="Beitreten" style={{ minHeight: 44 }} onPress={() => joinClub(c.id)} />
-          </Row>
-        ))}
-        {!showNew ? (
-          <Button title="Verein nicht gefunden? Neu vorschlagen" variant="secondary" onPress={() => setShowNew(true)} />
-        ) : (
-          <View style={{ gap: 8 }}>
-            <Field label="Vereinsname" value={club.name} onChangeText={(v) => setClub({ ...club, name: v })} />
-            <Field label="Ort" value={club.city} onChangeText={(v) => setClub({ ...club, city: v })} />
-            <Field label="PLZ" keyboardType="number-pad" value={club.postal} onChangeText={(v) => setClub({ ...club, postal: v })} />
-            <T size={13} weight="700">
-              Verband
-            </T>
-            <Wrap>
-              {verbaende.map((v) => (
-                <Pressable
-                  key={v.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={v.name}
-                  accessibilityState={{ selected: club.verband === v.id }}
-                  onPress={() => setClub({ ...club, verband: v.id, kreis: '' })}
-                  style={{
-                    width: 76,
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: 6,
-                    borderRadius: 14,
-                    borderWidth: 1.5,
-                    borderColor: club.verband === v.id ? theme.primary : 'transparent',
-                    backgroundColor: club.verband === v.id ? theme.primarySoft : 'transparent',
-                  }}>
-                  <UnitLogoImage url={logos[v.id]?.logo} size={44} />
-                  <T size={11} weight="700" style={{ textAlign: 'center' }}>
-                    {v.short_name ?? v.name}
+      {clubs.length === 0 ? (
+        <>
+        <SectionTitle>Verein beitreten</SectionTitle>
+        <Card>
+          <Field label="Verein suchen" placeholder="z. B. SV Musterstadt" value={query} onChangeText={setQuery} onSubmitEditing={search} />
+          <Button title="Suchen" variant="secondary" disabled={query.trim().length < 2} onPress={search} />
+          {results.length > 0 && (
+            <>
+              <Field label="Deine Trainerlizenz (optional)" placeholder="z. B. C-Lizenz" value={license} onChangeText={setLicense} />
+              <Checkbox checked={isNlz} onChange={setIsNlz} label="Ich bin Trainer*in in einem Nachwuchsleistungszentrum (NLZ)" />
+            </>
+          )}
+          {results.map((c) => (
+            <Row key={c.id} style={{ justifyContent: 'space-between' }}>
+              <T style={{ flex: 1 }}>
+                {c.name}
+                {c.city ? ` · ${c.city}` : ''}
+              </T>
+              <Button title="Beitreten" style={{ minHeight: 44 }} onPress={() => joinClub(c.id)} />
+            </Row>
+          ))}
+          {!showNew ? (
+            <Button title="Verein nicht gefunden? Neu vorschlagen" variant="secondary" onPress={() => setShowNew(true)} />
+          ) : (
+            <View style={{ gap: 8 }}>
+              <Field label="Vereinsname" value={club.name} onChangeText={(v) => setClub({ ...club, name: v })} />
+              <Field label="Ort" value={club.city} onChangeText={(v) => setClub({ ...club, city: v })} />
+              <Field label="PLZ" keyboardType="number-pad" value={club.postal} onChangeText={(v) => setClub({ ...club, postal: v })} />
+              <T size={13} weight="700">
+                Verband
+              </T>
+              <Wrap>
+                {verbaende.map((v) => (
+                  <Pressable
+                    key={v.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={v.name}
+                    accessibilityState={{ selected: club.verband === v.id }}
+                    onPress={() => setClub({ ...club, verband: v.id, kreis: '' })}
+                    style={{
+                      width: 76,
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: 6,
+                      borderRadius: 14,
+                      borderWidth: 1.5,
+                      borderColor: club.verband === v.id ? theme.primary : 'transparent',
+                      backgroundColor: club.verband === v.id ? theme.primarySoft : 'transparent',
+                    }}>
+                    <UnitLogoImage url={logos[v.id]?.logo} size={44} />
+                    <T size={11} weight="700" style={{ textAlign: 'center' }}>
+                      {v.short_name ?? v.name}
+                    </T>
+                  </Pressable>
+                ))}
+              </Wrap>
+              {!!club.verband && (
+                <>
+                  <T size={13} weight="700">
+                    Kreis
                   </T>
-                </Pressable>
-              ))}
-            </Wrap>
-            {!!club.verband && (
-              <>
-                <T size={13} weight="700">
-                  Kreis
-                </T>
-                {kreise.length === 0 ? (
-                  <T size={13} color="textSecondary">
-                    Für diesen Verband sind noch keine Kreise angelegt. Bitte wende dich an deinen Verband.
+                  {kreise.length === 0 ? (
+                    <T size={13} color="textSecondary">
+                      Für diesen Verband sind noch keine Kreise angelegt. Bitte wende dich an deinen Verband.
+                    </T>
+                  ) : (
+                    <Wrap>
+                      {kreise.map((k) => (
+                        <Chip key={k.id} label={k.name} selected={club.kreis === k.id} onPress={() => setClub({ ...club, kreis: k.id })} />
+                      ))}
+                    </Wrap>
+                  )}
+                </>
+              )}
+              <Field label="DFB-Vereinsnummer (optional)" value={club.dfb} onChangeText={(v) => setClub({ ...club, dfb: v })} />
+              <Button title="Verein anmelden" disabled={club.name.trim().length < 3 || !club.kreis} onPress={proposeClub} />
+              <T size={12} color="textSecondary">
+                Die Anfrage geht an die Admins deines Kreises. Nach der Freigabe bist du Vereins-Admin.
+              </T>
+            </View>
+          )}
+        </Card>
+        </>
+      ) : (
+        <More title="Weiteren Verein beitreten">
+        <Card>
+          <Field label="Verein suchen" placeholder="z. B. SV Musterstadt" value={query} onChangeText={setQuery} onSubmitEditing={search} />
+          <Button title="Suchen" variant="secondary" disabled={query.trim().length < 2} onPress={search} />
+          {results.length > 0 && (
+            <>
+              <Field label="Deine Trainerlizenz (optional)" placeholder="z. B. C-Lizenz" value={license} onChangeText={setLicense} />
+              <Checkbox checked={isNlz} onChange={setIsNlz} label="Ich bin Trainer*in in einem Nachwuchsleistungszentrum (NLZ)" />
+            </>
+          )}
+          {results.map((c) => (
+            <Row key={c.id} style={{ justifyContent: 'space-between' }}>
+              <T style={{ flex: 1 }}>
+                {c.name}
+                {c.city ? ` · ${c.city}` : ''}
+              </T>
+              <Button title="Beitreten" style={{ minHeight: 44 }} onPress={() => joinClub(c.id)} />
+            </Row>
+          ))}
+          {!showNew ? (
+            <Button title="Verein nicht gefunden? Neu vorschlagen" variant="secondary" onPress={() => setShowNew(true)} />
+          ) : (
+            <View style={{ gap: 8 }}>
+              <Field label="Vereinsname" value={club.name} onChangeText={(v) => setClub({ ...club, name: v })} />
+              <Field label="Ort" value={club.city} onChangeText={(v) => setClub({ ...club, city: v })} />
+              <Field label="PLZ" keyboardType="number-pad" value={club.postal} onChangeText={(v) => setClub({ ...club, postal: v })} />
+              <T size={13} weight="700">
+                Verband
+              </T>
+              <Wrap>
+                {verbaende.map((v) => (
+                  <Pressable
+                    key={v.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={v.name}
+                    accessibilityState={{ selected: club.verband === v.id }}
+                    onPress={() => setClub({ ...club, verband: v.id, kreis: '' })}
+                    style={{
+                      width: 76,
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: 6,
+                      borderRadius: 14,
+                      borderWidth: 1.5,
+                      borderColor: club.verband === v.id ? theme.primary : 'transparent',
+                      backgroundColor: club.verband === v.id ? theme.primarySoft : 'transparent',
+                    }}>
+                    <UnitLogoImage url={logos[v.id]?.logo} size={44} />
+                    <T size={11} weight="700" style={{ textAlign: 'center' }}>
+                      {v.short_name ?? v.name}
+                    </T>
+                  </Pressable>
+                ))}
+              </Wrap>
+              {!!club.verband && (
+                <>
+                  <T size={13} weight="700">
+                    Kreis
                   </T>
-                ) : (
-                  <Wrap>
-                    {kreise.map((k) => (
-                      <Chip key={k.id} label={k.name} selected={club.kreis === k.id} onPress={() => setClub({ ...club, kreis: k.id })} />
-                    ))}
-                  </Wrap>
-                )}
-              </>
-            )}
-            <Field label="DFB-Vereinsnummer (optional)" value={club.dfb} onChangeText={(v) => setClub({ ...club, dfb: v })} />
-            <Button title="Verein anmelden" disabled={club.name.trim().length < 3 || !club.kreis} onPress={proposeClub} />
-            <T size={12} color="textSecondary">
-              Die Anfrage geht an die Admins deines Kreises. Nach der Freigabe bist du Vereins-Admin.
-            </T>
-          </View>
-        )}
-      </Card>
+                  {kreise.length === 0 ? (
+                    <T size={13} color="textSecondary">
+                      Für diesen Verband sind noch keine Kreise angelegt. Bitte wende dich an deinen Verband.
+                    </T>
+                  ) : (
+                    <Wrap>
+                      {kreise.map((k) => (
+                        <Chip key={k.id} label={k.name} selected={club.kreis === k.id} onPress={() => setClub({ ...club, kreis: k.id })} />
+                      ))}
+                    </Wrap>
+                  )}
+                </>
+              )}
+              <Field label="DFB-Vereinsnummer (optional)" value={club.dfb} onChangeText={(v) => setClub({ ...club, dfb: v })} />
+              <Button title="Verein anmelden" disabled={club.name.trim().length < 3 || !club.kreis} onPress={proposeClub} />
+              <T size={12} color="textSecondary">
+                Die Anfrage geht an die Admins deines Kreises. Nach der Freigabe bist du Vereins-Admin.
+              </T>
+            </View>
+          )}
+        </Card>
+        </More>
+      )}
     </Screen>
   );
 }
