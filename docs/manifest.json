@@ -1,0 +1,22 @@
+{
+  "name": "Go4Pro – Fußball bewerten, besser werden",
+  "short_name": "Go4Pro",
+  "description": "Die Fußball-App für E- bis A-Jugend: bewerten, trainieren, Punkte sammeln.",
+  "lang": "de",
+  "start_url": "/zk1/",
+  "scope": "/zk1/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5F0",
+  "theme_color": "#F7F5F0",
+  "categories": ["sports", "kids", "education"],
+  "icons": [
+    { "src": "/zk1/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/zk1/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/zk1/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Bewerten", "url": "/zk1/bewerten", "icons": [{ "src": "/zk1/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Meine Bewertungen", "url": "/zk1/bewertungen", "icons": [{ "src": "/zk1/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
