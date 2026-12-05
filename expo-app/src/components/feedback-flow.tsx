@@ -3,7 +3,7 @@
  * Wird mit Login (/feedback/[id]) und mit persönlichem Link (/f/[token]) genutzt.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { Card, H, Label, Progress, Row, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
@@ -74,10 +74,11 @@ function Tile({
       style={({ pressed }) => ({
         width: wide ? '100%' : '48%',
         flexGrow: wide ? 0 : 1,
-        minHeight: 64,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
+        minHeight: wide ? 60 : 92,
+        flexDirection: wide ? 'row' : 'column',
+        alignItems: wide ? 'center' : 'flex-start',
+        justifyContent: wide ? 'flex-start' : 'space-between',
+        gap: wide ? 10 : 6,
         paddingHorizontal: 14,
         paddingVertical: 12,
         borderRadius: 14,
@@ -87,26 +88,29 @@ function Tile({
         opacity: pressed ? 0.85 : 1,
       })}>
       {!!icon && (
-        <Text aria-hidden style={{ fontSize: 24 }}>
+        <Text aria-hidden style={{ fontSize: 26 }}>
           {icon}
         </Text>
       )}
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: wide ? 1 : undefined, paddingRight: wide ? 0 : 28 }}>
         <Text style={{ fontFamily: Font.bold, fontSize: 15, color: theme.text }}>{label}</Text>
         {!!sub && <Text style={{ fontFamily: Font.medium, fontSize: 12, color: theme.textSecondary }}>{sub}</Text>}
       </View>
       <View
         aria-hidden
-        style={{
-          width: 26,
-          height: 26,
-          borderRadius: single ? 13 : 8,
-          borderWidth: 2,
-          borderColor: selected ? theme.primary : theme.border,
-          backgroundColor: selected ? theme.primary : 'transparent',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
+        style={[
+          {
+            width: 26,
+            height: 26,
+            borderRadius: single ? 13 : 8,
+            borderWidth: 2,
+            borderColor: selected ? theme.primary : theme.border,
+            backgroundColor: selected ? theme.primary : 'transparent',
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          !wide && { position: 'absolute', top: 10, right: 10 },
+        ]}>
         {selected && <Text style={{ color: '#fff', fontFamily: Font.black, fontSize: 13 }}>{order ?? '✓'}</Text>}
       </View>
     </Pressable>
@@ -437,22 +441,36 @@ export function FeedbackFlow({ form, token, onSaved }: { form: FbForm; token?: s
         </View>
       )}
 
-      {!!limitMsg && (
-        <Text aria-live="polite" style={{ fontFamily: Font.semibold, fontSize: 13, color: theme.goldText }}>
-          {limitMsg}
-        </Text>
-      )}
-      {!!error && (
-        <Text role="alert" style={{ fontFamily: Font.semibold, fontSize: 14, color: theme.danger }}>
-          {error}
-        </Text>
-      )}
+      {/* Fußleiste bleibt beim Scrollen sichtbar (lange Kaderliste) */}
+      <View
+        style={{
+          position: (Platform.OS === 'web' ? 'sticky' : 'relative') as 'relative',
+          bottom: 0,
+          zIndex: 5,
+          gap: 4,
+          paddingTop: 10,
+          paddingBottom: 6,
+          marginHorizontal: -4,
+          paddingHorizontal: 4,
+          backgroundColor: theme.background,
+        }}>
+        {!!limitMsg && (
+          <Text aria-live="polite" style={{ fontFamily: Font.semibold, fontSize: 13, color: theme.goldText }}>
+            {limitMsg}
+          </Text>
+        )}
+        {!!error && (
+          <Text role="alert" style={{ fontFamily: Font.semibold, fontSize: 14, color: theme.danger }}>
+            {error}
+          </Text>
+        )}
 
-      <NextButton title={isLast ? (form.mine ? 'Änderungen speichern' : 'Absenden') : 'Weiter'} reason={reason} busy={busy} onPress={isLast ? send : next} />
-      <Row style={{ justifyContent: idx > 0 ? 'space-between' : 'center' }}>
-        {idx > 0 && <LinkButton title="Zurück" onPress={back} />}
-        {s.step === 'wer' && <LinkButton title="Überspringen" onPress={skipMates} />}
-      </Row>
+        <NextButton title={isLast ? (form.mine ? 'Änderungen speichern' : 'Absenden') : 'Weiter'} reason={reason} busy={busy} onPress={isLast ? send : next} />
+        <Row style={{ justifyContent: idx > 0 ? 'space-between' : 'center' }}>
+          {idx > 0 && <LinkButton title="Zurück" onPress={back} />}
+          {s.step === 'wer' && <LinkButton title="Überspringen" onPress={skipMates} />}
+        </Row>
+      </View>
       <PrivacyLine />
     </View>
   );

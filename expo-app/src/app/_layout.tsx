@@ -78,7 +78,7 @@ function RootStack() {
   const pathname = usePathname() || '/';
   const { sideNav } = useLayout();
   // Menü auf allen Seiten – außer Anmeldung und Spieler-Anlage (dort gibt es noch nichts zu navigieren)
-  const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/') || pathname.startsWith('/f/') || ['/demo', '/impressum', '/datenschutz', '/nutzungsbedingungen'].includes(pathname);
+  const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/') || pathname.startsWith('/f/') || pathname.startsWith('/feedback/') || ['/demo', '/impressum', '/datenschutz', '/nutzungsbedingungen'].includes(pathname);
   // Ein Menü für alle Rollen (Familie, Trainer & Verein, Verwaltung) – jede zugewiesene Rolle bringt ihren Bereich mit
   const groups = useRoleGroups();
   const showNav = !!auth.session && store.ready && !hidden && groups.length > 0;
