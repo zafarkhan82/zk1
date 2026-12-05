@@ -78,7 +78,7 @@ function RootStack() {
   const pathname = usePathname() || '/';
   const { sideNav } = useLayout();
   // Menü auf allen Seiten – außer Anmeldung und Spieler-Anlage (dort gibt es noch nichts zu navigieren)
-  const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/') || ['/demo', '/impressum', '/datenschutz', '/nutzungsbedingungen'].includes(pathname);
+  const hidden = ['/login', '/onboarding', '/einladung', '/rolle'].includes(pathname) || pathname.startsWith('/p/') || pathname.startsWith('/f/') || pathname.startsWith('/feedback/') || ['/demo', '/impressum', '/datenschutz', '/nutzungsbedingungen'].includes(pathname);
   // Ein Menü für alle Rollen (Familie, Trainer & Verein, Verwaltung) – jede zugewiesene Rolle bringt ihren Bereich mit
   const groups = useRoleGroups();
   const showNav = !!auth.session && store.ready && !hidden && groups.length > 0;
@@ -132,6 +132,9 @@ function RootStack() {
       <Stack.Screen name="admin" options={{ title: 'Admin' }} />
       <Stack.Screen name="trainer/index" options={{ title: 'Trainer-Bereich' }} />
       <Stack.Screen name="trainer/team/[id]" options={{ title: 'Team' }} />
+      <Stack.Screen name="trainer/feedback/index" options={{ title: 'Spiel-Feedback', headerTitle: '' }} />
+      <Stack.Screen name="trainer/feedback/[id]" options={{ title: 'Spiel-Feedback', headerTitle: '' }} />
+      <Stack.Screen name="trainer/feedback/spieler/[id]" options={{ title: 'Spiel-Feedback · Saison', headerTitle: '' }} />
       <Stack.Screen name="verein/[id]" options={{ title: 'Verein' }} />
       <Stack.Screen name="karte" options={{ title: 'Spielerkarte', headerTitle: '' }} />
       <Stack.Screen name="einladung" options={{ title: 'Einladung', headerShown: false }} />
@@ -146,6 +149,8 @@ function RootStack() {
       <Stack.Screen name="sponsoring" options={{ title: 'Sponsoring', headerTitle: '' }} />
       <Stack.Screen name="seite" options={{ title: 'Meine Seite', headerTitle: '' }} />
       <Stack.Screen name="p/[slug]" options={{ title: 'Go4Pro', headerShown: false }} />
+      <Stack.Screen name="f/[token]" options={{ title: 'Feedback nach dem Spiel', headerShown: false }} />
+      <Stack.Screen name="feedback/[id]" options={{ title: 'Feedback nach dem Spiel', headerTitle: '' }} />
       <Stack.Screen name="demo" options={{ title: 'Go4Pro Demo', headerShown: false }} />
       <Stack.Screen name="kennzahlen" options={{ title: 'Kennzahlen', headerTitle: '' }} />
       <Stack.Screen name="impressum" options={{ title: 'Impressum' }} />
@@ -163,7 +168,7 @@ function RootStack() {
       {showNav && <AppNav />}
       <DemoBadge />
       {!!auth.session && <LiveRatingToast playerId={store.players.length ? (store.state.profile?.id ?? null) : null} />}
-      {intro && !pathname.startsWith('/p/') && <StartAnimation onDone={() => setIntro(false)} />}
+      {intro && !pathname.startsWith('/p/') && !pathname.startsWith('/f/') && <StartAnimation onDone={() => setIntro(false)} />}
     </View>
   );
 }

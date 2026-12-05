@@ -10,6 +10,7 @@ import {
   TrainingStatusCard,
 } from '@/components/overview';
 import { FirstRun } from '@/components/first-run';
+import { OpenFeedbackCard } from '@/components/feedback-card';
 import { HomeTopBar } from '@/components/home-hero';
 import { TierUp } from '@/components/badges';
 import { FamilyNotes } from '@/components/family-notes';
@@ -121,6 +122,7 @@ export default function Heute() {
       )}
 
       {/* ───────── Was jetzt ansteht (nur wenn es etwas gibt) ───────── */}
+      <OpenFeedbackCard playerId={profile.id} />
       {parent ? (
         <ParentTodo playerId={profile.id} name={profile.nickname} toConfirm={toConfirm.length} />
       ) : (

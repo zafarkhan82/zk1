@@ -327,6 +327,7 @@ export default function TrainerHub() {
             { emoji: '🗓', label: 'Termine', go: () => router.push('/termine') },
             { emoji: '✉', label: 'Nachricht ans Team', go: () => router.push('/nachricht-neu') },
             { emoji: '➕', label: 'Training/Spiel anlegen', go: () => router.push('/begegnung-neu') },
+            { emoji: '🗣', label: 'Feedback nach dem Spiel', go: () => router.push('/trainer/feedback') },
           ].map((k) => (
             <Pressable
               key={k.label}
