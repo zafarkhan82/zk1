@@ -436,6 +436,8 @@ begin
     (leo, 'https://youtu.be/demo-dribbling', 'Dribbling im Training (Demo-Link)', u_kind, null, null, now() - interval '4 hours');
   -- Helles Redesign (0043): Team-Weg und Karten-Aufstiege
   if to_regproc('demo_seed_redesign') is not null then perform demo_seed_redesign(our_team, u_trainer); end if;
+  -- Spiel-Feedback (0045): feste Test-Anfrage, Antworten überstehen den Reset
+  if to_regproc('demo_seed_feedback') is not null then perform demo_seed_feedback(our_team, u_trainer); end if;
 end $$;
 
 -- ───────────────────────── Zurücksetzen ─────────────────────────
