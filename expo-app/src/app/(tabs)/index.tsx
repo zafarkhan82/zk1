@@ -13,7 +13,9 @@ import { FirstRun } from '@/components/first-run';
 import { OpenFeedbackCard } from '@/components/feedback-card';
 import { HomeTopBar } from '@/components/home-hero';
 import { TierUp } from '@/components/badges';
+import { FamilyNotes } from '@/components/family-notes';
 import { NextEvents } from '@/components/next-event';
+import { ParentTodo } from '@/components/parent-todo';
 import { WeakTips } from '@/components/weak-tips';
 import { PushCard } from '@/components/push-card';
 import { RatingHero } from '@/components/rating-hero';
@@ -44,9 +46,11 @@ const WELLBEING = [
 ];
 
 export default function Heute() {
-  const { state, group, premium, teams, players, selectPlayer } = useStore();
+  const { state, group, premium, teams, players, selectPlayer, displayName } = useStore();
   const theme = useTheme();
   const profile = state.profile!;
+  // Elternkonto: das Kind wird verwaltet, nicht selbst bedient
+  const parent = !profile.isMe;
   const team = teams.find((t) => t.status === 'approved');
 
   const rating = usePlayerRating(profile.id, state.logs.length);
@@ -97,56 +101,78 @@ export default function Heute() {
         </ScrollView>
       )}
 
-      <H size={40}>Hallo {profile.nickname}! 👋</H>
-      <FirstRun
-        id="spieler"
-        title="So funktioniert's"
-        steps={['Trainiere jeden Tag ein bisschen – tipp auf „Los geht’s“.', 'Nach Training und Spiel sagst du, wer gut war.', 'Dafür bekommst du Punkte.']}
-        action="Los geht’s"
-        onAction={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })}
-      />
+      {parent ? (
+        <View style={{ gap: 4 }}>
+          <H size={40}>Hallo{displayName ? ` ${displayName.split(' ')[0]}` : ''}! 👋</H>
+          <T size={16} color="textSecondary">
+            Das steht bei {profile.nickname} an:
+          </T>
+        </View>
+      ) : (
+        <>
+        <H size={40}>Hallo {profile.nickname}! 👋</H>
+        <FirstRun
+          id="spieler"
+          title="So funktioniert's"
+          steps={['Trainiere jeden Tag ein bisschen – tipp auf „Los geht’s“.', 'Nach Training und Spiel sagst du, wer gut war.', 'Dafür bekommst du Punkte.']}
+          action="Los geht’s"
+          onAction={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })}
+        />
+        </>
+      )}
 
       {/* ───────── Was jetzt ansteht (nur wenn es etwas gibt) ───────── */}
       <OpenFeedbackCard playerId={profile.id} />
-      {toConfirm.length > 0 && (
-        <Card style={{ borderWidth: 2, borderColor: theme.primary, gap: 4 }} onPress={() => router.push('/tagebuch')}>
-          <T weight="800" size={16}>
-            ✅ Dein Trainer hat etwas eingetragen
-          </T>
-          <T size={14} color="textSecondary">
-            Tipp hier und bestätige {toConfirm.length === 1 ? 'dein Ergebnis' : `deine ${toConfirm.length} Ergebnisse`}.
-          </T>
-        </Card>
+      {parent ? (
+        <ParentTodo playerId={profile.id} name={profile.nickname} toConfirm={toConfirm.length} />
+      ) : (
+        <>
+        {toConfirm.length > 0 && (
+          <Card style={{ borderWidth: 2, borderColor: theme.primary, gap: 4 }} onPress={() => router.push('/tagebuch')}>
+            <T weight="800" size={16}>
+              ✅ Dein Trainer hat etwas eingetragen
+            </T>
+            <T size={14} color="textSecondary">
+              Tipp hier und bestätige {toConfirm.length === 1 ? 'dein Ergebnis' : `deine ${toConfirm.length} Ergebnisse`}.
+            </T>
+          </Card>
+        )}
+        <RatingHero playerId={profile.id} />
+        </>
       )}
-      <RatingHero playerId={profile.id} />
 
-      {/* ───────── Heute trainieren ───────── */}
-      <Card style={{ gap: 10, padding: 20 }}>
-        <T size={14} weight="700" color="primary">
-          ⚽ Heute trainieren
-        </T>
-        <H size={30}>{mission.title}</H>
-        <T size={14} color="textSecondary">
-          {mission.minutes} Minuten · {missionTarget}
-        </T>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Los geht's: ${mission.title}`}
-          onPress={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })}
-          style={({ pressed }) => ({ minHeight: 58, borderRadius: 18, backgroundColor: theme.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.88 : 1 })}>
-          <Icon.Play size={18} color={theme.primaryText} />
-          <Text style={{ color: theme.primaryText, fontFamily: Font.black, fontSize: 19 }}>Los geht&apos;s</Text>
-        </Pressable>
-      </Card>
+      {!parent && (
+        <>
+        {/* ───────── Heute trainieren ───────── */}
+        <Card style={{ gap: 10, padding: 20 }}>
+          <T size={14} weight="700" color="primary">
+            ⚽ Heute trainieren
+          </T>
+          <H size={30}>{mission.title}</H>
+          <T size={14} color="textSecondary">
+            {mission.minutes} Minuten · {missionTarget}
+          </T>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Los geht's: ${mission.title}`}
+            onPress={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })}
+            style={({ pressed }) => ({ minHeight: 58, borderRadius: 18, backgroundColor: theme.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.88 : 1 })}>
+            <Icon.Play size={18} color={theme.primaryText} />
+            <Text style={{ color: theme.primaryText, fontFamily: Font.black, fontSize: 19 }}>Los geht&apos;s</Text>
+          </Pressable>
+        </Card>
+        </>
+      )}
 
-      {team && <NextEvents playerId={profile.id} count={1} title="Nächster Termin" />}
+      {team && <NextEvents playerId={profile.id} count={parent ? 2 : 1} title={parent ? `Termine von ${profile.nickname}` : 'Nächster Termin'} />}
+      {parent && <FamilyNotes playerId={profile.id} />}
       {!team && (
         <Card onPress={() => router.navigate('/team')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 2, borderColor: theme.primary }}>
           <Icon.Shield color={theme.primary} />
           <View style={{ flex: 1 }}>
-            <T weight="800">Tritt deinem Team bei</T>
+            <T weight="800">{parent ? `${profile.nickname} einem Team zuordnen` : 'Tritt deinem Team bei'}</T>
             <T size={13} color="textSecondary">
-              Frag deinen Trainer nach dem Team-Code.
+              {parent ? 'Den Team-Code bekommst du vom Trainer.' : 'Frag deinen Trainer nach dem Team-Code.'}
             </T>
           </View>
           <Icon.Chevron color={theme.textSecondary} />
@@ -160,10 +186,10 @@ export default function Heute() {
           </Text>
           <View style={{ flex: 1 }}>
             <T weight="800">
-              Deine Karte: {tier.label} · {rating.overall}
+              {parent ? `${profile.nickname}: ${tier.label} · ${rating.overall}` : `Deine Karte: ${tier.label} · ${rating.overall}`}
             </T>
             <T size={13} color="textSecondary">
-              Tipp hier, um sie anzusehen.
+              {parent ? 'Fortschritt, Bewertungen und Einstellungen ansehen' : 'Tipp hier, um sie anzusehen.'}
             </T>
           </View>
           <Icon.Chevron color={theme.textSecondary} />
@@ -180,6 +206,15 @@ export default function Heute() {
       <TierUp playerId={profile.id} tier={tier?.id ?? null} nickname={profile.nickname} />
 
       <More title="Mehr: Spiele, Challenges, News …">
+        {parent && (
+          <Card onPress={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })} style={{ gap: 4 }}>
+            <T weight="800">⚽ Übung für heute: {mission.title}</T>
+            <T size={13} color="textSecondary">
+              {mission.minutes} Minuten · {missionTarget}
+            </T>
+          </Card>
+        )}
+        {parent && <RatingHero playerId={profile.id} />}
         <MatchCenterCard data={matches} teamName={team?.teamName ?? matches?.team ?? 'Dein Team'} />
         <TeamWeekCard data={teamWeek} />
         <NewsPreview items={news} />
