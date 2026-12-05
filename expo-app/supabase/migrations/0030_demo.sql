@@ -83,6 +83,10 @@ declare
                               'Leon','Max','Oskar','Karl','Ole','Jan','Erik','Milan','Levi','Tom','Hannes','Juri','Aaron','Adam','Liam',
                               'Leni','Zoe','Mira','Nele','Romy','Jule','Clara','Tilda','Amir','Omar','Kian','Rafael','Diego','Tarek','Vito'];
   positions text[] := array['Tor','Abwehr','Abwehr','Abwehr','Mittelfeld','Mittelfeld','Mittelfeld','Mittelfeld','Sturm','Sturm','Mittelfeld'];
+  -- Tester*innen der D1 (Testphase Spiel-Feedback) – datensparsam: Vorname + Anfangsbuchstabe
+  testers text[] := array['Imad B.','Edin M.','Bilal Ö.','Akram A.','Dušan M.','Mert Ü.','Emir Ü.','Almir','Toni D.','Noah K.','Nafees A.',
+                          'Alyas H.','Michele A.','Aron W.','Joshua','Ayub','Kind (Mohammed)','Kind (Salim)','Alican','Francesko','Nathan',
+                          'Noah S.','Finn K.'];
   n int := 0; i int; pid uuid; uid uuid; e_tr1 uuid; e_spiel uuid; e_tr2 uuid; e_today uuid; m_past uuid;
   enc record; r record; v int; cnt int;
   partner uuid := demo_id('partner'); v1 uuid := demo_id('v:schuhe'); v2 uuid := demo_id('v:torwart'); v3 uuid := demo_id('v:eis');
@@ -123,6 +127,13 @@ begin
     (our_team, u_trainer, 'approved', u_admin, today - 400),
     (demo_id('team:e'), u_trainer, 'approved', u_admin, today - 400);
   insert into org_admins (unit_id, user_id, appointed_by) values (kreis, u_admin, u_admin);
+  -- Der echte D1-Trainer (behaltene Konten) ist in der Testphase Trainer der D1 – für das Spiel-Feedback
+  insert into club_memberships (club_id, user_id, role, status, approved_by, valid_from)
+  select our_club, u.id, 'trainer', 'approved', u_admin, today - 400 from auth.users u join demo_keep_accounts k on lower(k.email) = lower(u.email)
+   where lower(u.email) in ('zafar@zafar.de', 'khan.zafrullah@gmail.com') on conflict do nothing;
+  insert into team_staff (team_id, user_id, status, approved_by, from_date)
+  select our_team, u.id, 'approved', u_admin, today - 400 from auth.users u join demo_keep_accounts k on lower(k.email) = lower(u.email)
+   where lower(u.email) in ('zafar@zafar.de', 'khan.zafrullah@gmail.com') on conflict do nothing;
   -- Trainer*innen der Gegner (Dummy-Konten), damit dort auch bewertet wird
   for t in select * from demo_teams where role in ('past', 'next') loop
     uid := demo_id('u:coach:' || t.pos);
@@ -140,18 +151,28 @@ begin
   insert into subscriptions (player_id, payer_user_id, plan, status, valid_from, valid_until, provider, amount_cents, currency)
   values (leo, u_eltern, 'jahr', 'active', now() - interval '30 days', now() + interval '335 days', 'manual', 2000, 'EUR');
 
-  -- Dummy-Spieler*innen: je Team 11, jede*r mit eigenem (Dummy-)Elternkonto
+  -- Spieler*innen: unser Team D1 = die echten Tester*innen der Testphase (nur Vorname + Anfangsbuchstabe,
+  -- Position/Rückennummer pflegt der Trainer); die Gegner-Teams haben je 11 Dummy-Spieler*innen.
+  -- Feste IDs (p:<pos>:<i>), damit Spiel-Feedback den nächtlichen Reset übersteht.
   for t in select * from demo_teams where role is not null order by pos loop
-    for i in 1 .. (case when t.role = 'ours' then 10 else 11 end) loop
-      n := n + 1;
+    for i in 1 .. (case when t.role = 'ours' then array_length(testers, 1) else 11 end) loop
       pid := demo_id('p:' || t.pos || ':' || i);
       uid := demo_id('u:dummy:' || t.pos || ':' || i);
-      perform demo_ensure_user(uid, 'eltern' || t.pos || '-' || i || '@demo.go4pro.invalid', 'Eltern von ' || first_names[n]);
-      insert into players (id, nickname, birth_year, preferred_position, guardian_user_id, usage_consent_at, public_consent_at, code, is_test)
-      values (pid, first_names[n], 2014 + (i % 2), positions[i], uid, now() - interval '100 days',
-              case when i % 3 = 0 then now() - interval '50 days' end, upper(substr(md5('code' || t.pos || ':' || i), 1, 6)), true);
-      insert into team_members (team_id, player_id, jersey_number, status, approved_by, from_date)
-      values (demo_id('team:' || t.pos), pid, case when t.role = 'ours' and i >= 8 then i + 1 else i end, 'approved', u_trainer, today - 300);
+      if t.role = 'ours' then
+        perform demo_ensure_user(uid, 'eltern' || t.pos || '-' || i || '@demo.go4pro.invalid', 'Eltern von ' || testers[i]);
+        insert into players (id, nickname, birth_year, preferred_position, guardian_user_id, usage_consent_at, code, is_test)
+        values (pid, testers[i], 2015, 'Noch offen', uid, now() - interval '100 days', upper(substr(md5('code' || t.pos || ':' || i), 1, 6)), true);
+        insert into team_members (team_id, player_id, jersey_number, status, approved_by, from_date)
+        values (our_team, pid, null, 'approved', u_trainer, today - 300);
+      else
+        n := n + 1;
+        perform demo_ensure_user(uid, 'eltern' || t.pos || '-' || i || '@demo.go4pro.invalid', 'Eltern von ' || first_names[n]);
+        insert into players (id, nickname, birth_year, preferred_position, guardian_user_id, usage_consent_at, public_consent_at, code, is_test)
+        values (pid, first_names[n], 2014 + (i % 2), positions[i], uid, now() - interval '100 days',
+                case when i % 3 = 0 then now() - interval '50 days' end, upper(substr(md5('code' || t.pos || ':' || i), 1, 6)), true);
+        insert into team_members (team_id, player_id, jersey_number, status, approved_by, from_date)
+        values (demo_id('team:' || t.pos), pid, i, 'approved', u_trainer, today - 300);
+      end if;
     end loop;
   end loop;
   -- Offene Beitrittsanfrage für den Trainer
@@ -330,20 +351,72 @@ begin
     (leo, our_team, u_trainer, 'trainerteam', 'entwicklung', 'Schwacher Fuß noch zögerlich. In den nächsten Wochen gezielt Wandpass links.', now() - interval '5 days'),
     (leo, our_team, u_trainer, 'privat', 'gespräch', 'Mit Leo über Position Zentrum vs. Flügel sprechen.', now() - interval '1 day');
   -- Teamkasse und Beiträge
-  insert into team_fees (id, team_id, title, amount_cents, due_on, created_by) values (demo_id('fee:saison'), our_team, 'Saisonbeitrag Rückrunde', 3000, today + 14, u_trainer);
+  -- Stand der echten Beitragsliste (17.10.2026): 10 € pro Monat, Aug.–Nov. = 40 €; alle bezahlt außer Finn K. (20 € offen)
+  insert into team_fees (id, team_id, title, amount_cents, due_on, created_by) values (demo_id('fee:saison'), our_team, 'Beitrag August–November (4 × 10 €)', 4000, date '2026-11-30', u_trainer);
   insert into fee_dues (fee_id, player_id, paid_at, marked_by, parent_says_paid_at)
   select demo_id('fee:saison'), m.player_id,
-         case when m.player_id <> leo and m.jersey_number % 3 <> 0 then now() - interval '3 days' end,
-         case when m.player_id <> leo and m.jersey_number % 3 <> 0 then u_trainer end,
-         case when m.jersey_number = 3 then now() - interval '1 day' end
-    from team_members m where m.team_id = our_team and m.status = 'approved';
+         case when m.player_id <> leo and p.nickname <> 'Finn K.' then timestamptz '2026-10-17 12:00+02' end,
+         case when m.player_id <> leo and p.nickname <> 'Finn K.' then u_trainer end,
+         null
+    from team_members m join players p on p.id = m.player_id where m.team_id = our_team and m.status = 'approved';
+  -- Beiträge: Geschwister zahlen gemeinsam 60 € (je Kind 30 €)
   insert into team_cash (team_id, kind, title, amount_cents, booked_on, fee_due_id, created_by)
-  select our_team, 'einnahme', 'Saisonbeitrag Rückrunde – ' || p.nickname, 3000, today - 3, d.id, u_trainer
+  select our_team, 'einnahme', 'Beitrag Aug.–Nov. – ' || p.nickname, case when p.nickname in ('Mert Ü.','Emir Ü.','Noah K.','Nafees A.') then 3000 else 4000 end,
+         date '2026-10-17', d.id, u_trainer
     from fee_dues d join players p on p.id = d.player_id where d.fee_id = demo_id('fee:saison') and d.paid_at is not null;
+  -- Sonstige Einnahmen, Erstattungen und Ausgaben laut Kassenbuch (Kassenstand 17.10.2026: 381,92 €)
   insert into team_cash (team_id, kind, title, amount_cents, booked_on, created_by) values
-    (our_team, 'einnahme', 'Kuchenverkauf Heimspiel', 8650, today - 10, u_trainer),
-    (our_team, 'ausgabe', '10 Trainingsbälle', 14990, today - 8, u_trainer),
-    (our_team, 'ausgabe', 'Hallenturnier Startgebühr', 3000, today - 4, u_trainer);
+    (our_team, 'einnahme', 'Verkauf', 10300, date '2026-08-30', u_trainer),
+    (our_team, 'einnahme', 'Verkauf', 9061, date '2026-09-13', u_trainer),
+    (our_team, 'einnahme', 'Spende eines Elternteils für die Kasse', 2000, date '2026-09-26', u_trainer),
+    (our_team, 'einnahme', 'Verkauf', 10500, date '2026-09-27', u_trainer),
+    (our_team, 'einnahme', 'Verkauf', 10800, date '2026-09-29', u_trainer),
+    (our_team, 'einnahme', 'Startgeld Turnier am 18.10.2026', 8000, date '2026-10-01', u_trainer),
+    (our_team, 'einnahme', 'Verkauf', 8400, date '2026-10-04', u_trainer),
+    (our_team, 'einnahme', 'Verkauf', 9000, date '2026-10-11', u_trainer),
+    (our_team, 'einnahme', 'Startgeld Turnier 18.10.2026 (3 × 40 €)', 12000, date '2026-10-11', u_trainer),
+    (our_team, 'einnahme', 'Startgeld Turnier am 18.10.2026', 4000, date '2026-10-15', u_trainer),
+    (our_team, 'einnahme', 'Erstattung Schiedsrichterkosten', 8040, date '2026-09-01', u_trainer),
+    (our_team, 'einnahme', 'Erstattung Schiedsrichterkosten', 6400, date '2026-09-11', u_trainer),
+    (our_team, 'einnahme', 'Erstattung Schiedsrichterkosten', 19260, date '2026-10-11', u_trainer),
+    (our_team, 'einnahme', 'Beitrag Aug. + Sep. – Finn K. (Teilzahlung)', 2000, date '2026-09-30', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 2700, date '2026-08-19', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 2700, date '2026-08-21', u_trainer),
+    (our_team, 'ausgabe', 'Kickers-Spiel Stadion – Getränke für Kinder', 5500, date '2026-08-22', u_trainer),
+    (our_team, 'ausgabe', 'Gebrauchte Sitzbank für Kinder', 5000, date '2026-08-26', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 2700, date '2026-08-26', u_trainer),
+    (our_team, 'ausgabe', 'Trinkgeld', 300, date '2026-08-26', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 3100, date '2026-08-29', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 3300, date '2026-08-30', u_trainer),
+    (our_team, 'ausgabe', 'Bälle (sportdeal24)', 9354, date '2026-09-04', u_trainer),
+    (our_team, 'ausgabe', 'Stadion – Getränke für Kinder', 3895, date '2026-09-08', u_trainer),
+    (our_team, 'ausgabe', 'Geldkassette & Handmixer', 1794, date '2026-09-09', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter (Freundschaftsspiel)', 3240, date '2026-09-12', u_trainer),
+    (our_team, 'ausgabe', 'Trinkgeld', 10, date '2026-09-12', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 3000, date '2026-09-13', u_trainer),
+    (our_team, 'ausgabe', 'Startgeld Turnier Bieber', 4000, date '2026-09-15', u_trainer),
+    (our_team, 'ausgabe', 'Trainer-Weihnachtsgeschenk (Hoodie)', 4950, date '2026-09-17', u_trainer),
+    (our_team, 'ausgabe', 'Wertmarken für den Verkauf', 2798, date '2026-09-18', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 3100, date '2026-09-19', u_trainer),
+    (our_team, 'ausgabe', 'Trinkgeld', 100, date '2026-09-19', u_trainer),
+    (our_team, 'ausgabe', 'Döner essen mit der Mannschaft (14 × 7 €)', 9800, date '2026-09-20', u_trainer),
+    (our_team, 'ausgabe', 'Soccerhalle', 9000, date '2026-09-25', u_trainer),
+    (our_team, 'ausgabe', 'Stadion – Getränke für Kinder', 5000, date '2026-09-26', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter + Trinkgeld', 3000, date '2026-09-26', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 4000, date '2026-09-27', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter', 3240, date '2026-09-29', u_trainer),
+    (our_team, 'ausgabe', 'Einkauf Verkauf Turnier 18.10.', 15000, date '2026-10-02', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter + Pfand', 2700, date '2026-10-04', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter + Trinkgeld', 4000, date '2026-10-11', u_trainer),
+    (our_team, 'ausgabe', 'Turnier Auheim 04./05.01.2027 (D1 und D2)', 7000, date '2026-10-13', u_trainer),
+    (our_team, 'ausgabe', 'Einkauf Verkauf Turnier 18.10.', 22501, date '2026-10-14', u_trainer),
+    (our_team, 'ausgabe', 'Schiedsrichter + Trinkgeld', 3000, date '2026-10-15', u_trainer),
+    (our_team, 'ausgabe', 'Quittungsblock', 435, date '2026-10-15', u_trainer),
+    (our_team, 'ausgabe', 'Pokale mit Gravur (1.–3. Platz) Turnier', 4485, date '2026-10-15', u_trainer),
+    (our_team, 'ausgabe', 'Medaillen für 150 Kinder Turnier', 2994, date '2026-10-15', u_trainer),
+    (our_team, 'ausgabe', 'Weitere Pokale für die Siegerehrung', 2898, date '2026-10-15', u_trainer),
+    (our_team, 'ausgabe', 'Rückerstattung Startgeld Turnier 18.10. (Verein zurückgetreten)', 4000, date '2026-10-16', u_trainer),
+    (our_team, 'ausgabe', 'Alufolien (3 Stück) für den Verkauf', 975, date '2026-10-17', u_trainer);
 
   -- ───── Spieler-Wünsche ─────
   -- Lob und Tipps an Leo
@@ -352,7 +425,7 @@ begin
    where rated_player_id = leo and rater_role in ('mitspieler', 'trainer');
   -- Spieler des Spiels: Leo im Spiel gegen Sprendlingen
   insert into mvp_votes (encounter_id, team_id, voter_key, voter_user_id, candidate_player_id)
-  select e_spiel, our_team, m.player_id, p.guardian_user_id, case when m.jersey_number % 4 = 0 then demo_id('p:5:2') else leo end
+  select e_spiel, our_team, m.player_id, p.guardian_user_id, case when abs(hashtext(m.player_id::text)) % 4 = 0 then demo_id('p:5:2') else leo end
     from team_members m join players p on p.id = m.player_id where m.team_id = our_team and m.status = 'approved' and m.player_id <> leo;
   insert into mvp_votes (encounter_id, team_id, voter_key, voter_user_id, candidate_player_id) values (e_spiel, our_team, u_trainer, u_trainer, leo);
   -- Kartendesign und Stufe
