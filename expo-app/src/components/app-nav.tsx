@@ -15,7 +15,7 @@ import { useStore, type AppMode } from '@/lib/store';
 // Jede Rolle bringt ihren Bereich mit. Auf dem PC stehen alle Bereiche im Seitenmenü, auf dem Handy zeigt die Leiste
 // den aktiven Bereich und „Rollen“ öffnet alle Bereiche mit allen Menüpunkten.
 
-type IconName = 'Home' | 'Ball' | 'Shield' | 'User' | 'Whistle' | 'Star';
+type IconName = 'Home' | 'Ball' | 'Shield' | 'User' | 'Whistle' | 'Star' | 'Diary';
 type GroupId = 'familie' | 'trainer' | 'verwaltung';
 interface NavItem {
   key: string;
@@ -59,8 +59,11 @@ export function useRoleGroups(): NavGroup[] {
         home: () => router.navigate('/'),
         items: [
           { key: 'heute', label: 'Heute', icon: 'Home', go: () => router.navigate('/'), match: (p) => starts(p, ['/', '/nachrichten', '/challenges']) },
-          { key: 'training', label: 'Training', icon: 'Ball', go: () => router.navigate('/training'), match: (p) => starts(p, ['/training', '/uebung']) },
-          { key: 'team', label: 'Team', icon: 'Shield', go: () => router.navigate('/team'), match: (p) => starts(p, ['/team', '/rangliste', '/termin']) },
+          // Eltern ohne eigenes Spielerprofil: statt „Training“ die Termine des Kindes
+          me
+            ? { key: 'training', label: 'Training', icon: 'Ball', go: () => router.navigate('/training'), match: (p) => starts(p, ['/training', '/uebung']) }
+            : { key: 'termine', label: 'Termine', icon: 'Diary', go: () => router.navigate('/termine'), match: (p) => starts(p, ['/termin']) },
+          { key: 'team', label: 'Team', icon: 'Shield', go: () => router.navigate('/team'), match: (p) => starts(p, me ? ['/team', '/rangliste', '/termin'] : ['/team', '/rangliste']) },
           { key: 'ich', label: 'Ich', icon: 'User', go: () => router.navigate('/profil'), match: (p) => starts(p, ['/profil', '/verlauf', '/tagebuch', '/premium', '/karte', '/spieler']) },
         ],
       });
