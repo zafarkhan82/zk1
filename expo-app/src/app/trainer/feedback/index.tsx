@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, ScrollView, Share, Text, TextInput, View } from 'react-native';
 
 import { Button, Card, Checkbox, Chip, H, Label, Row, Screen, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useRpc, type FbOverviewRow, type FbRequestRow } from '@/lib/feedback';
+import { FEEDBACK_CONSENT_TEXT } from '@/lib/feedback-consent';
 import { deadlineText } from '@/lib/feedback-logic';
 import { useStore } from '@/lib/store';
 import { errorText, supabase } from '@/lib/supabase';
@@ -175,7 +176,32 @@ export default function TrainerFeedback() {
           ))}
         </Card>
       )}
+
+      <ConsentCard />
     </Screen>
+  );
+}
+
+/** Elterninfo mit Einwilligung – zum Weiterleiten oder Ausdrucken */
+function ConsentCard() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Card style={{ gap: 10 }}>
+      <Label color="text">Elterninfo & Einwilligung</Label>
+      <T size={13} color="textSecondary">
+        Textbaustein für die Eltern: was gefragt wird, wer was sieht, Speicherdauer, Rechte. Vor dem Start einmal an die Eltern schicken (Entwurf – bitte vom Verein prüfen lassen).
+      </T>
+      {open && (
+        <T size={13} style={{ padding: 12, borderRadius: 10, backgroundColor: '#F7F5F0' }}>
+          {FEEDBACK_CONSENT_TEXT}
+        </T>
+      )}
+      <Row style={{ gap: 8, flexWrap: 'wrap' }}>
+        <Button title={open ? 'Text ausblenden' : 'Text anzeigen'} variant="secondary" onPress={() => setOpen(!open)} />
+        <Button title="Per WhatsApp teilen" variant="secondary" onPress={() => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(FEEDBACK_CONSENT_TEXT)}`)} />
+        <Button title="Teilen …" variant="secondary" onPress={() => Share.share({ message: FEEDBACK_CONSENT_TEXT })} />
+      </Row>
+    </Card>
   );
 }
 

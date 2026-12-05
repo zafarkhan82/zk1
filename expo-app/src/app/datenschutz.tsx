@@ -23,6 +23,7 @@ export default function Datenschutz() {
             'Konto: E-Mail-Adresse, Anzeigename, gewählte Rolle, optional Profilbild (stark verkleinert, 160 × 160 Pixel).',
             'Spieler*innen: Spitzname (kein voller Name), Jahrgang, Position, optional Profilbild, Team und Rückennummer, Trainingseinträge, Spiele, Zustimmungen der Eltern.',
             'Bewertungen: wer wen in welcher Begegnung mit wie vielen Sternen in welchen Kategorien bewertet hat. Bewertete sehen Namen und Bild der Bewertenden.',
+            'Spiel-Feedback: Gefühl nach dem Spiel (1–5), bis zu 3 gelobte Mitspieler*innen mit 1–2 Stärken, 1–2 eigene Stärken und Entwicklungswünsche, optional eine Nachricht (max. 280 Zeichen). Sichtbar nur für das Trainerteam; Mitspieler*innen sehen Lob höchstens zusammengefasst und ohne Namen. Persönliche Links ohne Passwort gelten nur für ein Kind und ein Spiel bis zur Frist. Automatische Löschung zum Saisonende (31.07.) oder früher, Export und Löschung pro Kind über das Trainerteam.',
             'Punkte und Gutscheine: Punktestand, Verlauf, eingelöste Gutscheine mit Prüfcode. Partner sehen beim Prüfen nur den Gutschein, keine Personendaten.',
             'Sponsoring: Gesuche (Text, Team bzw. Spitzname), Angebote von Partnern. Erst wenn ein Angebot angenommen wird, erhält der Partner die E-Mail-Adresse der Person, die das Gesuch eingestellt hat.',
             'Mitteilungen: Wenn du Mitteilungen einschaltest, speichern wir die technische Adresse deines Geräts beim Mitteilungsdienst deines Browsers.',
