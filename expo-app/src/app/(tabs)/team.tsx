@@ -6,13 +6,12 @@ import { TeamSchedule } from '@/components/fussballde-panel';
 import { Icon } from '@/components/icons';
 import { LeagueTable } from '@/components/league-table';
 import { NextEvents } from '@/components/next-event';
-import { TIER_STYLE } from '@/components/player-card';
 import { CardBack, SafeNote, TeamChannel, TeamWay, useTeamChannel } from '@/components/team-kanal';
-import { Button, Card, Field, H, Label, Num, Pill, Row, Screen, StripeHeader, T } from '@/components/ui';
+import { Button, Card, Field, H, Label, More, Pill, Row, Screen, StripeHeader, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { SCOPES, useRoster } from '@/lib/ranking';
-import { tierFor, usePlayerRating } from '@/lib/rating';
+import { usePlayerRating } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { errorText, supabase } from '@/lib/supabase';
 
@@ -84,7 +83,7 @@ export default function Team() {
               </H>
               {team && (
                 <T size={13} color="textSecondary">
-                  {[channel.data?.team ? `${channel.data.team.members} Spieler*innen` : null, channel.data?.team?.trainer, team.jerseyNumber != null ? `deine Nummer ${team.jerseyNumber}` : null]
+                  {[channel.data?.team ? `${channel.data.team.members} Spieler*innen` : null, channel.data?.team?.trainer ? `Trainer: ${channel.data.team.trainer}` : null, team.jerseyNumber != null ? `Deine Nummer: ${team.jerseyNumber}` : null]
                     .filter(Boolean)
                     .join(' · ')}
                 </T>
@@ -106,11 +105,9 @@ export default function Team() {
         </Card>
       )}
 
-      {team && channel.data && <TeamWay way={channel.data.way} />}
+      {team && state.profile && <NextEvents playerId={state.profile.id} count={2} title="Nächste Termine" />}
       {team && channel.data && <TeamChannel data={channel.data} playerId={state.profile?.id} onChange={channel.reload} />}
-      {team && state.profile && <NextEvents playerId={state.profile.id} count={3} title="Termine" />}
-      {team && rating && <CardBack go4proId={rating.go4proId} />}
-      {team && <SafeNote />}
+      {team && channel.data && <TeamWay way={channel.data.way} />}
 
       {pending.map((t) => (
         <Card key={t.memberId}>
@@ -126,6 +123,8 @@ export default function Team() {
         </Card>
       ))}
 
+      {team && <SafeNote />}
+      <More title="Mehr: Kader, Spielplan, Tabelle …">
       {team && <TeamSchedule teamId={team.teamId} />}
       {team && <LeagueTable teamId={team.teamId} />}
 
@@ -167,7 +166,6 @@ export default function Team() {
         <Card style={{ gap: 6 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Label>Kader · {roster.length} Spieler*innen</Label>
-            <T size={11} color="textSecondary">Tipp jemanden an, um dich zu vergleichen.</T>
 
           </Row>
           {[...roster].sort((a, b) => (a.jerseyNumber ?? 99) - (b.jerseyNumber ?? 99)).map((p, i) => (
@@ -203,27 +201,11 @@ export default function Team() {
                   {p.nickname}
                 </T>
                 <T size={12} color="textSecondary">
-                  {p.position ?? 'Position offen'} · {p.entries} Übungen
+                  {p.position && p.position !== 'Noch offen' ? p.position : ' '}
                 </T>
               </View>
               {p.isMine ? (
-              <View style={{ alignItems: 'flex-end' }}>
-                <View
-                  style={{
-                    minWidth: 40,
-                    paddingHorizontal: 6,
-                    borderRadius: 8,
-                    alignItems: 'center',
-                    backgroundColor: TIER_STYLE[tierFor(p.rating).id].chip,
-                    borderWidth: 1,
-                    borderColor: TIER_STYLE[tierFor(p.rating).id].edge,
-                  }}>
-                  <Text style={{ fontFamily: Font.number, fontSize: 20, color: TIER_STYLE[tierFor(p.rating).id].chipText }}>{p.rating}</Text>
-                </View>
-                <T size={11} color="textSecondary">
-                  {p.points.toLocaleString('de-DE')} XP
-                </T>
-              </View>
+                <T size={12} color="primary" weight="700">Du</T>
               ) : (
                 <Text style={{ color: theme.primary, fontFamily: Font.bold, fontSize: 12 }}>Vergleichen ›</Text>
               )}
@@ -272,6 +254,8 @@ export default function Team() {
         </Card>
       )}
 
+      {team && rating && <CardBack go4proId={rating.go4proId} />}
+      </More>
       {isStaff && <Button title="Trainer-Bereich" variant="secondary" onPress={() => router.push('/trainer')} />}
     </Screen>
   );

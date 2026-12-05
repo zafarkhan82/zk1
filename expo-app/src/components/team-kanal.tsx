@@ -39,44 +39,25 @@ const fmt = (n: number) => n.toLocaleString('de-DE');
 export function TeamWay({ way }: { way: Channel['way'] }) {
   const theme = useTheme();
   const pct = Math.min(1, way.minutes / Math.max(1, way.goal));
-  const marks = [0.25, 0.5, 0.75, 1].map((f) => Math.round((way.goal * f) / 50) * 50);
   return (
     <Card style={{ gap: 12, padding: 20 }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Label>Team-Weg · 4 Wochen</Label>
-        {way.week > 0 && (
-          <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: theme.primarySoft }}>
-            <Text style={{ fontFamily: Font.black, fontSize: 12, color: theme.primary }}>+{fmt(way.week)} diese Woche</Text>
-          </View>
-        )}
-      </Row>
-      <Row style={{ alignItems: 'baseline', gap: 8 }}>
-        <Text style={{ fontFamily: Font.display, fontSize: 48, lineHeight: 50, color: theme.text }}>{fmt(way.minutes)}</Text>
-        <T size={15} color="textSecondary">
-          von {fmt(way.goal)} Team-Minuten
-        </T>
-      </Row>
-      <View role="img" accessibilityLabel={`${Math.round(pct * 100)} Prozent geschafft`}>
-        <View style={{ height: 12, borderRadius: 6, backgroundColor: theme.backgroundSelected, justifyContent: 'center' }}>
-          <View style={{ width: `${pct * 100}%`, height: 12, borderRadius: 6, backgroundColor: theme.primary }} />
-          <View style={{ position: 'absolute', left: `${pct * 100}%`, marginLeft: -11, width: 22, height: 22, borderRadius: 11, borderWidth: 3, borderColor: theme.primary, backgroundColor: theme.backgroundElement }} />
-        </View>
-        <Row style={{ justifyContent: 'space-between', marginTop: 6 }}>
-          {marks.map((m) => (
-            <Text key={m} style={{ fontFamily: Font.bold, fontSize: 11, color: theme.textSecondary }}>
-              {fmt(m)}
-            </Text>
-          ))}
-        </Row>
+      <T size={14} weight="700" color="primary">
+        🏆 Unser Team-Ziel
+      </T>
+      <T size={18} weight="800">
+        Zusammen {fmt(way.minutes)} von {fmt(way.goal)} Minuten trainiert
+      </T>
+      <View role="img" accessibilityLabel={`${Math.round(pct * 100)} Prozent geschafft`} style={{ height: 14, borderRadius: 7, backgroundColor: theme.backgroundSelected }}>
+        <View style={{ width: `${pct * 100}%`, height: 14, borderRadius: 7, backgroundColor: theme.primary }} />
       </View>
-      <T size={13} color="textSecondary">
-        Alle Trainings-Minuten zählen zusammen – es gibt keine Einzelwertung.
+      <T size={14} color="textSecondary">
+        Jede Minute, die du trainierst, zählt fürs Team.
       </T>
       <Pressable
         accessibilityRole="button"
         onPress={() => router.navigate('/training')}
         style={({ pressed }) => ({ minHeight: 52, borderRadius: 16, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.88 : 1 })}>
-        <Text style={{ color: theme.primaryText, fontFamily: Font.black, fontSize: 17 }}>Minuten beitragen</Text>
+        <Text style={{ color: theme.primaryText, fontFamily: Font.black, fontSize: 17 }}>Jetzt trainieren</Text>
       </Pressable>
     </Card>
   );
@@ -93,7 +74,7 @@ export function TeamChannel({ data, playerId, onChange }: { data: Channel; playe
   };
   return (
     <View style={{ gap: 10 }}>
-      <Label>Team-Kanal</Label>
+      <Label>Nachrichten vom Trainer</Label>
       {data.posts.map((p) => (
         <Card key={p.id} style={{ gap: 10 }}>
           <Row style={{ gap: 12 }}>

@@ -148,13 +148,13 @@ export function PlayerCard({
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <View>
           <Text style={{ fontFamily: Font.display, fontSize: big, lineHeight: big, color: t.text }}>{data.overall}</Text>
-          <Text style={{ fontFamily: Font.label, fontSize: 13, letterSpacing: 2, color: t.sub }}>GESAMT</Text>
+          <Text style={{ fontFamily: Font.label, fontSize: 13, letterSpacing: 2, color: t.sub }}>DEIN WERT</Text>
           {trend != null && trend > 0 && (
             <Text style={{ fontFamily: Font.bold, fontSize: 13, color: '#0E7A3D', marginTop: 4 }}>▲ +{trend} diese Woche</Text>
           )}
         </View>
         <View style={{ alignItems: 'flex-end', gap: 6, flexShrink: 1, paddingRight: 6 }}>
-          <Text style={{ fontFamily: Font.display, fontSize: 22, color: t.text }}>{POS_SHORT[data.position ?? ''] ?? '—'}</Text>
+          {!!data.position && data.position !== 'Noch offen' && <Text style={{ fontFamily: Font.bold, fontSize: 15, color: t.text }}>{data.position}</Text>}
           <View style={{ borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, backgroundColor: t.chip }}>
             <Text style={{ fontFamily: Font.label, fontSize: 12, letterSpacing: 1.5, color: t.chipText }}>{tier.label.toUpperCase()}</Text>
           </View>
@@ -176,12 +176,12 @@ export function PlayerCard({
       </View>
       <View style={{ height: 1, backgroundColor: t.line }} />
 
-      <View style={{ flexDirection: 'row', gap: 22 }}>
+      <View style={{ flexDirection: 'row', gap: 18 }}>
         {rows.map((col, ci) => (
           <View key={ci} style={{ flex: 1, gap: 8 }}>
             {col.map((c) => (
               <View role="img" key={c.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }} accessibilityLabel={`${c.label} ${data.attributes[c.id] ?? 35}`}>
-                <Text style={{ fontFamily: Font.label, fontSize: 14, letterSpacing: 1.5, color: t.sub }}>{ATTR_SHORT[c.id]}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: Font.semibold, fontSize: 14, color: t.sub, flexShrink: 1 }}>{c.label}</Text>
                 <Text style={{ fontFamily: Font.display, fontSize: 26, lineHeight: 28, color: t.text }}>{data.attributes[c.id] ?? 35}</Text>
               </View>
             ))}
@@ -189,7 +189,8 @@ export function PlayerCard({
         ))}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: showQr ? 'space-between' : 'center', gap: 12 }}>
+      {showQr && (
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <Text selectable style={{ fontFamily: Font.label, fontSize: 15, letterSpacing: 2, color: t.sub }} accessibilityLabel={`Go4Pro-ID ${data.go4proId}`}>
           ▦ {data.go4proId}
         </Text>
@@ -199,6 +200,7 @@ export function PlayerCard({
           </View>
         )}
       </View>
+      )}
     </View>
   );
 }

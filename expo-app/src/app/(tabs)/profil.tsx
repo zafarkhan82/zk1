@@ -9,15 +9,15 @@ import { SafetyCard } from '@/components/safety-card';
 import { FamilyNotes } from '@/components/family-notes';
 import { HighlightVideos } from '@/components/videos';
 import { PushCard } from '@/components/push-card';
-import { PlayerCard, TIER_STYLE, TierLadder } from '@/components/player-card';
-import { Button, Card, Checkbox, Chip, Columns, H, Row, Screen, SectionTitle, Stat, T, Wrap } from '@/components/ui';
+import { PlayerCard, TIER_STYLE } from '@/components/player-card';
+import { Button, Card, Checkbox, Chip, Columns, H, More, Progress, Row, Screen, SectionTitle, T, Wrap } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth';
 import { badges, confirmedXp, levelInfo, totalXp } from '@/lib/game';
 import { useAdminScope } from '@/lib/org';
 import { usePlayerRating } from '@/lib/rating';
-import { tierFor } from '@/lib/rating';
+import { nextTier, shownTier, tierFor, type Tier } from '@/lib/rating';
 import { useStore } from '@/lib/store';
 import { errorText } from '@/lib/supabase';
 
@@ -73,6 +73,7 @@ export default function Ich() {
 
   return (
     <Screen wide>
+      <View style={{ height: 22 }} />
       {players.length > 1 && (
         <Wrap>
           {players.map((p) => (
@@ -84,30 +85,9 @@ export default function Ich() {
       <Columns
         left={
           <>
-      <Row style={{ gap: 16 }}>
-        <AvatarPicker uri={players.find((p) => p.id === profile.id)?.avatar} name={profile.nickname} size={76} onSave={(d) => setPlayerAvatar(profile.id, d)} ring={rating ? TIER_STYLE[tierFor(rating.overall).id].edge : undefined} />
-        <View style={{ flex: 1 }}>
-          <H size={34} numberOfLines={1}>
-            {profile.nickname}
-          </H>
-          <T size={12} color="textSecondary">
-            Profilbild antippen zum Ändern. Sehen können es dein Team und Trainer*innen; Gegner nur mit Zustimmung zur Veröffentlichung.
-          </T>
-        </View>
-      </Row>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <H size={44}>Deine Karte</H>
-        {rating && rating.overallWeekAgo != null && rating.overall !== rating.overallWeekAgo && (
-          <T weight="700" style={{ color: rating.overall > rating.overallWeekAgo ? theme.success : theme.danger }}>
-            {rating.overall > rating.overallWeekAgo ? '▲' : '▼'} {Math.abs(rating.overall - rating.overallWeekAgo)} diese Woche
-          </T>
-        )}
-      </Row>
-
       {rating ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Karte und QR-Code öffnen" onPress={() => router.push('/karte')}>
           <PlayerCard
-            showQr
             data={{
               nickname: profile.nickname,
               position: profile.position,
@@ -126,65 +106,72 @@ export default function Ich() {
           <T color="textSecondary">Lade deine Karte …</T>
         </Card>
       )}
-      {rating && (
-        <Card>
-          <TierLadder overall={rating.overall} />
-        </Card>
-      )}
-      <LinkRow label="Karte, QR-Code & Wertung" hint={`Level ${lvl.level} · ${xp.toLocaleString('de-DE')} XP`} onPress={() => router.push('/karte')} highlight />
+      {rating && <TierLine overall={rating.overall} best={rating.bestTier} />}
 
-      <Row>
-        <Stat label="Gold" value={String(golds)} />
-        <Stat label="Freigaben" value={String(confirmed)} />
-        <Stat label="Abzeichen" value={`${earned}/${list.length}`} />
-      </Row>
+      <LinkRow label="🃏 Meine Karte ansehen" onPress={() => router.push('/karte')} highlight />
+      <LinkRow label="⭐ Wie andere mich bewerten" onPress={() => router.push('/bewertungen')} />
+      <LinkRow label="🎁 Meine Punkte" hint={undefined} onPress={() => router.push('/punkte')} />
 
       <FamilyNotes playerId={profile.id} />
       {kidAccount && <SafetyCard kid={new Date().getFullYear() - profile.birthYear < 12} />}
-      <HighlightVideos playerId={profile.id} />
-      <PushCard />
-      <LinkRow label="Meine Bewertungen" hint="wer mich wie bewertet hat" onPress={() => router.push('/bewertungen')} highlight />
-      <LinkRow label="Punkte & Gutscheine" hint="fürs Bewerten" onPress={() => router.push('/punkte')} />
-      <LinkRow label="Meine Seite" hint="ab 300 Punkten" onPress={() => router.push('/seite')} />
-      {!kidAccount && <LinkRow label="Sponsoring-Börse" onPress={() => router.push('/sponsoring')} />}
-      <LinkRow label="Verlauf" hint={`${state.logs.length + state.diary.length} Einträge`} onPress={() => router.push('/verlauf')} />
-      <LinkRow label="Rangliste" hint="Team bis Deutschland" onPress={() => router.push('/rangliste')} />
-      <LinkRow label="Tagebuch" hint={`${state.diary.length} Einträge`} onPress={() => router.push('/tagebuch')} />
-      <LinkRow label="Challenges" onPress={() => router.push('/challenges')} />
-      <LinkRow label={premium ? 'Premium aktiv' : 'Premium für Eltern'} hint={premium ? 'alle Funktionen' : '20 € / Jahr'} highlight={!premium} onPress={() => router.push('/premium')} />
+
+      <More title="Mehr: Abzeichen, Tagebuch …">
+        <SectionTitle right={<T color="textSecondary">{earned} von {list.length}</T>}>Abzeichen</SectionTitle>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {list.map((b) => (
+            <Card
+              key={b.id}
+              style={{
+                width: '31%',
+                minWidth: 96,
+                flexGrow: 1,
+                alignItems: 'center',
+                borderColor: b.earned ? theme.primary : theme.border,
+                borderStyle: b.earned ? 'solid' : 'dashed',
+                backgroundColor: b.earned ? theme.backgroundElement : 'transparent',
+              }}>
+              <T size={26} style={{ opacity: b.earned ? 1 : 0.35 }}>
+                {b.emoji}
+              </T>
+              <T size={13} weight="700" style={{ textAlign: 'center' }}>
+                {b.title}
+              </T>
+              <T size={11} color="textSecondary" style={{ textAlign: 'center' }}>
+                {b.description}
+              </T>
+            </Card>
+          ))}
+        </View>
+        <LinkRow label="Tagebuch" hint={`${state.diary.length} Einträge`} onPress={() => router.push('/tagebuch')} />
+        <LinkRow label="Verlauf" hint={`${state.logs.length + state.diary.length} Einträge`} onPress={() => router.push('/verlauf')} />
+        <LinkRow label="Challenges" onPress={() => router.push('/challenges')} />
+        <LinkRow label="Rangliste" onPress={() => router.push('/rangliste')} />
+        <LinkRow label="Meine Seite" hint="ab 300 Punkten" onPress={() => router.push('/seite')} />
+        <HighlightVideos playerId={profile.id} />
+        <PushCard />
+        {!kidAccount && <LinkRow label="Sponsoring-Börse" onPress={() => router.push('/sponsoring')} />}
+        <LinkRow label={premium ? 'Premium aktiv' : 'Premium für Eltern'} hint={premium ? 'alle Funktionen' : '20 € / Jahr'} onPress={() => router.push('/premium')} />
+        <T size={12} color="textSecondary">
+          Level {lvl.level} · {xp.toLocaleString('de-DE')} XP · {golds}× Gold · {confirmed} vom Trainer bestätigt
+        </T>
+      </More>
 
           </>
         }
         right={
           <>
-      <SectionTitle right={<T color="textSecondary">{earned}/{list.length}</T>}>Abzeichen</SectionTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {list.map((b) => (
-          <Card
-            key={b.id}
-            style={{
-              width: '31%',
-              minWidth: 96,
-              flexGrow: 1,
-              alignItems: 'center',
-              borderColor: b.earned ? theme.primary : theme.border,
-              borderStyle: b.earned ? 'solid' : 'dashed',
-              backgroundColor: b.earned ? theme.backgroundElement : 'transparent',
-            }}>
-            <T size={26} style={{ opacity: b.earned ? 1 : 0.35 }}>
-              {b.emoji}
-            </T>
-            <T size={13} weight="700" style={{ textAlign: 'center' }}>
-              {b.title}
-            </T>
-            <T size={11} color="textSecondary" style={{ textAlign: 'center' }}>
-              {b.description}
-            </T>
-          </Card>
-        ))}
-      </View>
-
-      <SectionTitle>Einstellungen</SectionTitle>
+      <More title="⚙️ Einstellungen & Abmelden">
+      <Row style={{ gap: 16 }}>
+        <AvatarPicker uri={players.find((p) => p.id === profile.id)?.avatar} name={profile.nickname} size={76} onSave={(d) => setPlayerAvatar(profile.id, d)} ring={rating ? TIER_STYLE[tierFor(rating.overall).id].edge : undefined} />
+        <View style={{ flex: 1 }}>
+          <H size={34} numberOfLines={1}>
+            {profile.nickname}
+          </H>
+          <T size={13} color="textSecondary">
+            Tipp auf dein Bild, um es zu ändern.
+          </T>
+        </View>
+      </Row>
       {profile.managedByGuardian && (
         <Card style={{ gap: 10, borderColor: profile.hasOwnAccess ? 'transparent' : theme.primary }}>
           <T weight="700">Eigener Zugang für {profile.nickname}</T>
@@ -262,9 +249,37 @@ export default function Ich() {
         </T>
         <Button title="Abmelden" variant="danger" onPress={() => signOut()} />
       </Card>
+      </More>
           </>
         }
       />
     </Screen>
+  );
+}
+
+const MEDAL: Record<string, string> = { weiss: '⚪', bronze: '🥉', silber: '🥈', gold: '🥇', platin: '⚫', diamant: '💎' };
+
+/** Stufe in einem Satz: wo du stehst, was bis zur nächsten fehlt */
+function TierLine({ overall, best }: { overall: number; best?: Tier | null }) {
+  const now = shownTier(overall, best);
+  const next = nextTier(overall, best);
+  return (
+    <Card style={{ gap: 10 }}>
+      <T size={18} weight="800">
+        {MEDAL[now.id] ?? '🏅'} Du bist {now.label}
+      </T>
+      {next ? (
+        <>
+          <Progress value={next.progress} height={12} />
+          <T size={14} color="textSecondary">
+            Noch {next.missing} {next.missing === 1 ? 'Punkt' : 'Punkte'} bis {next.tier.label}. Trainieren hilft!
+          </T>
+        </>
+      ) : (
+        <T size={14} color="textSecondary">
+          Höchste Stufe erreicht – stark!
+        </T>
+      )}
+    </Card>
   );
 }

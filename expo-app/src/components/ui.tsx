@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Alert,
   Platform,
@@ -181,7 +181,7 @@ export function StripeHeader({ children, height = 190 }: { children: ReactNode; 
   // ruhiger, heller Kopfbereich (früher diagonale Streifen)
   const stripes = { backgroundColor: theme.background };
   return (
-    <View style={[{ width: '100%', minHeight: height + insets.top, justifyContent: 'flex-end', paddingTop: insets.top }, stripes]}>
+    <View style={[{ width: '100%', minHeight: height + insets.top, justifyContent: 'flex-end', paddingTop: insets.top + 44 }, stripes]}>
       <View style={{ width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 18, gap: 8 }}>
         {children}
       </View>
@@ -344,6 +344,26 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
         {label}
       </T>
     </Pressable>
+  );
+}
+
+/** Weniger Wichtiges eingeklappt: „Mehr anzeigen“ */
+export function More({ title = 'Mehr anzeigen', children }: { title?: string; children: ReactNode }) {
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ gap: Spacing.three }}>
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={open}
+        accessibilityLabel={title}
+        onPress={() => setOpen(!open)}
+        style={({ pressed }) => ({ minHeight: 52, borderRadius: 16, borderWidth: 1.5, borderColor: theme.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.85 : 1 })}>
+        <Text style={{ fontFamily: Font.bold, fontSize: 16, color: theme.text }}>{open ? 'Weniger anzeigen' : title}</Text>
+        <Text aria-hidden style={{ fontFamily: Font.black, fontSize: 16, color: theme.text }}>{open ? '▴' : '▾'}</Text>
+      </Pressable>
+      {open && children}
+    </View>
   );
 }
 
