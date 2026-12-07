@@ -120,4 +120,21 @@ export const Icon = {
       <Path d="M8 10.5V8a4 4 0 018 0v2.5" />
     </Svg>
   ),
+  ArrowUpRight: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M7 17L17 7M9 7h8v8" />
+    </Svg>
+  ),
+  Calendar: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Rect x={4} y={5} width={16} height={15} rx={3} />
+      <Path d="M4 10h16M9 3v4M15 3v4" />
+    </Svg>
+  ),
+  Chat: ({ size = 24, color, strokeWidth = 2.5 }: P) => (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M4 5h12v9H9l-4 3v-3H4z" />
+      <Path d="M16 9h4v9h-1v3l-4-3h-5v-4" />
+    </Svg>
+  ),
 };

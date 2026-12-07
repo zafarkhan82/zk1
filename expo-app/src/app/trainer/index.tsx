@@ -2,11 +2,16 @@ import { FirstRun } from '@/components/first-run';
 import { RatingAlerts, ReportedRatings } from '@/components/moderation';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+
+import { ListCard, ListRow, QuickTiles, SectionHead, WeekTasks, type WeekTask } from '@/components/clean';
+import { Icon } from '@/components/icons';
+import { LeagueTable } from '@/components/league-table';
+import { TeamHero } from '@/components/team-hero';
+import { useRatingInbox } from '@/lib/ratings';
 
 import { UnitLogoImage } from '@/components/unit-logo';
 import { Button, Card, Checkbox, Chip, EmptyState, Field, More, Pill, Row, Screen, SectionTitle, T, useLevelColors, Wrap } from '@/components/ui';
-import { Font } from '@/constants/theme';
 import { getExercise, LEVELS } from '@/data/exercises';
 import { useTheme } from '@/hooks/use-theme';
 import { formatDate } from '@/lib/game';
@@ -162,6 +167,8 @@ export default function TrainerHub() {
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [teamId, setTeamId] = useState<string | null>(null);
+  const inbox = useRatingInbox(null, isStaff);
 
   // Verein suchen / vorschlagen
   const [query, setQuery] = useState('');
@@ -231,8 +238,25 @@ export default function TrainerHub() {
   };
 
   const clubs = Array.from(new Set(staff.map((s) => s.clubId)));
-  const pendingTeams = staff.filter((s) => s.teamId && s.pendingMembers > 0 && s.membershipStatus === 'approved');
-  const allSelected = reviews.length > 0 && reviews.every((r) => selected[r.entry_id]);
+  const myTeams = staff.filter((s) => s.teamId && s.membershipStatus === 'approved' && s.clubStatus === 'approved');
+  const team = myTeams.find((t) => t.teamId === teamId) ?? myTeams[0];
+  const rateTotal = inbox.items.reduce((n, e) => n + e.targets.length, 0);
+  const tasks: WeekTask[] = [
+    ...(rateTotal > 0
+      ? [{ kicker: inbox.open > 0 ? `${inbox.open} von ${rateTotal} offen` : 'Alle bewertet', title: 'Spieler*innen bewerten', progress: (rateTotal - inbox.open) / rateTotal, onPress: () => router.push({ pathname: '/bewerten', params: { als: 'trainer' } }) }]
+      : []),
+    ...myTeams
+      .filter((t) => t.pendingMembers > 0)
+      .map((t) => ({
+        kicker: t.teamName ?? 'Team',
+        title: t.pendingMembers === 1 ? '1 Beitritts-Anfrage' : `${t.pendingMembers} Beitritts-Anfragen`,
+        progress: 0,
+        onPress: () => router.push({ pathname: '/trainer/team/[id]', params: { id: t.teamId! } }),
+      })),
+    ...(reviews.length > 0 ? [{ kicker: 'Von deinen Spieler*innen', title: `${reviews.length} Ergebnisse freigeben`, progress: 0, onPress: () => {} }] : []),
+  ];
+
+    const allSelected = reviews.length > 0 && reviews.every((r) => selected[r.entry_id]);
 
   if (players.some((p) => p.isMe && new Date().getFullYear() - p.birthYear < 18) && !isStaff)
     return (
@@ -243,7 +267,7 @@ export default function TrainerHub() {
   return (
     <Screen bottomBar={false} topInset={false}>
       {!!msg && (
-        <Card style={{ borderColor: theme.primary }}>
+        <Card>
           <T size={14}>{msg}</T>
         </Card>
       )}
@@ -252,37 +276,65 @@ export default function TrainerHub() {
         <FirstRun
           id="trainer"
           title="So geht's"
-          steps={['Nach dem Training: „Bewerten“ tippen und deine Spieler*innen bewerten.', 'Nach dem Spiel: Feedback der Kinder einholen.', 'Oben steht immer, was gerade zu tun ist.']}
+          steps={['Nach dem Training: „Bewerten“ tippen und deine Spieler*innen bewerten.', 'Nach dem Spiel: Feedback der Kinder einholen.', 'Unter „Diese Woche“ steht immer, was gerade zu tun ist.']}
           action="Bewerten"
           onAction={() => router.push({ pathname: '/bewerten', params: { als: 'trainer' } })}
         />
       )}
+
+      {myTeams.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {myTeams.map((t) => (
+            <Chip key={t.teamId!} label={t.teamName ?? ''} selected={t.teamId === team?.teamId} onPress={() => setTeamId(t.teamId!)} />
+          ))}
+        </ScrollView>
+      )}
+
+      {team && (
+        <TeamHero
+          teamId={team.teamId!}
+          club={team.clubName}
+          team={team.teamName ?? ''}
+          rateOpen={inbox.open}
+        />
+      )}
+
+      {isStaff && (
+        <QuickTiles
+          items={[
+            { title: 'Bewerten', sub: inbox.open > 0 ? `${inbox.open} offen` : 'Alles erledigt', onPress: () => router.push({ pathname: '/bewerten', params: { als: 'trainer' } }) },
+            { title: 'Termine', sub: 'Zu- und Absagen', onPress: () => router.push('/termine') },
+            { title: 'Nachricht', sub: 'Ans ganze Team', onPress: () => router.push('/nachricht-neu') },
+            { title: 'Anlegen', sub: 'Training oder Spiel', onPress: () => router.push('/begegnung-neu') },
+            { title: 'Feedback', sub: 'Nach dem Spiel', onPress: () => router.push('/trainer/feedback') },
+          ]}
+        />
+      )}
+
       {isStaff && (
         <>
           <ReportedRatings />
           <RatingAlerts />
-          {pendingTeams.map((t) => (
-            <Card key={t.teamId!} onPress={() => router.push({ pathname: '/trainer/team/[id]', params: { id: t.teamId! } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 2, borderColor: theme.gold }}>
-              <Text aria-hidden style={{ fontSize: 24 }}>🙋</Text>
-              <T weight="700" style={{ flex: 1 }}>
-                {t.pendingMembers === 1 ? '1 neue Beitritts-Anfrage' : `${t.pendingMembers} neue Beitritts-Anfragen`} · {t.teamName}
-              </T>
-              <Text aria-hidden style={{ fontFamily: Font.black, fontSize: 22, color: theme.primary }}>›</Text>
-            </Card>
-          ))}
-          {reviews.length === 0 && pendingTeams.length === 0 && (
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Text aria-hidden style={{ fontSize: 24 }}>👍</Text>
-              <T weight="700" style={{ flex: 1 }}>Gerade ist nichts zu tun.</T>
-            </Card>
+          {tasks.length > 0 ? (
+            <WeekTasks tasks={tasks} />
+          ) : (
+            <>
+              <SectionHead title="Diese Woche" right="Alles erledigt" />
+              <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Icon.Check color={theme.accentText} />
+                <T weight="700" style={{ flex: 1 }}>
+                  Gerade ist nichts zu tun.
+                </T>
+              </Card>
+            </>
           )}
         </>
       )}
 
       {reviews.length > 0 && (
-        <Card style={{ borderWidth: 2, borderColor: theme.gold }}>
-          <T weight="800" size={16}>
-            ✅ {reviews.length === 1 ? '1 Ergebnis freigeben' : `${reviews.length} Ergebnisse freigeben`}
+        <Card>
+          <T weight="800" size={18}>
+            {reviews.length === 1 ? '1 Ergebnis freigeben' : `${reviews.length} Ergebnisse freigeben`}
           </T>
           <Checkbox
             checked={allSelected}
@@ -297,9 +349,9 @@ export default function TrainerHub() {
                 <Checkbox
                   checked={!!selected[r.entry_id]}
                   onChange={(v) => setSelected((s) => ({ ...s, [r.entry_id]: v }))}
-                  label={`${r.nickname}${r.team_name ? ` (${r.team_name})` : ''}: ${ex?.emoji ?? ''} ${ex?.title ?? r.exercise_id} – ${
+                  label={`${r.nickname}${r.team_name ? ` (${r.team_name})` : ''}: ${ex?.title ?? r.exercise_id} – ${
                     r.value !== null ? `${String(r.value).replace('.', ',')} ${ex?.unit ?? ''}` : 'erledigt'
-                  }${r.achieved ? ' ✅ Ziel' : ''}`}
+                  }${r.achieved ? ' · Ziel erreicht' : ''}`}
                 />
                 <Row>
                   <Pill text={lv.label} color={levelColors[r.level].bg} textColor={levelColors[r.level].fg} />
@@ -311,7 +363,7 @@ export default function TrainerHub() {
               </View>
             );
           })}
-          <Button title={busy ? 'Speichere …' : '✔ Ausgewählte freigeben'} disabled={busy} onPress={() => decide(true)} />
+          <Button title={busy ? 'Speichere …' : 'Ausgewählte freigeben'} disabled={busy} onPress={() => decide(true)} />
           <Button title="Ausgewählte ablehnen" variant="danger" disabled={busy} onPress={() => decide(false)} />
           <T size={12} color="textSecondary">
             Bitte nur freigeben, was du gesehen hast oder für plausibel hältst. Bei Abhak-Übungen bestätigst du damit auch, dass das
@@ -320,35 +372,36 @@ export default function TrainerHub() {
         </Card>
       )}
 
-      {isStaff && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {[
-            { emoji: '⭐', label: 'Bewerten', go: () => router.push({ pathname: '/bewerten', params: { als: 'trainer' } }) },
-            { emoji: '🗓', label: 'Termine', go: () => router.push('/termine') },
-            { emoji: '✉', label: 'Nachricht ans Team', go: () => router.push('/nachricht-neu') },
-            { emoji: '➕', label: 'Training/Spiel anlegen', go: () => router.push('/begegnung-neu') },
-            { emoji: '🗣', label: 'Feedback nach dem Spiel', go: () => router.push('/trainer/feedback') },
-          ].map((k) => (
-            <Pressable
-              key={k.label}
-              accessibilityRole="button"
-              accessibilityLabel={k.label}
-              onPress={k.go}
-              style={({ pressed }) => ({ width: '48%', flexGrow: 1, minHeight: 96, borderRadius: 18, padding: 14, gap: 6, justifyContent: 'center', backgroundColor: theme.backgroundElement, opacity: pressed ? 0.85 : 1 })}>
-              <Text aria-hidden style={{ fontSize: 28 }}>{k.emoji}</Text>
-              <T weight="800">{k.label}</T>
-            </Pressable>
-          ))}
-        </View>
+      {myTeams.length > 0 && (
+        <>
+          <SectionHead title="Meine Teams" />
+          <ListCard>
+            {myTeams.map((t, i) => (
+              <ListRow
+                key={t.teamId!}
+                first={i === 0}
+                title={`${t.teamName} · ${t.ageGroup}-Jugend`}
+                sub={`${t.clubName} · Saison ${t.season}`}
+                badge={t.pendingMembers > 0 ? `${t.pendingMembers} neu` : undefined}
+                onPress={() => router.push({ pathname: '/trainer/team/[id]', params: { id: t.teamId! } })}
+              />
+            ))}
+          </ListCard>
+        </>
       )}
 
-      <SectionTitle>Meine Teams</SectionTitle>
+      {team && <LeagueTable teamId={team.teamId!} />}
+
       {clubs.length === 0 && (
         <EmptyState emoji="🧑‍🏫" title="Noch kein Verein" text="Such deinen Verein und beantrage die Freigabe als Trainer*in – oder schlag ihn neu vor." />
       )}
-      {clubs.map((id) => (
-        <ClubCard key={id} clubId={id} rows={staff.filter((s) => s.clubId === id)} onChanged={refreshStaff} />
-      ))}
+      {clubs.length > 0 && (
+        <More title="Verein & Teams verwalten">
+          {clubs.map((id) => (
+            <ClubCard key={id} clubId={id} rows={staff.filter((s) => s.clubId === id)} onChanged={refreshStaff} />
+          ))}
+        </More>
+      )}
 
       {clubs.length === 0 ? (
         <>

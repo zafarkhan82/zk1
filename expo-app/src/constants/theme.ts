@@ -3,24 +3,28 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 /**
- * Go4Pro – „Rasen & Gold“: heller Grund (Creme), Rasengrün als Signalfarbe, Gold für Stufen.
- * Hell und dunkel nutzen bewusst dieselben Werte – die App ist immer hell und freundlich.
+ * Go4Pro – „Petrol & Mint“: ruhiger hellgrauer Grund, weiße Karten ohne Rahmen,
+ * dunkles Petrol für Wichtiges, Mint als Akzent (Balken, Plus-Knopf, Hervorhebungen).
+ * Hell und dunkel nutzen bewusst dieselben Werte.
  */
 const rasen = {
-  text: '#10231A',
-  background: '#F7F5F0',
+  text: '#14211D',
+  background: '#F1F3F2',
   backgroundElement: '#FFFFFF',
-  backgroundSelected: '#EDEAE2',
-  textSecondary: '#55665C',
-  border: '#E2DDD1',
-  primary: '#0E7A3D',
+  backgroundSelected: '#E7EBE9',
+  textSecondary: '#5A6662',
+  border: '#E1E6E3',
+  primary: '#17473F',
   primaryText: '#FFFFFF',
-  primarySoft: '#E3F1E8',
-  accent: '#0E7A3D',
-  accentText: '#0E7A3D',
+  primarySoft: '#E2F2EB',
+  /** Mint – nur für Flächen, Balken und Symbole (für Text accentText nehmen) */
+  accent: '#3DB489',
+  accentText: '#16805A',
   danger: '#B42318',
-  success: '#0E7A3D',
+  success: '#16805A',
   bar: '#FFFFFF',
+  /** schwebende Menüleiste unten */
+  navBar: '#1E4D45',
   bronze: '#E9C9A9',
   silber: '#E3E6EA',
   gold: '#D9A92E',

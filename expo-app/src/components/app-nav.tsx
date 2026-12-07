@@ -144,12 +144,11 @@ export function AppNav() {
 }
 
 function BarButton({ label, icon, focused, onPress }: { label: string; icon: IconName | 'Roles'; focused: boolean; onPress: () => void }) {
-  const theme = useTheme();
-  const color = focused ? theme.primary : theme.textSecondary;
+  const color = focused ? '#FFFFFF' : 'rgba(255,255,255,0.72)';
   const I = icon === 'Roles' ? null : Icon[icon];
   return (
     <Pressable onPress={onPress} style={styles.tab} accessibilityRole="button" aria-current={focused ? 'page' : undefined} accessibilityLabel={label}>
-      <View style={{ width: 52, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? theme.primarySoft : 'transparent' }}>
+      <View style={{ width: 52, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? 'rgba(255,255,255,0.16)' : 'transparent' }}>
         {I ? (
           <I size={22} color={color} strokeWidth={focused ? 2.4 : 2} />
         ) : (
@@ -178,9 +177,9 @@ function BottomBar({ groups, onPlus, onRoles }: { groups: NavGroup[]; onPlus: ()
       style={[
         styles.bar,
         Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null,
-        { backgroundColor: theme.bar, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 10) },
+        { backgroundColor: theme.navBar, bottom: Math.max(insets.bottom, 12), maxWidth: device === 'tablet' ? 680 : undefined, alignSelf: 'center' },
       ]}>
-      <View style={{ flexDirection: 'row', width: '100%', maxWidth: device === 'tablet' ? 680 : undefined, alignSelf: 'center' }}>
+      <View style={{ flexDirection: 'row', width: '100%' }}>
         {group.id === 'familie' ? (
           <>
             {items.slice(0, 2).map((t) => (
@@ -191,8 +190,8 @@ function BottomBar({ groups, onPlus, onRoles }: { groups: NavGroup[]; onPlus: ()
                 accessibilityRole="button"
                 accessibilityLabel="Eintragen"
                 onPress={onPlus}
-                style={({ pressed }) => [styles.plus, { backgroundColor: theme.primary, opacity: pressed ? 0.85 : 1 }]}>
-                <Icon.Plus size={26} color={theme.primaryText} />
+                style={({ pressed }) => [styles.plus, { backgroundColor: theme.accent, opacity: pressed ? 0.85 : 1 }]}>
+                <Icon.Plus size={26} color="#FFFFFF" />
               </Pressable>
             </View>
             {items.slice(2).map((t) => (
@@ -382,10 +381,10 @@ function SheetItem({ icon, label, onPress, primary }: { icon: ReactNode; label: 
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: 1, paddingTop: 8, zIndex: 50 },
+  bar: { position: 'absolute', left: 14, right: 14, bottom: 12, borderRadius: 30, paddingVertical: 8, paddingHorizontal: 6, zIndex: 50, shadowColor: '#14211D', shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
   side: { position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDE_NAV_WIDTH, borderRightWidth: 1, padding: 20, paddingTop: 28, gap: 4, zIndex: 50 },
   tab: { flex: 1, alignItems: 'center', gap: 3, minHeight: 52 },
-  plus: { width: 54, height: 54, marginTop: -18, borderRadius: 27, alignItems: 'center', justifyContent: 'center', shadowColor: '#0E7A3D', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  plus: { width: 58, height: 46, marginTop: 4, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(16,35,26,0.45)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 12 },
   sheetItem: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 66, paddingHorizontal: 18, borderRadius: 20, borderWidth: 1.5 },

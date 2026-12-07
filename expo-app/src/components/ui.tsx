@@ -152,7 +152,9 @@ export function H({
     <Text
       numberOfLines={numberOfLines}
       style={[
-        { color: theme[color], fontSize: size, fontFamily: size >= 32 ? Font.display : Font.displayBold, lineHeight: Math.round(size * 0.98), textTransform: 'uppercase' },
+        size >= 32
+          ? { color: theme[color], fontSize: size, fontFamily: Font.display, lineHeight: Math.round(size * 0.98), textTransform: 'uppercase' }
+          : { color: theme[color], fontSize: Math.round(size * 0.85), fontFamily: Font.black, lineHeight: Math.round(size * 1.1), letterSpacing: -0.3 },
         style,
       ]}>
       {children}
@@ -164,7 +166,7 @@ export function H({
 export function Label({ children, color = 'textSecondary', style }: { children: ReactNode; color?: ThemeColor; style?: StyleProp<TextStyle> }) {
   const theme = useTheme();
   return (
-    <Text style={[{ color: theme[color], fontSize: 13, fontFamily: Font.label, letterSpacing: 2.5, textTransform: 'uppercase' }, style]}>
+    <Text style={[{ color: theme[color], fontSize: 12, fontFamily: Font.bold, letterSpacing: 1.2, textTransform: 'uppercase' }, style]}>
       {children}
     </Text>
   );
@@ -232,9 +234,9 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const theme = useTheme();
-  const bg = variant === 'primary' ? theme.primary : 'transparent';
+  const bg = variant === 'primary' ? theme.primary : variant === 'secondary' ? theme.backgroundSelected : 'transparent';
   const fg = variant === 'primary' ? theme.primaryText : variant === 'danger' ? theme.danger : theme.text;
-  const border = variant === 'primary' ? theme.primary : variant === 'danger' ? theme.danger : theme.border;
+  const border = variant === 'primary' ? theme.primary : variant === 'danger' ? theme.danger : theme.backgroundSelected;
   return (
     <Pressable
       accessibilityRole="button"
@@ -278,7 +280,7 @@ export function Chip({
       accessibilityLabel={accessibilityLabel ?? label}
       hitSlop={4}
       onPress={onPress}
-      style={[styles.chip, { maxWidth: '100%', borderColor: selected ? active : theme.border, backgroundColor: selected ? active : 'transparent' }]}>
+      style={[styles.chip, { maxWidth: '100%', borderColor: selected ? active : theme.backgroundSelected, backgroundColor: selected ? active : theme.backgroundSelected }]}>
       <Text style={{ color: selected ? (textColor ?? theme.primaryText) : theme.text, fontFamily: Font.bold, fontSize: 14, textAlign: 'center', flexShrink: 1 }}>
         {label}
       </Text>
@@ -299,7 +301,7 @@ export function Progress({ value, color, height = 10 }: { value: number; color?:
   const pct = Math.max(0, Math.min(1, value));
   return (
     <View style={{ height, borderRadius: height, backgroundColor: theme.backgroundSelected, overflow: 'hidden' }}>
-      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: height, backgroundColor: color ?? theme.primary }} />
+      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: height, backgroundColor: color ?? theme.accent }} />
     </View>
   );
 }
@@ -363,7 +365,7 @@ export function More({ title = 'Mehr anzeigen', children }: { title?: string; ch
         aria-expanded={open}
         accessibilityLabel={title}
         onPress={() => setOpen(!open)}
-        style={({ pressed }) => ({ minHeight: 52, borderRadius: 16, borderWidth: 1.5, borderColor: theme.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.85 : 1 })}>
+        style={({ pressed }) => ({ minHeight: 52, borderRadius: 16, backgroundColor: theme.backgroundSelected, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.85 : 1 })}>
         <Text style={{ fontFamily: Font.bold, fontSize: 16, color: theme.text }}>{open ? 'Weniger anzeigen' : title}</Text>
         <Text aria-hidden style={{ fontFamily: Font.black, fontSize: 16, color: theme.text }}>{open ? '▴' : '▾'}</Text>
       </Pressable>
@@ -395,18 +397,18 @@ export function Stat({ label, value, accent, onPress }: { label: string; value: 
 }
 
 /** sanfter Schatten wie im hellen Design */
-const CARD_SHADOW: ViewStyle = { shadowColor: '#10231A', shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 } };
+const CARD_SHADOW: ViewStyle = { shadowColor: '#14211D', shadowOpacity: 0.05, shadowRadius: 12, shadowOffset: { width: 0, height: 2 } };
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1.5,
     padding: Spacing.three,
     gap: Spacing.two,
   },
   button: {
     minHeight: 54,
-    borderRadius: 999,
+    borderRadius: 16,
     borderWidth: 1.5,
     paddingHorizontal: Spacing.four,
     alignItems: 'center',

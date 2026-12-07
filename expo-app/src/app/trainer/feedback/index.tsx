@@ -4,6 +4,7 @@ import { Linking, ScrollView, Share, Text, TextInput, View } from 'react-native'
 
 import { Button, Card, Checkbox, Chip, H, Label, Row, Screen, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
+import { ListCard, ListRow } from '@/components/clean';
 import { useTheme } from '@/hooks/use-theme';
 import { useRpc, type FbOverviewRow, type FbRequestRow } from '@/lib/feedback';
 import { FEEDBACK_CONSENT_TEXT } from '@/lib/feedback-consent';
@@ -163,18 +164,20 @@ export default function TrainerFeedback() {
               </T>
             </View>
           )}
-          {overview.data.map((p) => (
-            <Row key={p.player_id} style={{ justifyContent: 'space-between' }}>
-              <T weight="700" style={{ flex: 1 }} numberOfLines={1}>
-                {p.nickname}
-              </T>
-              <T size={12} color="textSecondary">
-                abgegeben {p.given}/{p.games} · gelobt {p.praised}×
-              </T>
-              <Button title="Saison" variant="secondary" onPress={() => router.push({ pathname: '/trainer/feedback/spieler/[id]', params: { id: p.player_id, team: team! } })} />
-            </Row>
-          ))}
         </Card>
+      )}
+      {!!team && !!overview.data?.length && (
+        <ListCard>
+          {overview.data.map((p, i) => (
+            <ListRow
+              key={p.player_id}
+              first={i === 0}
+              title={p.nickname}
+              sub={`Abgegeben ${p.given} von ${p.games} · ${p.praised}× gelobt`}
+              onPress={() => router.push({ pathname: '/trainer/feedback/spieler/[id]', params: { id: p.player_id, team: team! } })}
+            />
+          ))}
+        </ListCard>
       )}
 
       <ConsentCard />
