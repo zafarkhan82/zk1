@@ -16,7 +16,21 @@ interface Match {
 const DAY = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
 /** Große Spiel-Karte für ein Team: letztes Ergebnis (bis 10 Tage alt), sonst nächstes Spiel */
-export function TeamHero({ teamId, club, team, rateOpen }: { teamId: string; club: string; team: string; rateOpen: number }) {
+export function TeamHero({
+  teamId,
+  club,
+  team,
+  rateOpen,
+  onRate = () => router.push({ pathname: '/bewerten', params: { als: 'trainer' } }),
+  rateLabel = 'Jetzt bewerten',
+}: {
+  teamId: string;
+  club: string;
+  team: string;
+  rateOpen: number;
+  onRate?: () => void;
+  rateLabel?: string;
+}) {
   const [matches, setMatches] = useState<Match[] | null>(null);
   useEffect(() => {
     setMatches(null);
@@ -42,7 +56,7 @@ export function TeamHero({ teamId, club, team, rateOpen }: { teamId: string; clu
         caption={`vs. ${last.opponent}`}
         action={
           rateOpen > 0
-            ? { label: 'Jetzt bewerten', onPress: () => router.push({ pathname: '/bewerten', params: { als: 'trainer' } }) }
+            ? { label: rateLabel, onPress: onRate }
             : { label: 'Termine', onPress: () => router.push('/termine') }
         }
       />
