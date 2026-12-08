@@ -14,30 +14,26 @@ export const DEMO_DOMAIN = '@demo.go4pro.invalid';
 export const isDemoEmail = (e?: string | null) => !!e && e.endsWith(DEMO_DOMAIN);
 
 export type DemoTarget = '/' | '/partner';
-export const ROLES: { id: string; title: string; text: string; icon: 'Ball' | 'User' | 'Whistle' | 'Shield' | 'Star'; to: DemoTarget; try: string[] }[] = [
+export const ROLES: { id: string; title: string; text: string; icon: 'Ball' | 'User' | 'Whistle' | 'Shield' | 'Star'; to: DemoTarget; try: string[]; main?: boolean }[] = [
   {
-    id: 'kind', title: 'Spieler: Leo, 11', text: 'Bewerten, Bewertungen live, Karte, Punkte', icon: 'Ball', to: '/',
-    try: ['Heute: Wer hat mich wie bewertet – live', 'Plus-Taste → Bewerten: Mitspieler*innen mit 1–6 Sternen bewerten (+10 Punkte)',
-          'Ich → Karte, Gold-Stufe und Gesamtwertung', 'Punkte → Gutschein bei den Eltern anfragen, Prüfcode des eingelösten Gutscheins ansehen', 'Team → Tabelle der 3. Kreisklasse, letzte und nächste Spiele'],
+    id: 'trainer', title: 'Trainer: Coach Marco', text: 'Team D1 · KV Mühlheim', icon: 'Whistle', to: '/', main: true,
+    try: ['Startseite: letztes Spiel, Aufgaben der Woche, Tabelle', 'Bewerten: das ganze Team in 6 Kategorien', 'Team D1: Beitritts-Anfrage von Kenan annehmen'],
   },
   {
-    id: 'eltern', title: 'Eltern: Sandra', text: 'Zwei Kinder, Zustimmungen, Gutscheine', icon: 'User', to: '/',
-    try: ['Oben zwischen Leo und Mia wechseln', 'Ich → Profilbild hochladen, Zustimmungen setzen', 'Meine Seite → Leos öffentliche Seite',
-          'Heute → Leos Gutschein-Anfrage freigeben (Punkte → Freigeben)', 'Sponsoring-Börse'],
+    id: 'eltern', title: 'Eltern: Sandra', text: 'Zwei Kinder: Leo und Mia', icon: 'User', to: '/', main: true,
+    try: ['„Diese Woche“: Beitrag, Gutschein und Zusagen', 'Termine: zu- oder absagen, Fahrgemeinschaften', 'Oben zwischen Leo und Mia wechseln'],
   },
   {
-    id: 'trainer', title: 'Trainer: Coach Marco', text: 'Begegnungen, Team bewerten, Sponsoring', icon: 'Whistle', to: '/',
-    try: ['Bewerten → ganzes Team in 6 Kategorien bewerten', '+ Begegnung: Training oder Spiel anlegen', 'Trainer → offene Beitrittsanfrage von Kenan',
-          'Sponsoring → Angebot von Sporthaus Main annehmen', 'Konto → eigene Trainer-Seite'],
+    id: 'kind', title: 'Spieler: Leo, 11', text: 'D-Jugend · Gold-Karte', icon: 'Ball', to: '/', main: true,
+    try: ['Letztes Spiel und Übung für heute', 'Mitspieler mit 1–6 Sternen bewerten (+10 Punkte)', 'Meine Karte und Punkte ansehen'],
   },
   {
     id: 'admin', title: 'Admin: Kreis Offenbach', text: 'Vereine freigeben, Staffeln, Admins', icon: 'Shield', to: '/',
-    try: ['Verwaltung → Vereinsantrag „SC Neuzugang“ freigeben', 'Staffeln und Tabellen des Kreises Offenbach ansehen', 'Vereine und ihre Admins im Kreis verwalten',
-          'Vereine per Foto/PDF importieren', 'Vereins-Admins per Einladung ernennen (in der Demo ohne E-Mail)'],
+    try: ['Vereinsantrag „SC Neuzugang“ freigeben', 'Staffeln und Tabellen des Kreises ansehen', 'Vereins-Admins per Einladung ernennen (in der Demo ohne E-Mail)'],
   },
   {
     id: 'partner', title: 'Partner: Sporthaus Main', text: 'Gutscheine anbieten, Teams sponsern', icon: 'Star', to: '/partner',
-    try: ['Gutschein im Geschäft prüfen: Prüfcode G4P-LEO8KV eingeben und als benutzt markieren', 'Gutscheine anlegen, bearbeiten, pausieren', 'Sponsoring-Börse → Team-Gesuch ansehen und Angebot machen', 'Sehen, wie viele Gutscheine eingelöst wurden'],
+    try: ['Gutschein prüfen: Prüfcode G4P-LEO8KV eingeben', 'Gutscheine anlegen, bearbeiten, pausieren', 'Sponsoring-Börse: Team-Gesuch ansehen'],
   },
 ];
 
@@ -69,8 +65,8 @@ export function DemoLogin({ onTarget }: { onTarget: (to: '/' | '/partner') => vo
     }
   };
   return (
-    <Card style={{ gap: 10, borderColor: theme.gold, borderWidth: 1 }}>
-      <Label color="goldText">Demo ansehen</Label>
+    <Card style={{ gap: 10 }}>
+      <Label color="accentText">Demo ansehen</Label>
       <T size={13} color="textSecondary">
         Probier Go4Pro in einer Rolle aus – ohne Anmeldung. Alle Personen und Daten sind erfunden und werden jede Nacht um 00:01 Uhr zurückgesetzt.
       </T>
@@ -122,8 +118,8 @@ export function DemoBadge() {
         accessibilityLabel="Demo: Rolle wechseln"
         onPress={() => router.push('/demo')}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999,
-          backgroundColor: theme.gold, opacity: pressed ? 0.8 : 0.95 })}>
-        <Text style={{ color: theme.onGold, fontFamily: Font.black, fontSize: 9, letterSpacing: 1 }}>DEMO · ROLLE ⇄</Text>
+          backgroundColor: theme.primary, opacity: pressed ? 0.8 : 0.95 })}>
+        <Text style={{ color: '#FFFFFF', fontFamily: Font.black, fontSize: 9, letterSpacing: 1 }}>DEMO · ROLLE ⇄</Text>
       </Pressable>
     </View>
   );

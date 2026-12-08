@@ -14,10 +14,11 @@ import { HomeTopBar } from '@/components/home-hero';
 import { TierUp } from '@/components/badges';
 import { FamilyNotes } from '@/components/family-notes';
 import { NextEvents } from '@/components/next-event';
-import { ParentTodo } from '@/components/parent-todo';
 import { WeakTips } from '@/components/weak-tips';
 import { PushCard } from '@/components/push-card';
 import { RatingHero } from '@/components/rating-hero';
+import { QuickTiles, SectionHead, WeekTasks, type WeekTask } from '@/components/clean';
+import { TeamHero } from '@/components/team-hero';
 import { Card, Chip, H, Label, More, Num, Progress, Row, Screen, T } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { DAILY_TIPS } from '@/data/exercises';
@@ -35,8 +36,10 @@ import {
 import { shownTier, usePlayerRating } from '@/lib/rating';
 import { todayMission } from '@/lib/mission';
 import { useStore } from '@/lib/store';
+import { useRatingInbox } from '@/lib/ratings';
+import { useEvents } from '@/lib/termine';
+import { parentTasks, rsvpTask, useParentAsks } from '@/lib/week-tasks';
 
-const MEDAL: Record<string, string> = { weiss: '⚪', bronze: '🥉', silber: '🥈', gold: '🥇', platin: '⚫', diamant: '💎' };
 
 const WELLBEING = [
   { emoji: '💧', text: 'Genug trinken – vor, während und nach dem Training.' },
@@ -71,6 +74,20 @@ export default function Heute() {
   );
   const tip = tips[Number(todayKey.replace(/-/g, '')) % tips.length];
   const tier = rating ? shownTier(rating.overall, rating.bestTier) : null;
+  const inbox = useRatingInbox(parent ? null : profile.id, !parent);
+  const events = useEvents(profile.id);
+  const asks = useParentAsks(profile.id, parent);
+  const trainedToday = state.logs.some((l) => dayKey(new Date(l.date)) === todayKey);
+  const rateTotal = inbox.items.reduce((n, e) => n + e.targets.length, 0);
+  const rsvp = rsvpTask(events.items, parent ? profile.nickname : '');
+  const tasks: WeekTask[] = parent
+    ? parentTasks({ name: profile.nickname, fees: asks.fees, asks: asks.asks, toConfirm: toConfirm.length, events: events.items })
+    : [
+        { kicker: `${mission.minutes} Minuten · ${mission.title}`, title: trainedToday ? 'Heute trainiert' : 'Übung für heute', progress: trainedToday ? 1 : 0, onPress: () => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } }) },
+        ...(rateTotal > 0 ? [{ kicker: inbox.open > 0 ? `${inbox.open} von ${rateTotal} offen` : 'Alle bewertet', title: 'Mitspieler bewerten', progress: (rateTotal - inbox.open) / rateTotal, onPress: () => router.push('/bewerten') }] : []),
+        ...(toConfirm.length > 0 ? [{ kicker: 'Vom Trainer eingetragen', title: 'Ergebnis bestätigen', progress: 0, onPress: () => router.push('/tagebuch') }] : []),
+        ...(rsvp ? [rsvp] : []),
+      ];
 
 
   return (
@@ -102,70 +119,36 @@ export default function Heute() {
 
       {parent ? (
         <View style={{ gap: 4 }}>
-          <H size={40}>Hallo{displayName ? ` ${displayName.split(' ')[0]}` : ''}! 👋</H>
+          <H size={36}>Hallo{displayName ? ` ${displayName.split(' ')[0]}` : ''}!</H>
           <T size={16} color="textSecondary">
-            Das steht bei {profile.nickname} an:
+            Das steht bei {profile.nickname} an.
           </T>
         </View>
       ) : (
         <>
-        <H size={40}>Hallo {profile.nickname}! 👋</H>
+        <H size={36}>Hallo {profile.nickname}!</H>
         <FirstRun
           id="spieler"
           title="So funktioniert's"
-          steps={['Trainiere jeden Tag ein bisschen – tipp auf „Los geht’s“.', 'Nach Training und Spiel sagst du, wer gut war.', 'Dafür bekommst du Punkte.']}
+          steps={['Trainiere jeden Tag ein bisschen – tipp auf „Übung für heute“.', 'Nach Training und Spiel sagst du, wer gut war.', 'Dafür bekommst du Punkte.']}
           action="Los geht’s"
           onAction={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })}
         />
         </>
       )}
 
-      {/* ───────── Was jetzt ansteht (nur wenn es etwas gibt) ───────── */}
-      {parent ? (
-        <ParentTodo playerId={profile.id} name={profile.nickname} toConfirm={toConfirm.length} />
-      ) : (
-        <>
-        {toConfirm.length > 0 && (
-          <Card style={{ borderWidth: 2, borderColor: theme.primary, gap: 4 }} onPress={() => router.push('/tagebuch')}>
-            <T weight="800" size={16}>
-              ✅ Dein Trainer hat etwas eingetragen
-            </T>
-            <T size={14} color="textSecondary">
-              Tipp hier und bestätige {toConfirm.length === 1 ? 'dein Ergebnis' : `deine ${toConfirm.length} Ergebnisse`}.
-            </T>
-          </Card>
-        )}
-        <RatingHero playerId={profile.id} />
-        </>
+      {team && (
+        <TeamHero
+          teamId={team.teamId}
+          club={team.clubName}
+          team={team.teamName}
+          rateOpen={parent ? 0 : inbox.open}
+          onRate={() => router.push('/bewerten')}
+          rateLabel="Mitspieler bewerten"
+        />
       )}
-
-      {!parent && (
-        <>
-        {/* ───────── Heute trainieren ───────── */}
-        <Card style={{ gap: 10, padding: 20 }}>
-          <T size={14} weight="700" color="primary">
-            ⚽ Heute trainieren
-          </T>
-          <H size={30}>{mission.title}</H>
-          <T size={14} color="textSecondary">
-            {mission.minutes} Minuten · {missionTarget}
-          </T>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Los geht's: ${mission.title}`}
-            onPress={() => router.push({ pathname: '/uebung/[id]', params: { id: mission.id } })}
-            style={({ pressed }) => ({ minHeight: 58, borderRadius: 18, backgroundColor: theme.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: pressed ? 0.88 : 1 })}>
-            <Icon.Play size={18} color={theme.primaryText} />
-            <Text style={{ color: theme.primaryText, fontFamily: Font.black, fontSize: 19 }}>Los geht&apos;s</Text>
-          </Pressable>
-        </Card>
-        </>
-      )}
-
-      {team && <NextEvents playerId={profile.id} count={parent ? 2 : 1} title={parent ? `Termine von ${profile.nickname}` : 'Nächster Termin'} />}
-      {parent && <FamilyNotes playerId={profile.id} />}
       {!team && (
-        <Card onPress={() => router.navigate('/team')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 2, borderColor: theme.primary }}>
+        <Card onPress={() => router.navigate('/team')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Icon.Shield color={theme.primary} />
           <View style={{ flex: 1 }}>
             <T weight="800">{parent ? `${profile.nickname} einem Team zuordnen` : 'Tritt deinem Team bei'}</T>
@@ -177,26 +160,44 @@ export default function Heute() {
         </Card>
       )}
 
-      {rating && tier && (
-        <Card onPress={() => router.navigate('/profil')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text aria-hidden style={{ fontSize: 28 }}>
-            {MEDAL[tier.id] ?? '🏅'}
-          </Text>
-          <View style={{ flex: 1 }}>
-            <T weight="800">
-              {parent ? `${profile.nickname}: ${tier.label} · ${rating.overall}` : `Deine Karte: ${tier.label} · ${rating.overall}`}
+      <QuickTiles
+        items={
+          parent
+            ? [
+                { title: 'Termine', sub: 'Zusagen & Fahrten', onPress: () => router.navigate('/termine') },
+                { title: `Karte von ${profile.nickname}`, sub: rating && tier ? `${tier.label} · ${rating.overall}` : 'Ansehen', onPress: () => router.navigate('/profil') },
+                { title: 'Punkte', sub: 'Gutscheine', onPress: () => router.push('/punkte') },
+                { title: 'Team', sub: team?.teamName ?? 'Beitreten', onPress: () => router.navigate('/team') },
+              ]
+            : [
+                { title: 'Bewerten', sub: inbox.open > 0 ? `${inbox.open} offen` : 'Alles erledigt', onPress: () => router.push('/bewerten') },
+                { title: 'Meine Karte', sub: rating && tier ? `${tier.label} · ${rating.overall}` : 'Ansehen', onPress: () => router.push('/karte') },
+                { title: 'Training', sub: 'Alle Übungen', onPress: () => router.navigate('/training') },
+                { title: 'Punkte', sub: 'Gutscheine', onPress: () => router.push('/punkte') },
+              ]
+        }
+      />
+
+      {tasks.length > 0 ? (
+        <WeekTasks tasks={tasks} />
+      ) : (
+        <>
+          <SectionHead title="Diese Woche" right="Alles erledigt" />
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icon.Check color={theme.accentText} />
+            <T weight="700" style={{ flex: 1 }}>
+              Gerade ist nichts zu tun.
             </T>
-            <T size={13} color="textSecondary">
-              {parent ? 'Fortschritt, Bewertungen und Einstellungen ansehen' : 'Tipp hier, um sie anzusehen.'}
-            </T>
-          </View>
-          <Icon.Chevron color={theme.textSecondary} />
-        </Card>
+          </Card>
+        </>
       )}
 
+      {team && <NextEvents playerId={profile.id} count={parent ? 2 : 1} title={parent ? `Termine von ${profile.nickname}` : 'Nächster Termin'} />}
+      {parent && <FamilyNotes playerId={profile.id} />}
+
       <Card style={{ backgroundColor: theme.primarySoft, gap: 4 }}>
-        <T size={14} weight="700" color="primary">
-          💡 Tipp des Tages
+        <T size={14} weight="700" color="accentText">
+          Tipp des Tages
         </T>
         <T size={15}>{tip.text}</T>
       </Card>
@@ -212,7 +213,7 @@ export default function Heute() {
             </T>
           </Card>
         )}
-        {parent && <RatingHero playerId={profile.id} />}
+        <RatingHero playerId={profile.id} />
         <MatchCenterCard data={matches} teamName={team?.teamName ?? matches?.team ?? 'Dein Team'} />
         <TeamWeekCard data={teamWeek} />
         <NewsPreview items={news} />
