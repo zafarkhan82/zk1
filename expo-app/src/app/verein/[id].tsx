@@ -1,3 +1,4 @@
+import { FeedbackCategories } from '@/components/feedback-categories';
 import { useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -9,7 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useStore } from '@/lib/store';
 import { errorText, supabase } from '@/lib/supabase';
 
-type Tab = 'teams' | 'trainer' | 'spieler' | 'historie' | 'fussballde';
+type Tab = 'teams' | 'trainer' | 'spieler' | 'historie' | 'fussballde' | 'feedback';
 const AGE = ['E', 'D', 'C', 'B', 'A'] as const;
 
 interface TeamRow {
@@ -147,6 +148,7 @@ export default function ClubAdmin() {
         <Chip label={`⚽ Spieler${pendingCount ? ` (${pendingCount})` : ''}`} selected={tab === 'spieler'} onPress={() => setTab('spieler')} />
         <Chip label="📜 Historie" selected={tab === 'historie'} onPress={() => setTab('historie')} />
         <Chip label="🔗 fussball.de" selected={tab === 'fussballde'} onPress={() => setTab('fussballde')} />
+        <Chip label="🗣 Feedback" selected={tab === 'feedback'} onPress={() => setTab('feedback')} />
       </Wrap>
 
       {!!msg && (
@@ -495,6 +497,7 @@ export default function ClubAdmin() {
       )}
 
       {tab === 'fussballde' && <FussballdePanel clubId={id} teams={teams} onSynced={load} />}
+      {tab === 'feedback' && <FeedbackCategories clubId={id} />}
 
       {/* ───────── Historie ───────── */}
       {tab === 'historie' && (
