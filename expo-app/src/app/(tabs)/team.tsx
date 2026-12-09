@@ -2,12 +2,12 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { TeamSchedule } from '@/components/fussballde-panel';
+import { NavyHeader, NavyPill, Tabs, TeamMatches } from '@/components/clean';
 import { Icon } from '@/components/icons';
 import { LeagueTable } from '@/components/league-table';
 import { NextEvents } from '@/components/next-event';
 import { CardBack, SafeNote, TeamChannel, TeamWay, useTeamChannel } from '@/components/team-kanal';
-import { Button, Card, Field, H, Label, More, Pill, Row, Screen, StripeHeader, T } from '@/components/ui';
+import { Button, Card, Field, H, Label, More, Pill, Row, Screen, T, Wrap } from '@/components/ui';
 import { Font } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { SCOPES, useRoster } from '@/lib/ranking';
@@ -42,6 +42,7 @@ export default function Team() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [history, setHistory] = useState<History[]>([]);
+  const [tab, setTab] = useState<'start' | 'kader' | 'spiele' | 'tabelle'>('start');
   const team = teams.find((t) => t.status === 'approved');
   const pending = teams.filter((t) => t.status === 'pending');
   const { rows: roster, error: rosterError } = useRoster(team?.teamId);
@@ -70,28 +71,38 @@ export default function Team() {
   return (
     <Screen
       header={
-        <StripeHeader height={team ? 120 : 110}>
+        <NavyHeader>
           <Row style={{ gap: 14 }}>
-            {team && (
-              <View role="img" style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: theme.backgroundElement, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={initials(team.clubName)}>
-                <Icon.Shield size={26} color={theme.primary} />
-              </View>
-            )}
+            <View role="img" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={team?.clubName ?? 'Team'}>
+              {team ? <Text style={{ fontFamily: Font.black, fontSize: 20, color: theme.navy }}>{initials(team.clubName)}</Text> : <Icon.Shield size={28} color={theme.navy} />}
+            </View>
             <View style={{ flex: 1 }}>
-              <H size={team ? 30 : 44} numberOfLines={2}>
+              <Text numberOfLines={2} style={{ fontFamily: Font.display, fontSize: 32, lineHeight: 34, color: '#FFFFFF', textTransform: 'uppercase' }}>
                 {team ? `${team.clubName} ${team.teamName}` : 'Dein Team'}
-              </H>
-              {team && (
-                <T size={13} color="textSecondary">
-                  {[channel.data?.team ? `${channel.data.team.members} Spieler*innen` : null, channel.data?.team?.trainer ? `Trainer: ${channel.data.team.trainer}` : null, team.jerseyNumber != null ? `Deine Nummer: ${team.jerseyNumber}` : null]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </T>
-              )}
+              </Text>
             </View>
           </Row>
-        </StripeHeader>
+          {team && (
+            <Wrap>
+              {channel.data?.team && <NavyPill text={`${channel.data.team.members} Spieler*innen`} />}
+              {channel.data?.team?.trainer && <NavyPill text={`Trainer: ${channel.data.team.trainer}`} />}
+              {team.jerseyNumber != null && <NavyPill text={`Nr. ${team.jerseyNumber}`} />}
+            </Wrap>
+          )}
+        </NavyHeader>
       }>
+      {team && (
+        <Tabs
+          tabs={[
+            { id: 'start', label: 'Übersicht' },
+            { id: 'kader', label: 'Kader' },
+            { id: 'spiele', label: 'Spiele' },
+            { id: 'tabelle', label: 'Tabelle' },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      )}
       {!team && (
         <Card style={{ gap: 12 }}>
           <H size={26}>Team beitreten</H>
@@ -105,9 +116,9 @@ export default function Team() {
         </Card>
       )}
 
-      {team && state.profile && <NextEvents playerId={state.profile.id} count={2} title="Nächste Termine" />}
-      {team && channel.data && <TeamChannel data={channel.data} playerId={state.profile?.id} onChange={channel.reload} />}
-      {team && channel.data && <TeamWay way={channel.data.way} />}
+      {tab === 'start' && team && state.profile && <NextEvents playerId={state.profile.id} count={2} title="Nächste Termine" />}
+      {tab === 'start' && team && channel.data && <TeamChannel data={channel.data} playerId={state.profile?.id} onChange={channel.reload} />}
+      {tab === 'start' && team && channel.data && <TeamWay way={channel.data.way} />}
 
       {pending.map((t) => (
         <Card key={t.memberId}>
@@ -123,12 +134,11 @@ export default function Team() {
         </Card>
       ))}
 
-      {team && <SafeNote />}
-      <More title="Mehr: Kader, Spielplan, Tabelle …">
-      {team && <TeamSchedule teamId={team.teamId} />}
-      {team && <LeagueTable teamId={team.teamId} />}
+      {tab === 'start' && team && <SafeNote />}
+      {tab === 'spiele' && team && <TeamMatches teamId={team.teamId} own={`${team.clubName} ${team.teamName}`} />}
+      {tab === 'tabelle' && team && <LeagueTable teamId={team.teamId} />}
 
-      {team && (
+      {tab === 'tabelle' && team && (
         <Card style={{ gap: 12 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Label>Ranglisten</Label>
@@ -162,7 +172,7 @@ export default function Team() {
         </Card>
       )}
 
-      {team && roster.length > 0 && (
+      {tab === 'kader' && team && roster.length > 0 && (
         <Card style={{ gap: 6 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <Label>Kader · {roster.length} Spieler*innen</Label>
@@ -219,7 +229,9 @@ export default function Team() {
         </T>
       )}
 
-      {team && <Button title="Team-Challenges" variant="secondary" onPress={() => router.push('/challenges')} />}
+      {tab === 'start' && team && <Button title="Team-Challenges" variant="secondary" onPress={() => router.push('/challenges')} />}
+      {(tab === 'start' || !team) && (
+      <More title="Vereinshistorie & Team wechseln">
 
       {history.length > 0 && (
         <Card>
@@ -256,6 +268,7 @@ export default function Team() {
 
       {team && rating && <CardBack go4proId={rating.go4proId} />}
       </More>
+      )}
       {isStaff && <Button title="Trainer-Bereich" variant="secondary" onPress={() => router.push('/trainer')} />}
     </Screen>
   );

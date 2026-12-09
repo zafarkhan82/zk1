@@ -61,7 +61,7 @@ function CardStyleOverlay({ style }: { style?: CardStyle }) {
         </>
       )}
       {style === 'retro' &&
-        [0, 1, 2, 3, 4, 5].map((i) => <Rect key={i} x={-20 + i * 26} y="-10" width="10" height="170" fill="#0E7A3D" fillOpacity="0.05" transform="rotate(25 50 70)" />)}
+        [0, 1, 2, 3, 4, 5].map((i) => <Rect key={i} x={-20 + i * 26} y="-10" width="10" height="170" fill="#2350D8" fillOpacity="0.05" transform="rotate(25 50 70)" />)}
       {style === 'flamme' && <Path d="M0 140 L0 95 Q8 80 14 92 Q20 70 28 88 Q34 62 44 86 Q50 66 58 88 Q66 70 72 90 Q80 74 86 92 Q94 80 100 96 L100 140 Z" fill={`url(#f${id})`} />}
       {style === 'galaxie' &&
         Array.from({ length: 28 }, (_, i) => (
@@ -87,7 +87,7 @@ interface TierStyle {
   shine: number;
 }
 
-const INK = { text: '#10231A', sub: '#55665C', line: 'rgba(16,35,26,0.12)' };
+const INK = { text: '#121A2E', sub: '#5B6478', line: 'rgba(18,26,46,0.12)' };
 
 /** Farbwelt der sechs Kartenstufen – helle Karte, farbiger Rahmen */
 export const TIER_STYLE: Record<Tier, TierStyle> = {
@@ -150,7 +150,7 @@ export function PlayerCard({
           <Text style={{ fontFamily: Font.display, fontSize: big, lineHeight: big, color: t.text }}>{data.overall}</Text>
           <Text style={{ fontFamily: Font.label, fontSize: 13, letterSpacing: 2, color: t.sub }}>DEIN WERT</Text>
           {trend != null && trend > 0 && (
-            <Text style={{ fontFamily: Font.bold, fontSize: 13, color: '#0E7A3D', marginTop: 4 }}>▲ +{trend} diese Woche</Text>
+            <Text style={{ fontFamily: Font.bold, fontSize: 13, color: '#1E47C2', marginTop: 4 }}>▲ +{trend} diese Woche</Text>
           )}
         </View>
         <View style={{ alignItems: 'flex-end', gap: 6, flexShrink: 1, paddingRight: 6 }}>
