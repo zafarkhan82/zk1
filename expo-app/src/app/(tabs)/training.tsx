@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons';
-import { Card, Chip, Grid, H, Screen, StripeHeader, T } from '@/components/ui';
+import { Card, Chip, Grid, H, Screen, T, Wrap } from '@/components/ui';
+import { NavyHeader, NavyPill } from '@/components/clean';
 import { Font } from '@/constants/theme';
 import { CATEGORIES, exercisesFor, targetFor } from '@/data/exercises';
 import { useLayout } from '@/hooks/use-layout';
@@ -36,9 +37,12 @@ export default function Training() {
     <Screen
       wide
       header={
-        <StripeHeader height={110}>
-          <H size={48}>Training</H>
-        </StripeHeader>
+        <NavyHeader>
+          <Text style={{ fontFamily: Font.display, fontSize: 44, lineHeight: 46, color: '#FFFFFF', textTransform: 'uppercase' }}>Training</Text>
+          <Wrap>
+            <NavyPill text={`${mission.minutes} Min. heute`} />
+          </Wrap>
+        </NavyHeader>
       }>
       {/* ───────── Heute: eine Übung, ein Ziel, ein Knopf ───────── */}
       <Card style={{ gap: 10, padding: 20 }}>

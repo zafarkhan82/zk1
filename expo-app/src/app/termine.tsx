@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
+import { NavyHeader, NavyPill } from '@/components/clean';
 import { EventCard } from '@/components/event-card';
-import { Button, Card, Chip, EmptyState, H, Label, Row, Screen, T, Wrap } from '@/components/ui';
+import { Font } from '@/constants/theme';
+import { Button, Card, Chip, EmptyState, Label, Row, Screen, T, Wrap } from '@/components/ui';
 import { useTheme } from '@/hooks/use-theme';
 import { useStore } from '@/lib/store';
 import { errorText, supabase } from '@/lib/supabase';
@@ -42,8 +44,16 @@ export default function Termine() {
   const upcoming = ev.items.filter((e) => new Date(e.starts_at).getTime() > Date.now() - 3 * 3600 * 1000);
 
   return (
-    <Screen>
-      <H size={44}>Termine</H>
+    <Screen
+      header={
+        <NavyHeader>
+          <View style={{ height: 16 }} />
+          <Text style={{ fontFamily: Font.display, fontSize: 44, lineHeight: 46, color: '#FFFFFF', textTransform: 'uppercase' }}>Termine</Text>
+          <Wrap>
+            <NavyPill text={upcoming.length === 1 ? '1 anstehend' : `${upcoming.length} anstehend`} />
+          </Wrap>
+        </NavyHeader>
+      }>
       {hasPlayer && isStaff && (
         <Wrap>
           <Chip label={state.profile!.nickname} selected={!asTrainer} onPress={() => setAsTrainer(false)} />

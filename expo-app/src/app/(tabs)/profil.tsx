@@ -4,7 +4,9 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icons';
 import { InviteBox } from '@/components/invite-form';
-import { AvatarPicker } from '@/components/avatar';
+import { Avatar, AvatarPicker } from '@/components/avatar';
+import { ListCard, ListRow, NavyHeader, NavyPill, Tabs, TeamMatches } from '@/components/clean';
+import { LeagueTable } from '@/components/league-table';
 import { SafetyCard } from '@/components/safety-card';
 import { FamilyNotes } from '@/components/family-notes';
 import { HighlightVideos } from '@/components/videos';
@@ -26,6 +28,7 @@ export default function Ich() {
   const { state, group, players, premium, isAdmin, isStaff, teams, selectPlayer, setPublicConsent, appMode, setPlayerAvatar, setLandingConsent } = useStore();
   const theme = useTheme();
   const [error, setError] = useState('');
+  const [tab, setTab] = useState<'profil' | 'spiele' | 'tabelle' | 'stats'>('profil');
   const profile = state.profile!;
   const kidAccount = profile.isMe && new Date().getFullYear() - profile.birthYear < 18;
   const rating = usePlayerRating(profile.id, state.logs.length);
@@ -72,8 +75,26 @@ export default function Ich() {
   );
 
   return (
-    <Screen wide>
-      <View style={{ height: 22 }} />
+    <Screen
+      wide
+      header={
+        <NavyHeader>
+          <Row style={{ gap: 16 }}>
+            <Avatar uri={players.find((p) => p.id === profile.id)?.avatar} name={profile.nickname} size={84} ring="#FFFFFF" />
+            <View style={{ flex: 1, gap: 8 }}>
+              <Text numberOfLines={1} style={{ fontFamily: Font.display, fontSize: 36, lineHeight: 38, color: '#FFFFFF', textTransform: 'uppercase' }}>
+                {profile.nickname}
+              </Text>
+              {team && <NavyPill text={team.clubName} />}
+            </View>
+          </Row>
+          <Wrap>
+            {profile.position && profile.position !== 'Noch offen' && <NavyPill text={profile.position} />}
+            <NavyPill text={`${group}-Jugend`} />
+            {rating && <NavyPill text={`${shownTier(rating.overall, rating.bestTier).label} · ${rating.overall}`} />}
+          </Wrap>
+        </NavyHeader>
+      }>
       {players.length > 1 && (
         <Wrap>
           {players.map((p) => (
@@ -81,7 +102,53 @@ export default function Ich() {
           ))}
         </Wrap>
       )}
+      <Tabs
+        tabs={[
+          { id: 'profil', label: 'Profil' },
+          { id: 'spiele', label: 'Spiele' },
+          { id: 'tabelle', label: 'Tabelle' },
+          { id: 'stats', label: 'Statistik' },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
 
+      {tab === 'spiele' &&
+        (team ? (
+          <TeamMatches teamId={team.teamId} own={`${team.clubName} ${team.teamName}`} />
+        ) : (
+          <Card>
+            <T color="textSecondary">Sobald {profile.isMe ? 'du' : profile.nickname} in einem Team {profile.isMe ? 'bist' : 'ist'}, stehen hier die Spiele.</T>
+          </Card>
+        ))}
+      {tab === 'tabelle' &&
+        (team ? (
+          <LeagueTable teamId={team.teamId} />
+        ) : (
+          <Card>
+            <T color="textSecondary">Die Tabelle erscheint, sobald ein Team zugeordnet ist.</T>
+          </Card>
+        ))}
+      {tab === 'stats' && (
+        <>
+          <ListCard>
+            <ListRow first title="Gesamtwertung" right={rating ? String(rating.overall) : '–'} />
+            <ListRow title="Stufe" right={rating ? shownTier(rating.overall, rating.bestTier).label : '–'} />
+            <ListRow title="Trainings eingetragen" right={String(state.logs.length)} />
+            <ListRow title="Vom Trainer bestätigt" right={String(confirmed)} />
+            <ListRow title="Gold-Übungen" right={String(golds)} />
+            <ListRow title="Abzeichen" right={`${earned} von ${list.length}`} />
+            <ListRow title="Level" right={`${lvl.level} · ${xp.toLocaleString('de-DE')} XP`} />
+          </ListCard>
+          <ListCard>
+            <ListRow first title="Wie andere mich bewerten" onPress={() => router.push('/bewertungen')} />
+            <ListRow title="Verlauf" sub={`${state.logs.length + state.diary.length} Einträge`} onPress={() => router.push('/verlauf')} />
+            <ListRow title="Rangliste" onPress={() => router.push('/rangliste')} />
+          </ListCard>
+        </>
+      )}
+
+      {tab === 'profil' && (
       <Columns
         left={
           <>
@@ -253,6 +320,7 @@ export default function Ich() {
           </>
         }
       />
+      )}
     </Screen>
   );
 }

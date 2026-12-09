@@ -3,28 +3,35 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 /**
- * Go4Pro – „Petrol & Mint“: ruhiger hellgrauer Grund, weiße Karten ohne Rahmen,
- * dunkles Petrol für Wichtiges, Mint als Akzent (Balken, Plus-Knopf, Hervorhebungen).
+ * Go4Pro – „Royal & Navy“: ruhiger hellgrauer Grund, weiße Karten ohne Rahmen,
+ * Dunkelblau (navy) für große Flächen (Spiel-Karte, Menüleiste, Kopfbereiche),
+ * Royalblau für Knöpfe, Akzente und Fortschritt.
  * Hell und dunkel nutzen bewusst dieselben Werte.
  */
 const rasen = {
-  text: '#14211D',
-  background: '#F1F3F2',
+  text: '#121A2E',
+  background: '#F1F3F7',
   backgroundElement: '#FFFFFF',
-  backgroundSelected: '#E7EBE9',
-  textSecondary: '#5A6662',
-  border: '#E1E6E3',
-  primary: '#17473F',
+  backgroundSelected: '#E6E9F0',
+  textSecondary: '#5B6478',
+  border: '#E1E5EC',
+  primary: '#2350D8',
   primaryText: '#FFFFFF',
-  primarySoft: '#E2F2EB',
-  /** Mint – nur für Flächen, Balken und Symbole (für Text accentText nehmen) */
-  accent: '#3DB489',
-  accentText: '#16805A',
+  primarySoft: '#E7EDFD',
+  /** Royalblau hell – Balken, Plus-Knopf, Hervorhebungen (für Text accentText nehmen) */
+  accent: '#3B6CF5',
+  accentText: '#1E47C2',
   danger: '#B42318',
-  success: '#16805A',
+  success: '#1E47C2',
   bar: '#FFFFFF',
+  /** Dunkelblau für große Flächen */
+  navy: '#0D1B3E',
+  /** Royalblau für Flächen auf Dunkelblau (Keil der Spiel-Karte) */
+  royal: '#2350D8',
+  /** helle Schrift auf Dunkelblau für Etiketten */
+  onNavySoft: '#A9BEFF',
   /** schwebende Menüleiste unten */
-  navBar: '#1E4D45',
+  navBar: '#0D1B3E',
   bronze: '#E9C9A9',
   silber: '#E3E6EA',
   gold: '#D9A92E',

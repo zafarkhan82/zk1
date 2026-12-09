@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   side: { position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDE_NAV_WIDTH, borderRightWidth: 1, padding: 20, paddingTop: 28, gap: 4, zIndex: 50 },
   tab: { flex: 1, alignItems: 'center', gap: 3, minHeight: 52 },
   plus: { width: 58, height: 46, marginTop: 4, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(16,35,26,0.45)', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(13,27,62,0.5)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 12 },
   sheetItem: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 66, paddingHorizontal: 18, borderRadius: 20, borderWidth: 1.5 },
 });

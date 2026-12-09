@@ -86,9 +86,9 @@ export default function Demo() {
         </View>
       </Row>
 
-      <View style={{ borderRadius: 24, backgroundColor: theme.primary, overflow: 'hidden', padding: 22, gap: 10 }}>
-        <View aria-hidden style={{ position: 'absolute', top: -40, bottom: -40, right: -150, width: 220, backgroundColor: theme.accent, transform: [{ skewX: '-18deg' }] }} />
-        <Text style={{ fontFamily: Font.bold, fontSize: 13, letterSpacing: 1.4, color: '#8FE0BF', textTransform: 'uppercase' }}>Demo · ohne Anmeldung</Text>
+      <View style={{ borderRadius: 24, backgroundColor: theme.navy, overflow: 'hidden', padding: 22, gap: 10 }}>
+        <View aria-hidden style={{ position: 'absolute', top: -40, bottom: -40, right: -150, width: 220, backgroundColor: theme.royal, transform: [{ skewX: '-18deg' }] }} />
+        <Text style={{ fontFamily: Font.bold, fontSize: 13, letterSpacing: 1.4, color: theme.onNavySoft, textTransform: 'uppercase' }}>Demo · ohne Anmeldung</Text>
         <Text style={{ fontFamily: Font.display, fontSize: 38, lineHeight: 38, color: '#FFFFFF', textTransform: 'uppercase', maxWidth: '80%' }}>Go4Pro{'\n'}ausprobieren</Text>
         <Text style={{ fontFamily: Font.medium, fontSize: 16, lineHeight: 22, color: 'rgba(255,255,255,0.86)', maxWidth: '78%' }}>
           Die Fußball-App für Trainer, Eltern und Spieler. Rolle antippen und sofort loslegen.

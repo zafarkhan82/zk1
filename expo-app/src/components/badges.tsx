@@ -115,7 +115,7 @@ export function TierUp({ playerId, tier, nickname }: { playerId: string; tier: T
   const toLabel = TIERS.find((x) => x.id === show.to)?.label;
   return (
     <Modal transparent visible animationType="fade" onRequestClose={() => setShow(null)}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Schließen" onPress={() => setShow(null)} style={{ flex: 1, backgroundColor: 'rgba(16,35,26,0.88)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 18 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Schließen" onPress={() => setShow(null)} style={{ flex: 1, backgroundColor: 'rgba(13,27,62,0.9)', alignItems: 'center', justifyContent: 'center', padding: 24, gap: 18 }}>
         {['✨', '🎉', '⭐', '🎊', '✨', '⭐'].map((e, i) => (
           <Animated.Text
             key={i}
