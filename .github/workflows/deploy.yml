@@ -14,10 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: FTP-Server prüfen
+        env:
+          RAW: ${{ secrets.FTP_SERVER }}
+        run: |
+          [ -n "$RAW" ] || { echo "::error::Secret FTP_SERVER ist leer oder fehlt."; exit 1; }
+          case "$RAW" in *://*) echo "::warning::FTP_SERVER enthält ein Protokoll (z. B. ftp://) – wird entfernt.";; esac
+          case "$RAW" in *[[:space:]]*) echo "::warning::FTP_SERVER enthält Leerzeichen/Zeilenumbrüche – werden entfernt.";; esac
+          HOST=$(printf '%s' "$RAW" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#/.*$##; s#:[0-9]+$##')
+          case "$HOST" in *.kasserver.com) echo "Server endet auf .kasserver.com – gut.";; *) echo "::warning::FTP_SERVER endet nicht auf .kasserver.com (Länge ${#HOST}). Bitte mit dem KAS-Info-Button vergleichen.";; esac
+          for i in 1 2 3; do getent hosts "$HOST" >/dev/null && break; sleep 5; done
+          getent hosts "$HOST" >/dev/null || { echo "::error::Der Servername aus FTP_SERVER existiert nicht (DNS). Bitte das Secret prüfen."; exit 1; }
+          echo "DNS ok."
+          echo "FTP_HOST=$HOST" >> "$GITHUB_ENV"
+
       - name: Upload via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ env.FTP_HOST }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
