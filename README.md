@@ -14,3 +14,6 @@ Verkaufsseite für das E-Book „Eigentum ohne Bank“ (Verkauf über Digistore2
    - `FTP_PASSWORD`: das Passwort dieses Nutzers
 
 Zugangsdaten gehören **niemals** ins Repository.
+
+## Leseprobe neu erzeugen
+Text in `quellen/leseprobe.html` ändern, dann `node quellen/pdf-erzeugen.js` ausführen. Das Skript schreibt `public/leseprobe.pdf` (benötigt Playwright).
