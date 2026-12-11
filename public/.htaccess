@@ -1,20 +1,51 @@
-# HTTPS erzwingen und www auf die nackte Domain umleiten
+# ===== Eigentum ohne Bank – Apache-Konfiguration (all-inkl) =====
+DirectoryIndex index.php
+Options -Indexes
+ErrorDocument 404 /404.php
+AddDefaultCharset UTF-8
+
 RewriteEngine On
+RewriteBase /
+
+# HTTPS erzwingen und www auf die Domain ohne www umleiten
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://eigentumohnebank.de%{REQUEST_URI} [L,R=301]
 
-Options -Indexes
+# Interne Ordner sperren (Konfiguration, Rohinhalte, Statistikdaten)
+RewriteRule ^(inc|inhalte|data)(/|$) - [F,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# Alte .html-Adressen und .php-Adressen dauerhaft auf saubere URLs umleiten
+RewriteRule ^index\.(html|php)$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(impressum|datenschutz|tipps|statistik)\.(html|php)[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+thema\.php\?slug=([a-z0-9-]+)[\s&] [NC]
+RewriteRule ^ /tipps/%1? [R=301,L]
+
+# Saubere URLs
+RewriteRule ^(impressum|datenschutz|statistik)/?$ $1.php [L,QSA]
+RewriteRule ^kontakt/?$ kontakt.php [L,QSA]
+RewriteRule ^tipps/?$ tipps.php [L,QSA]
+RewriteRule ^tipps/feed\.xml$ feed.php [L]
+RewriteRule ^tipps/([a-z0-9-]+)/?$ thema.php?slug=$1 [L,QSA]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  <FilesMatch "\.(css|js|svg|png|webp|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
 </IfModule>
 
-# Browser-Caching für statische Dateien
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml application/xml application/rss+xml text/plain
+</IfModule>
+
 <IfModule mod_expires.c>
   ExpiresActive On
-  ExpiresByType image/svg+xml "access plus 30 days"
   ExpiresByType application/pdf "access plus 7 days"
   ExpiresByType text/html "access plus 0 seconds"
 </IfModule>

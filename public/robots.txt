@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /statistik
+Disallow: /kontakt
+Disallow: /track.php
+
 Sitemap: https://eigentumohnebank.de/sitemap.xml

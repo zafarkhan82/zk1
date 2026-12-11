@@ -29,6 +29,20 @@ jobs:
           echo "DNS ok."
           echo "FTP_HOST=$HOST" >> "$GITHUB_ENV"
 
+      - name: PHP-Syntax prüfen
+        run: find public -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Statistik-Passwort einrichten (optional)
+        env:
+          STATS_PASSWORD: ${{ secrets.STATS_PASSWORD }}
+        run: |
+          if [ -n "$STATS_PASSWORD" ]; then
+            php -r 'echo "<?php\nreturn [\"stats_password_hash\" => " . var_export(password_hash(getenv("STATS_PASSWORD"), PASSWORD_DEFAULT), true) . "];\n";' > public/inc/config.local.php
+            echo "Statistik-Passwort gesetzt."
+          else
+            echo "::notice::Kein Secret STATS_PASSWORD – die Seite /statistik bleibt deaktiviert."
+          fi
+
       - name: lftp installieren
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
@@ -37,14 +51,15 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          # Der FTP-Nutzer ist bereits auf /eob/ beschränkt -> Ziel ist das Wurzelverzeichnis
+          # Der FTP-Nutzer ist bereits auf /eob/ beschränkt -> Ziel ist das Wurzelverzeichnis.
+          # --delete entfernt alte Dateien auf dem Server; data/ (Statistik) bleibt unangetastet.
           lftp --env-password -u "$(printf '%s' "$FTP_USER" | tr -d '[:space:]')" "$FTP_HOST" <<'LFTP'
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
           set ftp:passive-mode true
           set net:max-retries 3
           set net:timeout 30
-          mirror --reverse --verbose --no-perms public/ ./
+          mirror --reverse --delete --verbose --no-perms --exclude ^data/ public/ ./
           cls -l
           bye
           LFTP

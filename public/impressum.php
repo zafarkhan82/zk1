@@ -1,29 +1,16 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Impressum – Eigentum ohne Bank</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>
-body{margin:0;background:#fff;color:#1E2A2A;font:17px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-header{background:#1F5F5B;padding:16px max(5vw,16px)}
-header a{color:#fff;text-decoration:none;font-weight:800;font-size:19px;display:inline-flex;gap:10px;align-items:center}
-header svg{width:28px;height:28px}
-main{max-width:760px;margin:0 auto;padding:48px max(5vw,16px) 72px}
-h1{color:#1F5F5B;font-size:40px;line-height:1.1;margin:0 0 28px}
-h2{color:#1F5F5B;font-size:20px;margin:32px 0 8px}
-p{margin:0 0 12px}
-a{color:#1F5F5B}
-.back{display:inline-block;margin-top:32px;font-weight:700}
-</style>
-</head>
-<body>
-<header><a href="index.html"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 48 50 21 80 48V84a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4Z" fill="#fff"/><polyline points="11,52 50,19 89,52" fill="none" stroke="#E07A5F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="58" r="9" fill="#F2B544"/><path d="M45.5 61h9l3 18h-15z" fill="#F2B544"/></svg>Eigentum ohne Bank</a></header>
-<main>
+<?php
+require __DIR__ . '/inc/bootstrap.php';
+$seo = [
+    'title'       => 'Impressum',
+    'description' => 'Impressum von eigentumohnebank.de – Angaben gemäß § 5 DDG.',
+    'path'        => '/impressum',
+    'robots'      => 'noindex, follow',
+];
+render('head', ['seo' => $seo, 'bodyClass' => 'legal-page']);
+render('nav');
+?>
+<main id="main" class="legal">
 <h1>Impressum</h1>
-
 <h2>Angaben gemäß § 5 DDG</h2>
 <p>Zafar Ullah Khan<br>Oberfeldstraße 16<br>63075 Offenbach am Main<br>Deutschland</p>
 
@@ -47,8 +34,5 @@ a{color:#1F5F5B}
 
 <h2>Urheberrecht</h2>
 <p>Texte, Grafiken und das E-Book „Eigentum ohne Bank“ sind urheberrechtlich geschützt. Vervielfältigung, Bearbeitung und Verbreitung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung.</p>
-
-<a class="back" href="index.html">← Zurück zur Startseite</a>
 </main>
-</body>
-</html>
+<?php render('footer'); ?>
