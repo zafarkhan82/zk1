@@ -1,9 +1,9 @@
 # EigentumohneBank.de
 
-Website von eigentumohnebank.de, einer Vermittlungsplattform für Immobilienkauf per Mietkauf, Ratenkauf und Verkäuferdarlehen.
+Verkaufsseite für das E-Book „Eigentum ohne Bank“ (Verkauf über Digistore24).
 
 ## Aufbau
-- `public/`: alles, was auf den Webserver kommt (statisches HTML/CSS und `kontakt.php`)
+- `public/`: alles, was auf den Webserver kommt (statisches HTML, Leseprobe-PDF, Favicon)
 - `.github/workflows/deploy.yml`: bei jedem Push auf `main` per FTPS zu all-inkl hochladen
 
 ## Deployment einrichten (einmalig)
@@ -12,7 +12,5 @@ Website von eigentumohnebank.de, einer Vermittlungsplattform für Immobilienkauf
    - `FTP_SERVER`: der FTP-Server aus dem KAS-Info-Button (z. B. `w0xxxxxx.kasserver.com`)
    - `FTP_USERNAME`: der FTP-Nutzer für `/eob/`
    - `FTP_PASSWORD`: das Passwort dieses Nutzers
-3. In `public/kontakt.php` die Empfängeradresse prüfen und das Postfach `info@eigentumohnebank.de` in KAS anlegen.
-4. Die Platzhalter in `public/impressum.html` und `public/datenschutz.html` ausfüllen (gelb markiert).
 
 Zugangsdaten gehören **niemals** ins Repository.
