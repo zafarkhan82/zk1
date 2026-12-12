@@ -1,0 +1,35 @@
+# Prüft bei jedem Push und jedem Pull Request: Typen, Tests und ob die Web-App baut.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: expo-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: expo-app/package-lock.json
+      - run: npm ci
+      - name: Typen prüfen
+        run: npx tsc --noEmit
+      - name: Tests
+        run: npm test
+      - name: Web-App bauen
+        run: npx expo export --platform web --output-dir dist

@@ -1,0 +1,58 @@
+# Baut die Web-App und veröffentlicht sie auf GitHub Pages (/zk1).
+# Einmalig nötig: Settings → Pages → Source: „GitHub Actions“.
+name: Pages
+
+on:
+  push:
+    branches: [main, claude/bold-goodall-g2p17y]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: expo-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: expo-app/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - name: Web-App bauen
+        run: |
+          npx expo export --platform web --output-dir dist
+          rm -f dist/metadata.json
+          touch dist/.nojekyll
+          cp dist/index.html dist/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: expo-app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
