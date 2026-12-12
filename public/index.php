@@ -138,12 +138,12 @@ render('nav', ['home' => true]);
     <h2>Fragen, die Ihnen Ihre Bank nicht beantwortet</h2>
     <p style="max-width:62ch;color:var(--muted)">Das Buch erklärt jedes Modell so, dass Sie es mit Notar und Steuerberater sicher umsetzen können – ehrlich, mit Rechenbeispielen und Checklisten.</p>
     <div class="grid">
-      <div class="qc"><div class="n">11</div><h3>Welche Alternativen zum Bankkredit gibt es?</h3><p>Elf Modelle auf Grundlage des geltenden Rechts, von denen die meisten noch nie gehört haben.</p></div>
-      <div class="qc"><div class="n">1.</div><h3>Wie verdienen Verkäufer langfristig mehr?</h3><p>Warum ein Verkauf in Raten am Ende deutlich mehr bringen kann als ein schneller Abschluss.</p></div>
-      <div class="qc"><div class="n">€</div><h3>Was ist meine Immobilie wirklich wert?</h3><p>Warum jede Alternative mit einer ehrlichen Bewertung beginnt – und welche Sie brauchen.</p></div>
-      <div class="qc"><div class="n">0 %</div><h3>Wie rechnet das Finanzamt?</h3><p>Warum die Grunderwerbsteuer bei manchen Modellen sinkt – und was Verkäufer versteuern.</p></div>
-      <div class="qc"><div class="n">!</div><h3>Wo lauern die Fallen?</h3><p>Die häufigsten Fehler, besonders beim Mietkauf, und wie Sie Ihr Geld schützen.</p></div>
-      <div class="qc"><div class="n">✓</div><h3>Was muss in den Vertrag?</h3><p>Die komplette Checkliste für den Notartermin, für beide Seiten.</p></div>
+      <div class="qc"><div class="n">11</div><h3><a href="/tipps/elf-alternativen-zum-bankkredit">Welche Alternativen zum Bankkredit gibt es?</a></h3><p>Elf Modelle auf Grundlage des geltenden Rechts, von denen die meisten noch nie gehört haben.</p></div>
+      <div class="qc"><div class="n">1.</div><h3><a href="/tipps/sofortverkauf-oder-raten">Wie verdienen Verkäufer langfristig mehr?</a></h3><p>Warum ein Verkauf in Raten am Ende deutlich mehr bringen kann als ein schneller Abschluss.</p></div>
+      <div class="qc"><div class="n">€</div><h3><a href="/tipps/immobilie-bewerten-vor-verkauf">Was ist meine Immobilie wirklich wert?</a></h3><p>Warum jede Alternative mit einer ehrlichen Bewertung beginnt – und welche Sie brauchen.</p></div>
+      <div class="qc"><div class="n">0 %</div><h3><a href="/tipps/grunderwerbsteuer-zinslose-stundung">Wie rechnet das Finanzamt?</a></h3><p>Warum die Grunderwerbsteuer bei manchen Modellen sinkt – und was Verkäufer versteuern.</p></div>
+      <div class="qc"><div class="n">!</div><h3><a href="/tipps/zehn-teure-fehler">Wo lauern die Fallen?</a></h3><p>Die häufigsten Fehler, besonders beim Mietkauf, und wie Sie Ihr Geld schützen.</p></div>
+      <div class="qc"><div class="n">✓</div><h3><a href="/tipps/vertrags-checkliste-notartermin">Was muss in den Vertrag?</a></h3><p>Die komplette Checkliste für den Notartermin, für beide Seiten.</p></div>
     </div>
   </div>
 </section>
