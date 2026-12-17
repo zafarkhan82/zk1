@@ -162,6 +162,7 @@ export default function TeamDetail() {
         <Button title="🗓 Termine" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/termine')} />
         <Button title="💶 Teamkasse" variant="secondary" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/kasse/[team]', params: { team: String(id), name: team?.teamName ?? '' } })} />
       </Row>
+      <Button title="🗣 Feedback nach dem Spiel" variant="secondary" onPress={() => router.push({ pathname: '/trainer/feedback', params: { team: String(id) } })} />
       <SectionTitle>Kader ({approved.length})</SectionTitle>
       <Card>
         {approved.length === 0 ? (

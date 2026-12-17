@@ -306,6 +306,7 @@ export default function TrainerHub() {
             { title: 'Termine', sub: 'Zu- und Absagen', onPress: () => router.push('/termine') },
             { title: 'Nachricht', sub: 'Ans ganze Team', onPress: () => router.push('/nachricht-neu') },
             { title: 'Anlegen', sub: 'Training oder Spiel', onPress: () => router.push('/begegnung-neu') },
+            { title: 'Feedback', sub: 'Nach dem Spiel', onPress: () => router.push('/trainer/feedback') },
           ]}
         />
       )}

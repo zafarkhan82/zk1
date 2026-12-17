@@ -96,7 +96,9 @@ export function useRatingInbox(playerId: string | null, enabled = true) {
     const { data, error } = await supabase.rpc('rating_inbox', { p_player: playerId });
     if (cur.current !== key) return; // inzwischen anderes Kind gewählt
     setError(error ? error.message : '');
-    setItems((data as InboxEncounter[]) ?? []);
+    // Nach Spielen ersetzt „Feedback nach dem Spiel“ das Bewerten für Spieler*innen – Trainings bleiben
+    const list = (data as InboxEncounter[]) ?? [];
+    setItems(playerId ? list.filter((e) => e.kind !== 'spiel' && e.kind !== 'turnier') : list);
     setLoading(false);
   }, [playerId, enabled]);
   useEffect(() => {

@@ -340,6 +340,7 @@ export function Checkbox({ checked, onChange, label }: { checked: boolean; onCha
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
+      aria-checked={checked}
       accessibilityLabel={label}
       onPress={() => onChange(!checked)}
       style={{ flexDirection: 'row', gap: Spacing.three, alignItems: 'center', minHeight: 44, paddingVertical: 4 }}>
